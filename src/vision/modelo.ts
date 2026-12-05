@@ -1,7 +1,7 @@
 /**
  * La red propia: clasifica cada fruta en verde, en punto, madura o pasada.
- * Se entrena durante el sprint con fotos propias (`entrenamiento/entrenar.py`) y se exporta a
- * `public/modelo/model.json`. Mientras no exista, la app usa la regla de color y lo dice.
+ * Se entrena en el Laboratorio (`#/lab`) con fotos propias: queda en el teléfono (IndexedDB) o se descarga
+ * y se publica en `public/modelo/`. Mientras no exista, la app usa la regla de color y lo dice.
  * TensorFlow.js se carga solo si hay modelo, para no pesar en el arranque.
  */
 import type { Etapa, Producto } from '@/tipos';
@@ -17,10 +17,16 @@ let intento: Promise<boolean> | null = null;
 export function cargarModelo(): Promise<boolean> {
   intento ??= (async () => {
     try {
-      const r = await fetch('/modelo/model.json', { method: 'HEAD' });
-      if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) return false;
+      // Primero el que se entrenó en este teléfono (Laboratorio); si no, el publicado con la app.
+      const local = indexedDB && (await indexedDB.databases?.())?.some((d) => d.name === 'tensorflowjs');
+      const r = local ? null : await fetch('/modelo/model.json', { method: 'HEAD' });
+      if (!local && (!r?.ok || !(r.headers.get('content-type') || '').includes('json'))) return false;
       tf = await import('@tensorflow/tfjs');
-      modelo = await tf.loadLayersModel('/modelo/model.json');
+      try {
+        modelo = await tf.loadLayersModel(local ? 'indexeddb://remate-modelo' : '/modelo/model.json');
+      } catch {
+        modelo = await tf.loadLayersModel('/modelo/model.json');
+      }
       return true;
     } catch {
       return false;
@@ -31,6 +37,12 @@ export function cargarModelo(): Promise<boolean> {
 
 export function hayModelo() {
   return modelo !== null;
+}
+
+/** Tras entrenar en el Laboratorio: usar el modelo nuevo sin recargar la página. */
+export function olvidarModelo() {
+  modelo = null;
+  intento = null;
 }
 
 /** Recorte cuadrado de una fruta, escalado a TAM × TAM. */

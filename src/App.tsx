@@ -7,14 +7,15 @@ import { MisLotes } from './pantallas/MisLotes';
 import { Pizarra } from './pantallas/Pizarra';
 import { Escenario } from './pantallas/Escenario';
 import { Prueba } from './pantallas/Prueba';
+import { Laboratorio } from './pantallas/Laboratorio';
 import { cambiarVoz, vozActiva } from './voz/voz';
 import { pendientes } from './datos/almacen';
 
-type Ruta = 'casera' | 'lotes' | 'pizarra' | 'escenario' | 'prueba';
+type Ruta = 'casera' | 'lotes' | 'pizarra' | 'escenario' | 'prueba' | 'lab';
 
 function leerRuta(): Ruta {
   const h = location.hash.replace(/^#\/?/, '').split('?')[0];
-  if (h === 'lotes' || h === 'pizarra' || h === 'escenario' || h === 'prueba') return h;
+  if (h === 'lotes' || h === 'pizarra' || h === 'escenario' || h === 'prueba' || h === 'lab') return h;
   return 'casera';
 }
 
@@ -39,6 +40,7 @@ export function App() {
 
   if (ruta === 'escenario') return <Escenario />;
   if (ruta === 'prueba') return <Prueba />;
+  if (ruta === 'lab') return <Laboratorio />;
 
   const nav = [
     { ruta: 'casera' as const, icono: Camera, texto: t.tomarFoto, href: '#/' },
