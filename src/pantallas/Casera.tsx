@@ -82,6 +82,7 @@ export function Casera() {
 
   const cambiarProducto = (p: Producto) => {
     setProducto(p);
+    localStorage.setItem('remate:producto', p);
     if (fuenteRef.current) void procesar(fuenteRef.current, p);
   };
 
@@ -113,6 +114,7 @@ export function Casera() {
       compradorConvenio: convenio?.id,
     };
     await guardarLote(lote);
+    localStorage.setItem('remate:producto', producto);
     setPublicado(lote);
     setPaso('publicado');
     hablar(t.leerLote(cajas, t.producto(producto), t.destinos[destinoFinal], precioFinal, puesto), idioma);

@@ -8,7 +8,7 @@
  *    porque es la alternativa sin IA del criterio B.
  */
 import type { Analisis, ControlFoto, Etapa, Fruta, Producto } from '@/tipos';
-import { abrir, aLienzo, cerrar, distancia, gris, hsv, otsu, rellenarAgujeros, type Lienzo } from './imagen';
+import { abrir, aLienzo, cerrar, distancia, gris, hsv, otsu, rellenarAgujerosChicos, type Lienzo } from './imagen';
 import { clasificarConRed, recorte } from './modelo';
 
 const LADO = 480;
@@ -49,9 +49,10 @@ interface Rasgos {
   verde: number; // fracción de tono verde
 }
 
-function rasgosDe(l: Lienzo, cx: number, cy: number, r: number): Rasgos {
+function rasgosDe(l: Lienzo, cx: number, cy: number, r: number, factor = 0.85): Rasgos {
   const w = l.ancho, h = l.alto;
-  const rr = r * 0.85;
+  const rr = r * factor;
+  const amplio = factor > 1;
   let sx = 0, sy = 0, ss = 0, sv = 0, n = 0, manchas = 0, moho = 0, verde = 0;
   const x0 = Math.max(0, Math.floor(cx - rr)), x1 = Math.min(w - 1, Math.ceil(cx + rr));
   const y0 = Math.max(0, Math.floor(cy - rr)), y1 = Math.min(h - 1, Math.ceil(cy + rr));
@@ -60,8 +61,14 @@ function rasgosDe(l: Lienzo, cx: number, cy: number, r: number): Rasgos {
       if ((x - cx) ** 2 + (y - cy) ** 2 > rr * rr) continue;
       const p = (y * w + x) * 4;
       const [hh, s, v] = hsv(l.datos[p], l.datos[p + 1], l.datos[p + 2]);
+      // Con muestreo amplio (banana) contamos solo cáscara amarilla o verde y manchas; el fondo, no.
+      if (amplio) {
+        const cascara = hh >= 34 && hh <= 80 && s * v > 0.35;
+        const mancha = v > 0.06 && (v < 0.35 || (hh < 37 && s > 0.4 && v < 0.6));
+        if (!cascara && !mancha) continue;
+      }
       n++;
-      if (v < 0.3 || (s > 0.35 && v < 0.5 && hh >= 10 && hh <= 45)) {
+      if (v < 0.3 || (amplio ? hh < 37 && s > 0.4 && v < 0.6 : s > 0.35 && v < 0.5 && hh >= 10 && hh <= 45)) {
         manchas++;
         continue;
       }
@@ -107,41 +114,73 @@ function colorListo(p: Producto, r: Rasgos): number {
 }
 
 export function reglaDeColor(p: Producto, r: Rasgos): { etapa: Etapa; dano: boolean; confianza: number } {
-  const dano = r.moho > 0.12 || r.manchas > 0.45;
-  if (r.manchas >= 0.3) return { etapa: 'pasada', dano, confianza: Math.min(1, (r.manchas - 0.3) * 4 + 0.3) };
+  // La banana con pintas sigue sirviendo: tolera más manchas antes de pasar a «pasada».
+  const [enPunto, pasada] = p === 'banana' ? [0.06, 0.4] : [0.08, 0.3];
+  const dano = r.moho > 0.12 || r.manchas > pasada + 0.15;
+  if (r.manchas >= pasada) return { etapa: 'pasada', dano, confianza: Math.min(1, (r.manchas - pasada) * 4 + 0.3) };
   const listo = colorListo(p, r);
   if (listo < 0) return { etapa: 'verde', dano, confianza: Math.min(1, -listo * 2) };
-  if (r.manchas < 0.08) return { etapa: 'punto', dano, confianza: Math.min(1, Math.min(listo * 2, (0.08 - r.manchas) * 12)) };
-  return { etapa: 'madura', dano, confianza: Math.min(1, Math.min(r.manchas - 0.08, 0.3 - r.manchas) * 8) };
+  if (r.manchas < enPunto) return { etapa: 'punto', dano, confianza: Math.min(1, Math.min(listo * 2, (enPunto - r.manchas) * 12)) };
+  return { etapa: 'madura', dano, confianza: Math.min(1, Math.min(r.manchas - enPunto, pasada - r.manchas) * 8) };
 }
 
 /** Producto más probable por el color dominante de la fruta. La casera lo corrige con un toque. */
 export function adivinarProducto(rasgos: Rasgos[], circulos: { r: number }[], ancho: number): Producto {
   if (!rasgos.length) return 'tomate';
   const medio = (k: keyof Rasgos) => rasgos.reduce((a, r) => a + r[k], 0) / rasgos.length;
-  const rojos = rasgos.filter((r) => r.h < 20 || r.h > 330).length / rasgos.length;
-  const amarillos = rasgos.filter((r) => r.h >= 38 && r.h < 70).length / rasgos.length;
+  const rojos = rasgos.filter((r) => r.h < 19 || r.h > 335).length / rasgos.length;
+  const amarillos = rasgos.filter((r) => r.h >= 36 && r.h < 70).length / rasgos.length;
   const radioRel = circulos.reduce((a, c) => a + c.r, 0) / circulos.length / ancho;
   if (radioRel > 0.16) return 'papaya';
-  if (rojos > 0.45) return 'tomate';
   if (amarillos > 0.4 || medio('verde') > 0.5) return 'banana';
-  return 'mandarina';
+  // Tomate y mandarina pueden tener el mismo tono: si duda, propone lo último que eligió la casera.
+  const ultimo = localStorage.getItem('remate:producto');
+  if (ultimo === 'tomate' || ultimo === 'mandarina') return ultimo;
+  return rojos > 0.6 ? 'tomate' : 'mandarina';
 }
 
-function separar(l: Lienzo) {
+/**
+ * Máscara de la fruta: color vivo (saturación × brillo) por encima del umbral de Otsu.
+ * El cartón y la madera tienen color, pero apagado; la fruta, vivo. Las manchas oscuras de la
+ * fruta pasada quedan como agujeros chicos y se rellenan; los huecos entre frutas, no.
+ */
+/** Media en una caja de lado 2r+1 (imagen integral). */
+function desenfocar(v: Float32Array, w: number, h: number, r: number): Float32Array {
+  const ii = new Float64Array((w + 1) * (h + 1));
+  for (let y = 0; y < h; y++) {
+    let fila = 0;
+    for (let x = 0; x < w; x++) {
+      fila += v[y * w + x];
+      ii[(y + 1) * (w + 1) + x + 1] = ii[y * (w + 1) + x + 1] + fila;
+    }
+  }
+  const o = new Float32Array(w * h);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1), y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+      const suma = ii[y1 * (w + 1) + x1] - ii[y0 * (w + 1) + x1] - ii[y1 * (w + 1) + x0] + ii[y0 * (w + 1) + x0];
+      o[y * w + x] = suma / ((x1 - x0) * (y1 - y0));
+    }
+  return o;
+}
+
+export function separar(l: Lienzo) {
   const w = l.ancho, h = l.alto;
-  const sat = new Float32Array(w * h);
+  const viveza = new Float32Array(w * h);
   const val = new Float32Array(w * h);
-  for (let i = 0, p = 0; i < sat.length; i++, p += 4) {
+  for (let i = 0, p = 0; i < viveza.length; i++, p += 4) {
     const [, s, v] = hsv(l.datos[p], l.datos[p + 1], l.datos[p + 2]);
-    sat[i] = s;
+    viveza[i] = s * v;
     val[i] = v;
   }
-  const t = Math.min(0.55, Math.max(0.3, otsu(sat)));
+  const t = Math.min(0.6, Math.max(0.33, otsu(viveza)));
   let m: Uint8Array = new Uint8Array(w * h);
-  for (let i = 0; i < m.length; i++) m[i] = sat[i] > t && val[i] > 0.18 ? 1 : 0;
-  m = cerrar(m, w, h, 3);
-  m = rellenarAgujeros(m, w, h);
+  for (let i = 0; i < m.length; i++) m[i] = viveza[i] > t && val[i] > 0.3 ? 1 : 0;
+  m = cerrar(m, w, h, 1);
+  m = rellenarAgujerosChicos(m, w, h, Math.round(w * h * 0.004));
+  // Entre dos frutas que se tocan queda un valle de sombra: más oscuro que su entorno. Lo cortamos.
+  const medio = desenfocar(val, w, h, Math.max(4, Math.round(Math.min(w, h) / 40)));
+  for (let i = 0; i < m.length; i++) if (m[i] && val[i] < medio[i] * 0.8) m[i] = 0;
   m = abrir(m, w, h, 2);
   return m;
 }
@@ -161,10 +200,13 @@ function circulosDe(m: Uint8Array, w: number, h: number) {
   const out: { x: number; y: number; r: number }[] = [];
   for (const i of cand) {
     const x = i % w, y = (i / w) | 0, r = d[i];
-    if (out.every((c) => Math.hypot(c.x - x, c.y - y) > Math.max(c.r, r) * 1.05)) out.push({ x, y, r });
-    if (out.length > 120) break;
+    if (out.every((c) => Math.hypot(c.x - x, c.y - y) > Math.max(Math.max(c.r, r) * 1.05, (c.r + r) * 0.78))) out.push({ x, y, r });
+    if (out.length > 160) break;
   }
-  return out;
+  // Tamaño típico de fruta: la mediana del tercio más grande. Lo muy chico es un brillo, un tallo o un borde.
+  const radios = out.map((c) => c.r).sort((a, b) => b - a);
+  const tipico = radios.length ? radios[Math.floor(radios.length / 6)] : 0;
+  return out.filter((c) => c.r >= tipico * 0.6);
 }
 
 export async function analizar(fuente: CanvasImageSource, productoFijo?: Producto): Promise<Analisis & { canvas: HTMLCanvasElement }> {
@@ -173,8 +215,9 @@ export async function analizar(fuente: CanvasImageSource, productoFijo?: Product
   const control = controlarFoto(l);
   const mascara = separar(l);
   const circulos = circulosDe(mascara, l.ancho, l.alto);
-  const rasgos = circulos.map((c) => rasgosDe(l, c.x, c.y, c.r));
+  let rasgos = circulos.map((c) => rasgosDe(l, c.x, c.y, c.r));
   const producto = productoFijo ?? adivinarProducto(rasgos, circulos, l.ancho);
+  if (producto === 'banana') rasgos = circulos.map((c) => rasgosDe(l, c.x, c.y, c.r, 1.6));
 
   const regla = rasgos.map((r) => reglaDeColor(producto, r));
   const red = await clasificarConRed(circulos.map((c) => recorte(l.canvas, c.x, c.y, c.r)), producto);

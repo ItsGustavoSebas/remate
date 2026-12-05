@@ -164,3 +164,31 @@ export function distancia(m: Uint8Array, w: number, h: number): Float32Array {
   for (let i = 0; i < d.length; i++) d[i] /= 3;
   return d;
 }
+
+/** Rellena solo los agujeros chicos (manchas, brillos), no los huecos entre frutas. */
+export function rellenarAgujerosChicos(m: Uint8Array, w: number, h: number, areaMax: number): Uint8Array {
+  const o = m.slice();
+  const visto = new Uint8Array(m.length);
+  const pila: number[] = [];
+  const comp: number[] = [];
+  for (let s = 0; s < m.length; s++) {
+    if (m[s] || visto[s]) continue;
+    comp.length = 0;
+    let borde = false;
+    visto[s] = 1;
+    pila.push(s);
+    while (pila.length) {
+      const i = pila.pop()!;
+      comp.push(i);
+      const x = i % w, y = (i / w) | 0;
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) borde = true;
+      const vecinos = [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1];
+      for (const v of vecinos) if (v >= 0 && !m[v] && !visto[v]) {
+        visto[v] = 1;
+        pila.push(v);
+      }
+    }
+    if (!borde && comp.length <= areaMax) for (const i of comp) o[i] = 1;
+  }
+  return o;
+}
