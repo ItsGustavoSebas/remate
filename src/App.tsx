@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Camera, Handshake, ListChecks, Monitor, Volume2, VolumeX, WifiOff } from 'lucide-react';
 import { useIdioma } from './i18n';
 import { cn } from './lib/utils';
@@ -11,10 +11,16 @@ import { Laboratorio } from './pantallas/Laboratorio';
 import { Economia } from './pantallas/Economia';
 import { cambiarVoz, vozActiva } from './voz/voz';
 import { pendientes } from './datos/almacen';
+import { esLaPortada } from './portada/secciones';
 
-type Ruta = 'casera' | 'lotes' | 'convenio' | 'escenario' | 'prueba' | 'lab' | 'economia';
+// La portada se carga aparte: la app de trabajo no carga GSAP ni Lenis.
+const Portada = lazy(() => import('./portada/Portada').then((m) => ({ default: m.Portada })));
+
+type Ruta = 'portada' | 'casera' | 'lotes' | 'convenio' | 'escenario' | 'prueba' | 'lab' | 'economia';
 
 function leerRuta(): Ruta {
+  // Sin nada en la dirección (o con una sección de la portada): la portada. La app empieza en `#/`.
+  if (esLaPortada(location.hash)) return 'portada';
   const h = location.hash.replace(/^#\/?/, '').split('?')[0];
   if (h === 'pizarra') return 'convenio'; // enlaces y QR viejos
   if (h === 'lotes' || h === 'convenio' || h === 'escenario' || h === 'prueba' || h === 'lab' || h === 'economia') return h;
@@ -27,6 +33,14 @@ export function App() {
   const [hash, setHash] = useState(location.hash);
   const [enLinea, setEnLinea] = useState(navigator.onLine);
   const [voz, setVoz] = useState(vozActiva());
+
+  const rutaAnterior = useRef(ruta);
+
+  // De la portada a la app se llega arriba de todo, no a la altura donde quedó la portada.
+  useEffect(() => {
+    if (rutaAnterior.current === 'portada' && ruta !== 'portada') window.scrollTo(0, 0);
+    rutaAnterior.current = ruta;
+  }, [ruta]);
 
   useEffect(() => {
     const alCambiar = () => {
@@ -44,6 +58,12 @@ export function App() {
     };
   }, []);
 
+  if (ruta === 'portada')
+    return (
+      <Suspense fallback={<div className="min-h-dvh bg-crema" />}>
+        <Portada />
+      </Suspense>
+    );
   if (ruta === 'escenario') return <Escenario />;
   if (ruta === 'prueba') return <Prueba />;
   if (ruta === 'lab') return <Laboratorio />;
