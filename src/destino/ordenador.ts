@@ -12,13 +12,13 @@ import type { Destino, EstadoLote, Lote, Rasgos, Respuesta } from '../tipos.ts';
 import { CONVENIOS, convenio, type Convenio } from './convenios.ts';
 import { impedimento, partes, type Motivo } from './seguridad.ts';
 
-export const UTILIDAD: Record<Destino, number> = { personas: 1, animales: 0.6, compost: 0.25 };
+export const UTILIDAD: Record<Destino, number> = { personas: 1, animales: 0.6, compost: 0.25, descarte: 0 };
 /** Probabilidad de aceptar antes de ver respuestas. */
 export const PRIOR = 0.6;
 /** Por debajo de esta probabilidad ya no se le ofrece: se perdería la ventana esperando un «no». */
 export const UMBRAL = 0.15;
 
-export const NOMBRES_RASGO = ['base', 'banana', 'tomate', 'mandarina', 'papaya', 'verde', 'punto', 'madura', 'pasada', 'dano', 'kilos', 'hora'] as const;
+export const NOMBRES_RASGO = ['base', 'banana', 'tomate', 'mandarina', 'papaya', 'papa', 'cebolla', 'verde', 'punto', 'madura', 'pasada', 'dano', 'afectado', 'kilos', 'hora'] as const;
 export type NombreRasgo = (typeof NOMBRES_RASGO)[number];
 
 export function vector(r: Rasgos): number[] {
@@ -29,11 +29,14 @@ export function vector(r: Rasgos): number[] {
     r.producto === 'tomate' ? 1 : 0,
     r.producto === 'mandarina' ? 1 : 0,
     r.producto === 'papaya' ? 1 : 0,
+    r.producto === 'papa' ? 1 : 0,
+    r.producto === 'cebolla' ? 1 : 0,
     p.verde,
     p.punto,
     p.madura,
     p.pasada,
     r.dano,
+    r.afectado ?? 0,
     Math.log1p(r.kilos) / Math.log1p(100),
     (r.hora - 12) / 6,
   ];
@@ -91,7 +94,7 @@ export function aprenderUno(m: Modelo, e: Ejemplo, todos: Ejemplo[]) {
   m.si[e.convenio] = nuevo.si[e.convenio];
 }
 
-function dot(a: number[], b: number[]) {
+export function dot(a: number[], b: number[]) {
   let s = 0;
   for (let i = 0; i < a.length; i++) s += a[i] * b[i];
   return s;
@@ -117,7 +120,11 @@ export interface Opcion {
   descartado: boolean;
 }
 
-export function opciones(r: Rasgos, m: Modelo | null, kilosHoy: Record<string, number> = {}): Opcion[] {
+/**
+ * `apt`: aptitud de este lote para cada destino, del modelo de aptitud (src/destino/aptitud.ts). Si existe,
+ * reemplaza a la utilidad fija de la jerarquía; las reglas de seguridad siguen mandando igual.
+ */
+export function opciones(r: Rasgos, m: Modelo | null, kilosHoy: Record<string, number> = {}, apt?: Record<Destino, number> | null): Opcion[] {
   const lista = CONVENIOS.map((c): Opcion => {
     const imp = impedimento(r, c, kilosHoy[c.id] ?? 0);
     const p = probabilidad(m, c, r);
@@ -126,7 +133,7 @@ export function opciones(r: Rasgos, m: Modelo | null, kilosHoy: Record<string, n
       convenio: c,
       impedimento: imp,
       p,
-      puntaje: imp ? 0 : UTILIDAD[c.destino] * p * cercania,
+      puntaje: imp ? 0 : (apt ? 0.1 * UTILIDAD[c.destino] + apt[c.destino] : UTILIDAD[c.destino]) * p * cercania,
       pago: Math.round(r.kilos * c.precioKg),
       razones: razones(m, c, r),
       respuestas: m?.n[c.id] ?? 0,
@@ -180,6 +187,7 @@ export interface Situacion {
 
 export function situacion(l: Lote, ahora: number, ventana: number): Situacion {
   let t = l.creado;
+  if (l.causaDescarte) return { estado: 'descartado', desde: t, pasos: [] };
   const pasos: Paso[] = [];
   for (const id of l.ruta) {
     const c = convenio(id);
