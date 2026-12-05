@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useSesion } from '@/datos/sesion';
 
 /** El símbolo: un garabato hecho de un solo trazo. Viene de la plantilla Margen. */
 export function Simbolo({ className }: { className?: string }) {
@@ -50,9 +51,11 @@ const ENLACES: [string, string][] = [
  * despega de los bordes y queda flotando como una píldora blanca con sombra,
  * y el logo se queda solo con el símbolo.
  *
- * «Entrar» todavía no lleva a ningún lado: no hay cuentas. Es un botón sin acción.
+ * «Entrar» lleva a la entrada de los convenios (con Google); con la sesión iniciada dice «Mis ofertas».
  */
 export function Cabecera() {
+  const { sesion } = useSesion();
+  const entrar = sesion ? 'Mis ofertas' : 'Entrar';
   const [flota, setFlota] = useState(false);
   const [abierto, setAbierto] = useState(false);
 
@@ -84,9 +87,9 @@ export function Cabecera() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <button type="button" className="hidden min-h-11 items-center rounded-full bg-boton-suave px-4 text-[15px] font-medium sm:flex">
-            Entrar
-          </button>
+          <a href="#/convenio" className="hidden min-h-11 items-center rounded-full bg-boton-suave px-4 text-[15px] font-medium whitespace-nowrap sm:flex">
+            {entrar}
+          </a>
           <a href="#/" className="flex min-h-11 items-center rounded-full bg-tinta px-4 text-[15px] font-medium whitespace-nowrap text-crema">
             Probar la app
           </a>
@@ -110,13 +113,13 @@ export function Cabecera() {
             </a>
           ))}
           {/* «Entrar» no entra en la barra del celular: va acá, separado de las secciones. */}
-          <button
-            type="button"
+          <a
+            href="#/convenio"
             className="mt-1 flex min-h-12 w-full items-center rounded-2xl border-t border-tinta/10 px-4 text-left text-base font-medium hover:bg-tinta/5"
             onClick={() => setAbierto(false)}
           >
-            Entrar
-          </button>
+            {entrar}
+          </a>
         </nav>
       ) : null}
     </header>

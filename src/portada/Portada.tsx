@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowUpRight, Camera, Handshake, ListChecks, Play, Plus } from 'lucide-react';
 import { DoodleIcon } from '@oreo-design/doodle-icons';
 import { DibujoAbierto, NotaAMano, Separador as LineaAMano, Subrayado } from '@/componentes/AMano';
 import { cn } from '@/lib/utils';
+import { entrarConGoogle, useSesion } from '@/datos/sesion';
+import { supabase } from '@/datos/almacen';
+import { LogoGoogle } from '@/componentes/EntrarConvenio';
 import { Cabecera, Logo } from './Cabecera';
 import { ScrollSuave } from './ScrollSuave';
 
@@ -24,6 +27,8 @@ gsap.registerPlugin(ScrollTrigger);
  */
 
 type Lado = 'casera' | 'recibe';
+
+const hayServidor = Boolean(supabase);
 
 /**
  * El video de la demo. Mientras sea `null`, la sección muestra su portada de
@@ -834,71 +839,57 @@ function Preguntas() {
 
 /* ---- El cierre ---------------------------------------------------------- */
 
-const QUE_RECIBE = ['Personas', 'Animales', 'Compost'];
+/**
+ * La entrada de quien recibe: la misma cuenta de Google que en la app. Al volver de Google llega
+ * directo a sus ofertas. Sin servidor (modo local) no hay cuentas y el botón abre la vista del convenio.
+ */
+function EntradaRecibe() {
+  const { sesion, correo } = useSesion();
+  const [error, setError] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const boton = 'flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full bg-hoja px-6 text-[15px] font-semibold text-tinta sm:w-auto';
 
-/** El formulario de quien recibe. Todavía no guarda nada, y lo dice. */
-function Formulario() {
-  const [estado, setEstado] = useState<'reposo' | 'error' | 'enviado'>('reposo');
-  const campo = useRef<HTMLInputElement>(null);
-
-  const enviar = (e: FormEvent) => {
-    e.preventDefault();
-    if (!/^\S+@\S+\.\S+$/.test(campo.current?.value.trim() ?? '')) {
-      setEstado('error');
-      campo.current?.focus();
-      return;
+  const google = async () => {
+    setError(false);
+    setOcupado(true);
+    if (await entrarConGoogle('#/convenio')) {
+      setError(true);
+      setOcupado(false);
     }
-    setEstado('enviado');
   };
 
   return (
-    <form id="empezar" noValidate onSubmit={enviar} className="scroll-mt-28">
-      <fieldset>
-        <legend className="text-[15px] font-medium text-crema">¿Qué recibes? (opcional)</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {QUE_RECIBE.map((q) => (
-            <label key={q} className="relative">
-              <input type="checkbox" name="recibe" value={q} className="peer sr-only" />
-              <span className="flex min-h-12 cursor-pointer items-center rounded-full border-2 border-crema/30 px-4 text-[15px] text-crema transition peer-checked:border-recibe peer-checked:bg-recibe peer-checked:text-tinta peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-crema">
-                {q}
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <label htmlFor="correo" className="mt-5 block text-[15px] font-medium text-crema">
-        Correo de tu comedor, criadero o compost
-      </label>
-      <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-        <input
-          ref={campo}
-          id="correo"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          placeholder="nombre@correo.com"
-          aria-invalid={estado === 'error'}
-          aria-describedby="mensaje-correo"
-          onInput={() => estado !== 'reposo' && setEstado('reposo')}
-          className="min-h-12 min-w-0 flex-1 rounded-full bg-hoja px-5 text-base text-tinta outline-none placeholder:text-tinta/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema"
-        />
-        <button type="submit" className="flex min-h-12 shrink-0 items-center justify-center rounded-full bg-recibe px-6 text-[15px] font-semibold text-tinta">
-          {estado === 'enviado' ? '¡Gracias!' : 'Quiero recibir fruta'}
+    <div id="empezar" className="scroll-mt-28">
+      {sesion ? (
+        <>
+          <p className="text-[15px] text-crema/70">
+            Entraste como <span className="font-medium text-crema">{correo}</span>.
+          </p>
+          <a href="#/convenio" className={cn(boton, 'mt-4 bg-recibe')}>
+            Ver mis ofertas <ArrowUpRight className="size-5" />
+          </a>
+        </>
+      ) : hayServidor ? (
+        <button type="button" className={boton} disabled={ocupado} onClick={() => void google()}>
+          <LogoGoogle />
+          {ocupado ? 'Abriendo Google…' : 'Entrar con Google'}
         </button>
-      </div>
-      <p id="mensaje-correo" className="mt-3 flex items-start gap-2 text-sm text-crema/70" aria-live="polite">
-        {estado === 'error' ? (
+      ) : (
+        <a href="#/convenio" className={cn(boton, 'bg-recibe')}>
+          Ver las ofertas <ArrowUpRight className="size-5" />
+        </a>
+      )}
+      <p className="mt-3 flex items-start gap-2 text-sm text-crema/70" aria-live="polite">
+        {error ? (
           <>
             <DoodleIcon name="warning" size={18} className="shrink-0 text-crema" />
-            <span className="text-crema">Revisa el correo: le falta la @ o lo que va después.</span>
+            <span className="text-crema">No pudimos abrir Google. Revisa la señal y vuelve a intentar.</span>
           </>
-        ) : estado === 'enviado' ? (
-          'Listo. Como es una demo, tu correo no se guardó.'
         ) : (
-          'Es una demo: todavía no guardamos tu correo.'
+          'Convenios de ejemplo, sin contacto.'
         )}
       </p>
-    </form>
+    </div>
   );
 }
 
@@ -926,8 +917,9 @@ function Cierre() {
             </div>
             <div className="border-t border-crema/20 pt-10 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
               <h3 className="titular text-[clamp(1.5rem,2.4vw,1.9rem)]">Si recibes</h3>
-              <div className="mt-4">
-                <Formulario />
+              <p className="mt-2 max-w-[38ch] text-crema/70">Entra con Google y elige tu convenio. Respondes a las ofertas y ves en el mapa a qué puesto ir.</p>
+              <div className="mt-6">
+                <EntradaRecibe />
               </div>
             </div>
           </div>
