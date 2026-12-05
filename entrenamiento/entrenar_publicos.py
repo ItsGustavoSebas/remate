@@ -4,7 +4,11 @@
 #   agml_*.parquet  Fresh and Rotten Fruits (AgML, HF)      8 frutas, fresca/podrida
 #   papa/       PotatoCare (Mendeley 7vm7xskfg4)             sana, podredumbres, golpes
 #   verduras/   Verduras de Bangladés (Mendeley b9rvg4f2st)  cebolla y papa, solo el producto
-# Un defecto sin etiqueta (-1) no cuenta en la pérdida. No hay moho etiquetado: la red no lo aprende (ver meta.json).
+#   moho/       Wikimedia Commons, categorías de moho en fruta (licencia por archivo en licencias.json)
+# Un defecto sin etiqueta (-1) no cuenta en la pérdida.
+# v2 (EXPERIMENTO, no publicada): mosaicos con vecinas y moho de Commons. Ve el moho en fotos públicas (29/30), pero
+# en cajas reales marca moho en bananas sanas y no reconoce el tomate. La publicada en public/modelo es la v1: este mismo
+# script sin el bloque de moho ni los mosaicos. Métricas de la v2 en entrenamiento/metricas-v2-experimento.json.
 import os, io, glob, random, time
 os.environ['TF_USE_LEGACY_KERAS'] = '1'
 import numpy as np, tensorflow as tf, tf_keras as keras, pyarrow.parquet as pq
@@ -53,11 +57,36 @@ for c in glob.glob(f'{D}/verduras/**/', recursive=True):
     prod = 'cebolla' if 'onion' in n else 'papa' if 'potato' in n else None
     if not prod: continue
     for f in [f for f in glob.glob(f'{c}*') if f.lower().endswith(('.jpg', '.jpeg', '.png'))][:600]: add(img(f), 'punto', defe(), prod, 'verduras')
+# Moho de Commons: el producto sale del nombre si se puede; la podredumbre no se sabe.
+import json as _json
+NOMBRES = {'banan': 'banana', 'tomat': 'tomate', 'orange': 'mandarina', 'mandarin': 'mandarina', 'clementin': 'mandarina', 'tangerin': 'mandarina',
+           'lemon': 'mandarina', 'citrus': 'mandarina', 'papaya': 'papaya', 'potato': 'papa', 'onion': 'cebolla'}
+lic = _json.load(open(f'{D}/moho/licencias.json')) if os.path.exists(f'{D}/moho/licencias.json') else {}
+for nombre, info in lic.items():
+    t = (info['titulo'] + ' ' + info['categoria']).lower()
+    if 'microscop' in t: continue  # fotos de microscopio: no se parecen a lo que ve un teléfono
+    prod = next((v for k, v in NOMBRES.items() if k in t), None)
+    try: add(img(f'{D}/moho/{nombre}'), 'pasada', defe(moho=1), prod, 'commons-moho')
+    except Exception as e: print('salto', nombre, e)
 print('total', len(X), flush=True)
 
 X = np.stack(X); E = np.array(E); DF = np.stack(DF); P = np.array(P); FU = np.array(FU)
 # shortcut: separación al azar por imagen; AgriFreshNET fotografía las mismas frutas varios días, así que puede haber fuga.
 idx = np.random.permutation(len(X)); corte = int(len(X) * 0.15); pru, ent = idx[:corte], idx[corte:]
+
+def mosaico(i):
+    # Como un recorte de la app: la fruta al centro y pedazos de vecinas del mismo producto en los bordes.
+    mismo = np.where((P == P[i]) & (FU != 'commons-moho'))[0] if P[i] >= 0 else np.arange(len(X))
+    t = np.zeros((3 * LADO, 3 * LADO, 3), np.uint8)
+    for k in range(9):
+        y, x = divmod(k, 3)
+        t[y*LADO:(y+1)*LADO, x*LADO:(x+1)*LADO] = X[i] if k == 4 else X[np.random.choice(mismo)]
+    lado = np.random.randint(LADO + 8, int(LADO * 1.45)); c0 = (3 * LADO - lado) // 2
+    return np.asarray(Image.fromarray(t[c0:c0+lado, c0:c0+lado]).resize((LADO, LADO)), np.uint8)
+extra = [i for i in ent if np.random.rand() < .5]
+X = np.concatenate([X, np.stack([mosaico(i) for i in extra])]); E = np.concatenate([E, E[extra]]); DF = np.concatenate([DF, DF[extra]])
+P = np.concatenate([P, P[extra]]); FU = np.concatenate([FU, FU[extra]]); ent = np.concatenate([ent, np.arange(len(X) - len(extra), len(X))])
+print('con mosaicos', len(ent), 'para entrenar', flush=True)
 
 def ys(i): return {'etapa': keras.utils.to_categorical(E[i], 4), 'defectos': DF[i], 'producto': keras.utils.to_categorical(np.maximum(P[i], 0), 6)}
 def sw(i): return {'etapa': np.ones(len(i), np.float32), 'defectos': np.ones(len(i), np.float32), 'producto': (P[i] >= 0).astype(np.float32)}

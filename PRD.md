@@ -549,8 +549,26 @@ MobileNetV2 α 0,35 de 96 × 96 con ajuste fino, 1,7 MB (`public/modelo/`; métr
 
 **Cómo leerlo:** son fotos públicas de frutas sueltas, no cajas del Abasto, y la separación es por imagen, así que las cifras son optimistas. La comparación contra la regla de color se hace en `#/lab` con fotos propias. Las falsas alarmas de podredumbre mandan fruta sana a compost: es el error seguro, pero cuesta comida, y hay que bajarlo con fotos propias.
 
-### 23.6 Pendiente
-1. Fotos con moho del Abasto (≥ 40) para que la red lo aprenda; hasta entonces lo ve solo la regla.
+### 23.6 Corrección del 5-dic-2026 (noche): podredumbre falsa en cajas
+**Problema:** en la foto de ejemplo de tomates, la red marcaba podredumbre en 2 tomates sanos. Les daba 0,54 y 0,52, apenas sobre el corte, mientras los píxeles veían 2 % y 0 % de mancha. La red aprendió con fruta suelta sobre fondo limpio, y en una caja confunde sombras, tallos y etiquetas. Además falla el producto por recorte: a esos tomates los toma por banana o papa.
+
+**Corrección (`confirmarConPixeles` en `src/vision/analizar.ts`):** la red dice qué defecto es y los píxeles si hay algo.
+- Moho, podredumbre o golpe se marcan solo si al menos el 5 % de la superficie está manchada [SUPUESTO, calibrar].
+- Sin mancha, solo una red muy segura (≥ 0,85) deja el defecto peligroso «en duda», para que la casera mire.
+
+| Cajas de ejemplo (78 frutas sanas, fotos de Commons que la red no vio) | Marcadas con defecto |
+|---|---|
+| v1 sin confirmar con píxeles | 3 (2 tomates y 1 mandarina) |
+| **v1 con confirmación (publicada)** | **0** |
+| v2 (mosaicos + moho), sin confirmar | 78 |
+| v2, con confirmación | 21 |
+
+**Experimento v2:** se sumaron 184 fotos de moho en fruta de Wikimedia Commons (licencias por archivo en `entrenamiento/licencias-moho.json`) y recortes armados como los de una caja. Sobre la prueba pública ve el moho 29 de 30 veces (IC 83 a 99 %), con 1 falsa alarma en 849. Pero en cajas reales empeora: ve moho en bananas maduras con pintas y no reconoce el tomate. **No se publica.** El moho sigue a cargo de la regla de color, hasta tener fotos del Abasto.
+
+**Cajas de referencia para el modelo de aptitud:** 204 cajas armadas con fotos públicas de prueba (`entrenamiento/cajas_codex.json`), con el destino según las tolerancias Codex: nada podrido ni con moho para consumo (CXS 293-2008, formato CCFFV) y como mucho 10 % fuera de categoría. Resultado: solo reglas 31/54 y modelo + reglas 31/54, sin errores graves. El modelo no puede mejorar a las reglas, porque una sola falsa alarma de podredumbre por caja ya manda todo a compost, y eso es un candado. **No se publica:** las etiquetas no son de una persona experta y la app diría lo contrario. Lo que hay que mejorar primero son las falsas alarmas por fruta, no el modelo de destino.
+
+### 23.7 Pendiente
+1. Fotos de cajas del Abasto, sanas y con moho o podredumbre, para entrenar en el dominio real. Es lo que falló en la v2.
 2. Unas 30 cajas con destino etiquetado para entrenar el modelo de aptitud.
 3. Medir la red con fotos de cajas reales: las públicas son frutas sueltas sobre fondo limpio y la separación de prueba es por imagen (posible fuga en AgriFreshNET, que fotografía las mismas frutas varios días).
 4. Medir el tiempo por foto en un teléfono de gama baja.
