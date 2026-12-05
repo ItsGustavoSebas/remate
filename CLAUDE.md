@@ -1,4 +1,4 @@
-# Remate del Abasto
+# Rescate del Abasto (antes Remate del Abasto)
 
 Proyecto para la Final Nacional del National Tech Hackathon Bolivia 2026. Reto: «De la basura al recurso: gestionar mejor los residuos de Bolivia». Equipo de 3 personas de Santa Cruz, que ganó la etapa regional con GranoScan (`~/granoscan`).
 
@@ -7,20 +7,22 @@ Responder siempre en español.
 ## Qué es
 
 Una app web instalable para el cierre del Mercado Mayorista Nuevo Abasto (Santa Cruz de la Sierra). La casera fotografía una caja de fruta que le sobró. En el teléfono y sin internet, la app:
-- cuenta las frutas y marca la madurez y el daño de cada una;
-- estima cuántos días le quedan;
-- propone un destino (mesa, jugo o cocina, animales, compost) y un precio.
+- cuenta las frutas y marca el estado de cada una (verde, en punto, madura, pasada o con moho) y el daño;
+- aplica reglas de seguridad escritas (el moho, solo a compost);
+- recomienda a qué convenio mandarla, siguiendo la jerarquía de rescate: personas (donación), animales (pago fijo por kilo), compost.
 
-La casera corrige con un toque o con la voz, y la app le confirma en voz alta. El lote va primero a un comprador con convenio para ese destino. Lo que nadie se lleva pasa a una pizarra en vivo, donde el precio baja hasta el cierre.
+El convenio acepta o rechaza; si no contesta a tiempo, el lote pasa al siguiente, y la planta municipal recibe lo que nadie toma. El orden de los convenios lo aprende un modelo pequeño con cada respuesta, y lo explica.
 
 Decisiones del 5-dic-2026:
-- Remate es la idea principal. LoteScan queda de respaldo.
-- No es un marketplace abierto: el centro son los destinos con convenio.
-- La IA tiene que aportar lo que al comprador ausente le sirve: vida útil y daño por fruta, con un criterio parejo entre puestos.
+- Es la idea principal. LoteScan queda de respaldo.
+- **Giro del mismo día (PRD §22):** ya no hay remate, ni pizarra pública, ni precio que baja. El centro son los convenios con destinos. Nombre: Rescate del Abasto.
+- IA híbrida: la red ve el moho (lo que la regla de color no ve), las reglas de seguridad no son IA a propósito y el ordenador aprende de las respuestas.
 
 ## Dónde está cada cosa
 
-- `PRD.md`: requisitos, arquitectura, visión, demo, plan de 12 horas, riesgos y pendientes. **Leerlo antes de construir.**
+- `PRD.md`: requisitos, arquitectura, visión, demo, plan de 12 horas, riesgos y pendientes. **Leerlo antes de construir. La §22 (giro a convenios) manda sobre lo anterior.**
+- `docs/investigacion/notas/destinos-seguros.md`: qué fruta puede ir a qué animal o persona, con fuentes; base de `src/destino/seguridad.ts`.
+- `docs/informe-datos-bolivia.md`: informe de datos de Fernando sobre residuos orgánicos en Bolivia y Santa Cruz.
 - `docs/rubrica.md`: resumen de la rúbrica oficial de la final, con criterios, reglas y desempate.
 - `docs/fuentes.md`: cada cifra con su enlace y si está verificada o es «solo buscador».
 - `docs/propuesta-v1.pdf` (y su `.html`): primera propuesta en el formato de la rúbrica, anterior a las mejoras de voz, vida útil y convenios.
@@ -31,7 +33,8 @@ Decisiones del 5-dic-2026:
 ## Reglas del proyecto
 
 - **El código se escribe durante el sprint de 12 horas**, con commits continuos. Nada de código precompilado ni de un commit único (regla del evento). Antes del sprint, solo documentos, datos (si la organización lo permite) y material de la demo.
-- **No inventar cifras ni empresas.** Lo no comprobado se marca como [SUPUESTO], «NO VERIFICADO» o [SOLO BUSCADOR]. Los compradores con convenio son «propuestos, sin contacto» hasta que alguien hable con ellos.
+- **No inventar cifras ni empresas.** Lo no comprobado se marca como [SUPUESTO], «NO VERIFICADO» o [SOLO BUSCADOR]. Los convenios son «de ejemplo, sin contacto» hasta que alguien hable con ellos.
+- **La seguridad no es IA:** qué fruta puede ir a personas o animales lo deciden reglas escritas con fuente, revisables por un veterinario o el SENASAG.
 - **El análisis de imagen va en el teléfono**, sin conexión. El modelo de lenguaje es opcional, solo para frases libres, y se llama desde una función del servidor con la clave en sus secretos. Nunca va en la app ni en el repositorio.
 - **La app reemplaza el «a ojo»,** no las normas sanitarias: clasifica por aspecto.
 - **No subir nada** (push, PR, despliegue) sin que se pida en ese momento.

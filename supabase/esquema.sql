@@ -1,4 +1,4 @@
--- Esquema de Remate del Abasto en Supabase.
+-- Esquema de Rescate del Abasto (antes Remate del Abasto) en Supabase.
 -- Ejecutar una vez en el editor SQL del proyecto. Después poner VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY en .env.local.
 
 create table if not exists public.lotes (
