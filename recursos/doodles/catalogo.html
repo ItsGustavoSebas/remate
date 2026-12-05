@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Catálogo de dibujos</title>
+    <style>
+      :root {
+        --crema: #f3e8d6;
+        --hoja: #fffcf6;
+        --tinta: #2a1c12;
+        --casera: #f6d5b3;
+        --recibe: #d6e2bd;
+        --pino: #e6c79c;
+      }
+      body {
+        margin: 0;
+        background: var(--crema);
+        color: var(--tinta);
+        font-family: system-ui, sans-serif;
+      }
+      main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 24px;
+      }
+      p {
+        margin: 0 0 24px;
+        max-width: 70ch;
+        color: rgb(42 28 18 / 0.75);
+        line-height: 1.5;
+      }
+      .grilla {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 16px;
+      }
+      figure {
+        margin: 0;
+        padding: 12px;
+        border-radius: 16px;
+        background: var(--hoja);
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: contain;
+      }
+      figcaption {
+        margin-top: 8px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      figcaption span {
+        display: block;
+        font-weight: 400;
+        color: rgb(42 28 18 / 0.7);
+      }
+      .usado {
+        outline: 3px solid var(--tinta);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Dibujos de Open Doodles (CC0)</h1>
+      <p>
+        Los 33 dibujos que tiene la portada. Acá se ven con sus colores de archivo (trazo negro y acento rosa); en la
+        página el trazo toma la tinta y el acento, el color de cada escena. Los que tienen borde grueso son los que usa la
+        portada ahora. Lo que falta para el rubro está en <code>FALTAN.md</code>, en esta misma carpeta.
+      </p>
+      <div class="grilla" id="grilla"></div>
+    </main>
+    <script>
+      // Los que usa la portada y dónde (src/portada/Portada.tsx).
+      const USADOS = {
+        'casera-puesto': 'Entrada, a la izquierda: la casera (propio, generado con IA)',
+        plant: 'Entrada, a la derecha: quien recibe',
+        selfie: 'Video: la portada de muestra',
+        reading: 'Cómo funciona: «Vemos cada fruta»',
+        petting: 'A dónde va: al pie de la escalera',
+        sprinting: 'Cierre: corre hacia los botones',
+      };
+      const NOMBRES = [
+        'Doggie', 'ballet', 'bikini', 'chilling', 'clumsy', 'coffee', 'dancing', 'dog-jump', 'float', 'groovy', 'ice-cream',
+        'jumping', 'laying', 'levitate', 'loving', 'meditating', 'moshing', 'petting', 'plant', 'reading-side', 'reading',
+        'roller-skating', 'rolling', 'running', 'selfie', 'sitting-reading', 'sitting', 'sleek', 'sprinting', 'strolling',
+        'swinging', 'unboxing', 'zombieing', 'casera-puesto',
+      ];
+      const grilla = document.getElementById('grilla');
+      for (const n of NOMBRES) {
+        const f = document.createElement('figure');
+        if (USADOS[n]) f.className = 'usado';
+        f.innerHTML = `<img src="./${n}.svg" alt="" loading="lazy"><figcaption>${n}${USADOS[n] ? `<span>${USADOS[n]}</span>` : ''}</figcaption>`;
+        grilla.append(f);
+      }
+    </script>
+  </body>
+</html>
