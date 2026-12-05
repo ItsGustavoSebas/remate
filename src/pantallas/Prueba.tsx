@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import type { Analisis } from '@/tipos';
 import { analizar, cargarImagen, separar } from '@/vision/analizar';
 import { aLienzo } from '@/vision/imagen';
-import { contarEtapas, destinoSugerido, vidaUtil } from '@/reglas';
+import { contarEtapas, estimarKilos, fraccionDano, vidaUtil } from '@/reglas';
+import { opciones, rutaDe } from '@/destino/ordenador';
 import { FotoMarcada } from '@/componentes/FotoMarcada';
 
 const FOTOS = ['/ejemplos/tomates.jpg', '/ejemplos/bananas.jpg', '/ejemplos/mandarinas.jpg'];
@@ -51,7 +52,9 @@ export function Prueba() {
                   dano: r.frutas.filter((f) => f.dano).length,
                   etapas: c,
                   vida: vidaUtil(c),
-                  destino: destinoSugerido(c, r.frutas),
+                  ruta: rutaDe(
+                    opciones({ producto: r.producto, kilos: estimarKilos(r.producto, r.frutas.length), etapas: c, dano: fraccionDano(r.frutas), hora: 17 }, null),
+                  ),
                   control: r.control,
                   ms: r.ms,
                 },

@@ -1,6 +1,6 @@
 /**
- * Laboratorio (criterio B): etiquetar frutas de fotos propias, entrenar la red en el navegador y
- * compararla con la regla de color sobre fotos que la red no vio.
+ * Laboratorio (criterio B): etiquetar frutas de fotos propias (incluido el moho), entrenar la red en el
+ * navegador y compararla con la regla de color sobre fotos que la red no vio. Además, la simulación del ordenador.
  */
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Download, FlaskConical, ImagePlus, Smartphone, Trash2, Upload } from 'lucide-react';
@@ -10,13 +10,14 @@ import { analizar, cargarImagen } from '@/vision/analizar';
 import { olvidarModelo, recorte } from '@/vision/modelo';
 import { FotoMarcada, COLOR_ETAPA } from '@/componentes/FotoMarcada';
 import { NOMBRE_PRODUCTO } from '@/reglas';
-import { nuevoId } from '@/datos/almacen';
+import { nuevoId, olvidarLoAprendido } from '@/datos/almacen';
+import { lotesAlAzar, simular, type ResultadoPolitica } from '@/lab/simulacion';
 import { borrarMuestras, exportar, guardarMuestras, importar, leerMuestras, type Muestra } from '@/lab/muestras';
 import { descargar, entrenar, ultimoResultado, usarEnTelefono, type Progreso, type Resultado } from '@/lab/entrenar';
 import type { Matriz } from '@/lab/metricas';
 import { cn } from '@/lib/utils';
 
-const NOMBRE_ETAPA: Record<Etapa, string> = { verde: 'Verde', punto: 'En punto', madura: 'Madura', pasada: 'Pasada' };
+const NOMBRE_ETAPA: Record<Etapa, string> = { verde: 'Verde', punto: 'En punto', madura: 'Madura', pasada: 'Pasada', moho: 'Con moho' };
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 
 type EnCurso = Analisis & { canvas: HTMLCanvasElement; etiquetas: (Etapa | null)[]; conjunto: Muestra['conjunto']; nombre: string; src: string };
@@ -367,7 +368,83 @@ export function Laboratorio() {
           <ResultadoVista r={resultado} />
         )}
       </section>
+
+      {/* 5. Ordenador */}
+      <SimulacionVista />
     </div>
+  );
+}
+
+function SimulacionVista() {
+  const [res, setRes] = useState<{ fija: ResultadoPolitica; aprendida: ResultadoPolitica } | null>(null);
+  const [olvidado, setOlvidado] = useState(false);
+  const filas = res
+    ? [
+        { nombre: 'Orden fijo (jerarquía)', d: res.fija },
+        { nombre: 'Orden aprendido', d: res.aprendida },
+      ]
+    : [];
+  return (
+    <section className="tarjeta flex flex-col gap-3 p-4">
+      <h2 className="text-lg font-bold">5. El ordenador: ¿aprende?</h2>
+      <p className="text-sm text-tinta/70">
+        300 lotes al azar y cinco convenios con preferencias escondidas que inventamos nosotros (el ordenador no las conoce). Los dos órdenes ven los mismos
+        lotes y las mismas respuestas. Prueba el mecanismo; no promete un resultado en el mercado.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button
+          className="boton"
+          onClick={() => {
+            const lotes = lotesAlAzar(300, Date.now() % 1000);
+            setRes({ fija: simular(lotes, false), aprendida: simular(lotes, true) });
+          }}
+        >
+          Correr la simulación
+        </button>
+        <button
+          className="boton-claro"
+          onClick={() => {
+            olvidarLoAprendido();
+            setOlvidado(true);
+          }}
+        >
+          Olvidar lo aprendido en la app
+        </button>
+      </div>
+      {olvidado && <p className="text-sm text-ok">Listo: el ordenador vuelve a empezar sin respuestas, solo con la jerarquía.</p>}
+      {res && (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[34rem] text-left text-sm tabular-nums">
+            <thead>
+              <tr className="border-b border-regla text-tinta/70">
+                <th className="py-1 font-semibold">Orden</th>
+                <th className="py-1 font-semibold">Aceptado al primer aviso</th>
+                <th className="py-1 font-semibold">Esperas por lote</th>
+                <th className="py-1 font-semibold">Personas</th>
+                <th className="py-1 font-semibold">Animales</th>
+                <th className="py-1 font-semibold">Compost</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filas.map((f) => (
+                <tr key={f.nombre} className="border-b border-regla/60">
+                  <td className="py-1.5 font-semibold">{f.nombre}</td>
+                  <td className="py-1.5">{pct(f.d.primero)}</td>
+                  <td className="py-1.5">{f.d.esperas.toFixed(2).replace('.', ',')}</td>
+                  <td className="py-1.5">{(f.d.kg.personas / 1000).toFixed(1).replace('.', ',')} t</td>
+                  <td className="py-1.5">{(f.d.kg.animales / 1000).toFixed(1).replace('.', ',')} t</td>
+                  <td className="py-1.5">{(f.d.kg.compost / 1000).toFixed(1).replace('.', ',')} t</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-2 text-sm text-tinta/70">
+            Aprendido, aceptado al primer aviso por tramos de 50 lotes: {res.aprendida.curva.map(pct).join(' → ')}. Ojo: al dejar de ofrecer a quien casi nunca acepta,
+            se ahorra espera pero algo más puede terminar en compost.
+          </p>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -390,7 +467,7 @@ function ResultadoVista({ r }: { r: Resultado }) {
               <th className="py-1 pr-3 font-semibold">Aciertos</th>
               <th className="py-1 pr-3 font-semibold">IC 95 % (Wilson)</th>
               <th className="py-1 pr-3 font-semibold">F1 macro</th>
-              <th className="py-1 font-semibold">Pasada leída como verde o en punto</th>
+              <th className="py-1 font-semibold">Moho que no vio, o pasada leída como sana</th>
             </tr>
           </thead>
           <tbody>

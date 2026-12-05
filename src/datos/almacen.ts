@@ -5,11 +5,19 @@
  *   Lo que se guardó sin señal queda en una cola y se publica cuando vuelve la conexión.
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { useEffect, useState } from 'react';
-import type { Comprador, Lote } from '@/tipos';
+import { useEffect, useMemo, useState } from 'react';
+import type { Lote } from '@/tipos';
+import { ejemplosDe, entrenarOrdenador, kilosAceptadosHoy, type Modelo } from '@/destino/ordenador';
+import { ventana } from './tiempo';
 
 const CLAVE = 'remate:lotes';
 const COLA = 'remate:cola';
+/** Lotes sin foto, para que el ordenador aprenda de semanas sin llenar el teléfono. */
+const HISTORIAL = 'remate:historial';
+const MAX_HISTORIAL = 1500;
+/** Al reiniciar la demo: lo anterior a esta hora no se muestra (sigue en el servidor y en lo aprendido). */
+const DESDE = 'remate:desde';
+const APRENDE_DESDE = 'remate:aprende-desde';
 const canal = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('remate') : null;
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -17,28 +25,56 @@ const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 export const supabase: SupabaseClient | null = url && anon ? createClient(url, anon) : null;
 export const conServidor = Boolean(supabase);
 
-/** Compradores con convenio propuestos. Son de ejemplo: ninguno fue contactado todavía. */
-export const COMPRADORES: Comprador[] = [
-  { id: 'pension', nombre: 'Pensión', destino: 'mesa' },
-  { id: 'jugueria', nombre: 'Juguería', destino: 'jugo' },
-  { id: 'criadero', nombre: 'Criadero de cerdos', destino: 'animales' },
-  { id: 'compost', nombre: 'Planta de compost', destino: 'compost' },
-];
-
 type Oyente = (lotes: Lote[]) => void;
 const oyentes = new Set<Oyente>();
 
 function leerLocal(): Lote[] {
   try {
-    return JSON.parse(localStorage.getItem(CLAVE) || '[]') as Lote[];
+    const desde = Number(localStorage.getItem(DESDE) || 0);
+    return (JSON.parse(localStorage.getItem(CLAVE) || '[]') as Lote[]).filter((l) => l.creado >= desde && Array.isArray(l.ruta));
   } catch {
     return [];
   }
 }
 
 function escribirLocal(lotes: Lote[]) {
-  localStorage.setItem(CLAVE, JSON.stringify(lotes));
-  oyentes.forEach((o) => o(lotes));
+  // En el teléfono quedan solo los lotes de las últimas 24 h (con foto); lo demás vive en el historial.
+  const dia = Date.now() - 24 * 3600_000;
+  const recientes = lotes.filter((l) => l.creado >= dia);
+  localStorage.setItem(CLAVE, JSON.stringify(recientes));
+  guardarHistorial(lotes);
+  oyentes.forEach((o) => o(recientes.filter((l) => l.creado >= Number(localStorage.getItem(DESDE) || 0))));
+}
+
+type SinFoto = Omit<Lote, 'foto'>;
+const oyentesHistorial = new Set<(h: SinFoto[]) => void>();
+
+function leerHistorial(): SinFoto[] {
+  try {
+    const desde = Number(localStorage.getItem(APRENDE_DESDE) || 0);
+    return (JSON.parse(localStorage.getItem(HISTORIAL) || '[]') as SinFoto[]).filter((l) => l.creado >= desde && Array.isArray(l.ruta));
+  } catch {
+    return [];
+  }
+}
+
+function guardarHistorial(lotes: Partial<Lote>[]) {
+  let previo: SinFoto[] = [];
+  try {
+    previo = JSON.parse(localStorage.getItem(HISTORIAL) || '[]');
+  } catch {
+    /* historial dañado: se rehace */
+  }
+  const porId = new Map(previo.map((l) => [l.id, l]));
+  for (const l of lotes) {
+    if (!l.id || !Array.isArray(l.ruta)) continue;
+    const { foto: _f, ...resto } = l as Lote;
+    porId.set(l.id, { ...porId.get(l.id), ...resto } as SinFoto);
+  }
+  const todo = [...porId.values()].sort((a, b) => b.creado - a.creado).slice(0, MAX_HISTORIAL);
+  localStorage.setItem(HISTORIAL, JSON.stringify(todo));
+  const h = leerHistorial();
+  oyentesHistorial.forEach((o) => o(h));
 }
 
 function mezclar(lote: Lote) {
@@ -108,6 +144,18 @@ function iniciar() {
   });
   window.addEventListener('online', () => void vaciarCola());
   if (!supabase) return;
+  // Para aprender: 30 días, sin la foto (solo los campos que usa el ordenador).
+  const mes = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+  void supabase
+    .from('lotes')
+    .select(
+      'id, creado:datos->creado, producto:datos->producto, kilos:datos->kilos, etapas:datos->etapas, dano:datos->dano, hora:datos->hora, ruta:datos->ruta, respuestas:datos->respuestas, estado:datos->estado, aceptadoPor:datos->aceptadoPor',
+    )
+    .gte('actualizado', mes)
+    .limit(MAX_HISTORIAL)
+    .then(({ data }) => {
+      if (data) guardarHistorial(data as unknown as Partial<Lote>[]);
+    });
   const desde = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   void supabase
     .from('lotes')
@@ -143,8 +191,45 @@ export function useLotes(): Lote[] {
   return lotes;
 }
 
+export function useHistorial(): SinFoto[] {
+  const [h, setH] = useState<SinFoto[]>(() => leerHistorial());
+  useEffect(() => {
+    iniciar();
+    oyentesHistorial.add(setH);
+    return () => {
+      oyentesHistorial.delete(setH);
+    };
+  }, []);
+  return h;
+}
+
+/**
+ * El ordenador entrenado con todo lo que se sabe: se reentrena cuando cambia un lote o cada 5 s
+ * (para contar los «no contestó a tiempo»). Tarda milisegundos.
+ */
+export function useOrdenador(lotes: Lote[], ahora: number): { modelo: Modelo; kilosHoy: Record<string, number>; respuestas: number } {
+  const historial = useHistorial();
+  const tick = Math.floor(ahora / 5000);
+  return useMemo(() => {
+    const porId = new Map<string, SinFoto>(historial.map((l) => [l.id, l]));
+    for (const l of lotes) porId.set(l.id, l);
+    const todos = [...porId.values()] as Lote[];
+    const v = ventana();
+    const ejemplos = ejemplosDe(todos, tick * 5000, v);
+    return { modelo: entrenarOrdenador(ejemplos), kilosHoy: kilosAceptadosHoy(todos, tick * 5000, v), respuestas: ejemplos.length };
+  }, [historial, lotes, tick]);
+}
+
+/** Reinicia la demo en este equipo: oculta los lotes anteriores. Lo aprendido se conserva. */
 export function borrarTodo() {
-  localStorage.removeItem(CLAVE);
+  localStorage.setItem(DESDE, String(Date.now()));
   localStorage.removeItem(COLA);
-  escribirLocal([]);
+  escribirLocal(leerLocal());
+}
+
+/** Empieza a aprender de cero (para mostrar el arranque en frío). */
+export function olvidarLoAprendido() {
+  localStorage.setItem(APRENDE_DESDE, String(Date.now()));
+  const h = leerHistorial();
+  oyentesHistorial.forEach((o) => o(h));
 }

@@ -2,7 +2,7 @@
 
 /* Identidad «Cajón de madera» (elegida el 5-dic-2026): fondo de pino, botones color nogal y tinta
    de madera oscura. Lo único de color en pantalla es el análisis de la fruta; el rojo, solo para lo que pide algo.
-   Etapas con el juego corregido: las cuatro pasan 3:1 sobre blanco y se distinguen con deuteranopia. */
+   Etapas con el juego corregido: pasan 3:1 sobre blanco y se distinguen con deuteranopia; el moho lleva además aro doble. */
 @theme {
   --color-papel: #f6efe3;
   --color-hoja: #fffcf6;
@@ -20,6 +20,7 @@
   --color-punto: #c48600;
   --color-madura: #a84e05;
   --color-pasada: #4a2c55;
+  --color-moho: #56656d;
 
   --font-titular: 'Archivo', system-ui, sans-serif;
   --font-texto: 'Geist', system-ui, sans-serif;

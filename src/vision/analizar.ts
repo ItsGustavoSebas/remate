@@ -3,8 +3,8 @@
  * 1. Control de la foto (clásico): luz y nitidez.
  * 2. Separación (clásico): máscara de la fruta por saturación (Otsu), cierre, relleno de agujeros,
  *    transformada de distancia y círculos que no se pisan → una fruta por círculo.
- * 3. Rasgos por fruta (clásico): color medio, manchas oscuras, moho.
- * 4. Etapa: la red propia si está cargada; si no, la regla de color. La regla siempre se calcula,
+ * 3. Rasgos por fruta (clásico): color medio, manchas oscuras, moho blanquecino.
+ * 4. Estado (verde, en punto, madura, pasada o con moho): la red propia si está cargada; si no, la regla de color. La regla siempre se calcula,
  *    porque es la alternativa sin IA del criterio B.
  */
 import type { Analisis, ControlFoto, Etapa, Fruta, Producto } from '@/tipos';
@@ -12,6 +12,8 @@ import { abrir, aLienzo, cerrar, distancia, gris, hsv, otsu, rellenarAgujerosChi
 import { clasificarConRed, recorte } from './modelo';
 
 const LADO = 480;
+/** Fracción blanquecina o gris dentro de la fruta a partir de la cual la regla dice «moho». [SUPUESTO] */
+export const UMBRAL_MOHO = 0.12;
 
 export function controlarFoto(l: Lienzo): ControlFoto {
   const g = gris(l);
@@ -116,7 +118,9 @@ function colorListo(p: Producto, r: Rasgos): number {
 export function reglaDeColor(p: Producto, r: Rasgos): { etapa: Etapa; dano: boolean; confianza: number } {
   // La banana con pintas sigue sirviendo: tolera más manchas antes de pasar a «pasada».
   const [enPunto, pasada] = p === 'banana' ? [0.06, 0.4] : [0.08, 0.3];
-  const dano = r.moho > 0.12 || r.manchas > pasada + 0.15;
+  // Moho: pelusa blanca o gris. La regla no ve el moho azul verdoso de los cítricos: lo confunde con verde.
+  if (r.moho > UMBRAL_MOHO) return { etapa: 'moho', dano: true, confianza: Math.min(1, (r.moho - UMBRAL_MOHO) * 6 + 0.3) };
+  const dano = r.manchas > pasada + 0.15;
   if (r.manchas >= pasada) return { etapa: 'pasada', dano, confianza: Math.min(1, (r.manchas - pasada) * 4 + 0.3) };
   const listo = colorListo(p, r);
   if (listo < 0) return { etapa: 'verde', dano, confianza: Math.min(1, -listo * 2) };
@@ -259,7 +263,13 @@ export function cargarImagen(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** Foto pequeña para guardar en el lote (JPEG, lado mayor 480 px). */
-export function miniatura(canvas: HTMLCanvasElement, calidad = 0.72): string {
-  return canvas.toDataURL('image/jpeg', calidad);
+/** Foto pequeña para guardar en el lote (JPEG, lado mayor 360 px, unos 15 KB). */
+export function miniatura(canvas: HTMLCanvasElement, calidad = 0.68): string {
+  const lado = 360;
+  const k = Math.min(1, lado / Math.max(canvas.width, canvas.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(canvas.width * k);
+  c.height = Math.round(canvas.height * k);
+  c.getContext('2d')!.drawImage(canvas, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', calidad);
 }
