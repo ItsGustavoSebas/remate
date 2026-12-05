@@ -1,15 +1,16 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Camera as IconoCamara, Check, ImageUp, Loader2, Minus, Plus, RotateCcw, Sparkles } from 'lucide-react';
+import { AlertTriangle, Ban, Brain, Camera as IconoCamara, Check, ImageUp, Loader2, Minus, Plus, RotateCcw, Sparkles } from 'lucide-react';
 import { useIdioma } from '@/i18n';
 import { cn, kg } from '@/lib/utils';
-import type { Analisis, Etapa, Fruta, Lote, Producto, Rasgos } from '@/tipos';
-import { ETAPAS, PRODUCTOS } from '@/tipos';
+import type { Analisis, CausaDescarte, Defecto, Destino, Etapa, Fruta, Lote, Producto } from '@/tipos';
+import { DEFECTOS, DESTINOS_APTITUD, ETAPAS, PRODUCTOS } from '@/tipos';
 import { analizar, cargarImagen, miniatura } from '@/vision/analizar';
-import { contarEtapas, estimarKilos, fraccionDano, vidaUtil } from '@/reglas';
+import { rasgosLote, vidaUtil } from '@/reglas';
 import { guardarLote, nuevoId, useLotes, useOrdenador } from '@/datos/almacen';
 import { cuenta, useAhora, ventana } from '@/datos/tiempo';
 import { convenio } from '@/destino/convenios';
 import { opciones, rutaDe } from '@/destino/ordenador';
+import { aptitud, destinoConAptitud, leerModeloAptitud, razonesAptitud } from '@/destino/aptitud';
 import { Recomendacion } from '@/componentes/Recomendacion';
 import { FotoMarcada, COLOR_ETAPA } from '@/componentes/FotoMarcada';
 import { Hoja } from '@/componentes/Hoja';
@@ -35,24 +36,28 @@ export function Casera() {
   const [fruta, setFruta] = useState<number | null>(null);
   const [verRegla, setVerRegla] = useState(false);
   const [publicado, setPublicado] = useState<Lote | null>(null);
+  const [causa, setCausa] = useState<CausaDescarte | null>(null);
+  const [eligiendoCausa, setEligiendoCausa] = useState(false);
   const fuenteRef = useRef<CanvasImageSource | null>(null);
   const camaraRef = useRef<{ capturar: () => HTMLCanvasElement | null } | null>(null);
 
   // Cálculos a partir de las frutas (con las correcciones de la casera).
-  const etapas = useMemo(() => contarEtapas(frutas), [frutas]);
-  const conteo = etapas.verde + etapas.punto + etapas.madura + etapas.pasada + etapas.moho;
-  const kilos = estimarKilos(producto, conteo, cajas);
-  const vida = vidaUtil(etapas);
+  const rasgos = useMemo(() => rasgosLote(producto, frutas, cajas), [producto, frutas, cajas]);
+  const { etapas, kilos } = rasgos;
+  const defectos = rasgos.defectos!;
+  const conteo = etapas.verde + etapas.punto + etapas.madura + etapas.pasada;
+  const vida = vidaUtil(etapas, defectos);
   const porRevisar = frutas.filter((f) => f.revisar && !f.corregida).length;
+  const podridas = defectos.moho + defectos.podredumbre;
+
+  // Aptitud por destino (aprendida de cajas etiquetadas; si no hay modelo, manda la jerarquía).
+  const modeloApt = useMemo(() => leerModeloAptitud(), []);
+  const apt = useMemo(() => (modeloApt ? aptitud(modeloApt, rasgos) : null), [modeloApt, rasgos]);
 
   // Seguridad (reglas) y orden de los convenios (aprendido).
   const ahora = useAhora(5000);
   const { modelo, kilosHoy } = useOrdenador(useLotes(), ahora);
-  const rasgos: Rasgos = useMemo(() => {
-    const d = new Date();
-    return { producto, kilos, etapas, dano: fraccionDano(frutas), hora: d.getHours() + d.getMinutes() / 60 };
-  }, [producto, kilos, etapas, frutas]);
-  const ops = useMemo(() => opciones(rasgos, modelo, kilosHoy), [rasgos, modelo, kilosHoy]);
+  const ops = useMemo(() => opciones(rasgos, modelo, kilosHoy, apt), [rasgos, modelo, kilosHoy, apt]);
   const ruta = rutaDe(ops, elegido ?? undefined);
   const primero = ops.find((o) => o.convenio.id === ruta[0]);
 
@@ -74,6 +79,7 @@ export function Casera() {
       setFrutas(r.frutas);
       setProducto(r.producto);
       setElegido(null);
+      setCausa(null);
       setVerRegla(false);
       setPaso('resultado');
     },
@@ -81,7 +87,8 @@ export function Casera() {
   );
 
   const leer = () => {
-    if (etapas.moho > 0) return hablar(t.mohoAviso(etapas.moho), idioma);
+    if (podridas > 0) return hablar(t.peligroAviso(podridas, t.defecto[defectos.moho ? 'moho' : 'podredumbre'].toLowerCase()), idioma);
+    if (rasgos.dudas) return hablar(t.dudaAviso(rasgos.dudas), idioma);
     if (primero) hablar(t.leerAnalisis(conteo, t.producto(producto, conteo), t.vidas[vida], primero.convenio.nombre, t.pago(primero.pago)), idioma);
   };
 
@@ -99,14 +106,25 @@ export function Casera() {
     if (fuenteRef.current) void procesar(fuenteRef.current, p);
   };
 
+  /** La casera miró la unidad: su etapa manda y las dudas de la IA quedan resueltas. */
   const corregir = (i: number, etapa: Etapa) => {
-    setFrutas((fs) => fs.map((f, k) => (k === i ? { ...f, etapa, revisar: false, corregida: true } : f)));
+    setFrutas((fs) => fs.map((f, k) => (k === i ? { ...f, etapa, dudas: [], revisar: false, corregida: true } : f)));
     setFruta(null);
   };
 
+  const alternarDefecto = (i: number, d: Defecto) =>
+    setFrutas((fs) =>
+      fs.map((f, k) => {
+        if (k !== i) return f;
+        const tiene = f.defectos.includes(d) || f.dudas.includes(d);
+        const defectos = tiene ? f.defectos.filter((x) => x !== d) : [...f.defectos, d];
+        return { ...f, defectos, dudas: f.dudas.filter((x) => x !== d), dano: defectos.some((x) => x === 'golpe' || x === 'herida' || x === 'podredumbre'), corregida: true, revisar: false };
+      }),
+    );
+
   const publicar = async () => {
     if (!res) return;
-    if (!ruta.length) return;
+    if (!ruta.length && !causa) return;
     const lote: Lote = {
       ...rasgos,
       id: nuevoId(),
@@ -116,15 +134,17 @@ export function Casera() {
       vida,
       creado: Date.now(),
       foto: miniatura(res.canvas),
-      ruta,
+      // Lo que va al relleno no se ofrece a ningún convenio.
+      ruta: causa ? [] : ruta,
       respuestas: [],
       estado: 'ofrecido',
+      ...(causa ? { causaDescarte: causa } : {}),
     };
     await guardarLote(lote);
     localStorage.setItem('remate:producto', producto);
     setPublicado(lote);
     setPaso('publicado');
-    hablar(t.leerAvisado(convenio(ruta[0])?.nombre ?? ''), idioma);
+    hablar(causa ? t.descartadoListo : t.leerAvisado(convenio(ruta[0])?.nombre ?? ''), idioma);
   };
 
   const otra = () => {
@@ -134,6 +154,7 @@ export function Casera() {
     setCajas(1);
     setPublicado(null);
     setAviso(null);
+    setCausa(null);
   };
 
   const alOrdenar = (o: Orden) => {
@@ -234,7 +255,7 @@ export function Casera() {
             </button>
           </div>
 
-          <Leyenda etapas={etapas} />
+          <Leyenda etapas={etapas} defectos={defectos} />
 
           {porRevisar > 0 && (
             <p className="flex items-center gap-2 rounded-2xl bg-alerta-suave px-4 py-3 text-sm font-semibold text-alerta">
@@ -269,18 +290,38 @@ export function Casera() {
             <Fila etiqueta={t.vida} valor={t.vidas[vida]} />
           </div>
 
-          {etapas.moho > 0 && <Aviso texto={t.mohoAviso(etapas.moho)} />}
-          {etapas.moho === 0 && etapas.pasada > 0 && etapas.pasada < conteo / 2 && (
+          {podridas > 0 && <Aviso texto={t.peligroAviso(podridas, t.defecto[defectos.moho ? 'moho' : 'podredumbre'].toLowerCase())} />}
+          {!!rasgos.dudas && <Aviso texto={t.dudaAviso(rasgos.dudas)} />}
+          {podridas === 0 && etapas.pasada > 0 && etapas.pasada < conteo / 2 && (
             <p className="rounded-2xl bg-accion-suave px-4 py-3 text-sm font-semibold text-accion">{t.pasadaAviso(etapas.pasada)}</p>
           )}
 
-          <Recomendacion ops={ops} ruta={ruta} alElegir={setElegido} />
+          {apt && modeloApt && <Aptitud apt={apt} razones={razonesAptitud(modeloApt, rasgos, destinoConAptitud(rasgos, modeloApt))} n={modeloApt.n} />}
+
+          {causa ? (
+            <div className="tarjeta space-y-2 p-4">
+              <p className="flex items-center gap-2 font-titular text-xl font-extrabold">
+                <Ban className="size-5 text-alerta" aria-hidden /> {t.destinos.descarte}: {t.causas[causa]}
+              </p>
+              <p className="text-sm text-tinta/70">{t.avisoDescarte}</p>
+              <button className="boton-claro" onClick={() => setCausa(null)}>
+                ← {t.destino}
+              </button>
+            </div>
+          ) : (
+            <Recomendacion ops={ops} ruta={ruta} alElegir={setElegido} />
+          )}
+          {!causa && (
+            <button className="boton-claro w-full text-sm" onClick={() => setEligiendoCausa(true)}>
+              <Ban className="size-4" aria-hidden /> {t.noSirve}
+            </button>
+          )}
 
           <div className="sticky bottom-24 z-10 grid grid-cols-[auto_1fr] gap-2 rounded-3xl bg-papel/90 py-2 backdrop-blur">
             <button className="boton-claro" onClick={otra} aria-label={t.otraFoto}>
               <RotateCcw className="size-5" aria-hidden />
             </button>
-            <button className="boton text-lg" onClick={() => void publicar()} disabled={!ruta.length}>
+            <button className="boton text-lg" onClick={() => void publicar()} disabled={!ruta.length && !causa}>
               <Check className="size-6" aria-hidden />
               {t.confirmar}
             </button>
@@ -288,6 +329,7 @@ export function Casera() {
 
           {fruta !== null && (
             <Hoja titulo={`${t.etapa[frutas[fruta].etapa]} · ${Math.round(frutas[fruta].confianza * 100)} %`} alCerrar={() => setFruta(null)}>
+              {frutas[fruta].afectado >= 0.05 && <p className="mb-2 text-sm text-tinta/70">{t.afectado(Math.round(frutas[fruta].afectado * 100))}</p>}
               <div className="grid grid-cols-2 gap-2">
                 {ETAPAS.map((e) => (
                   <button
@@ -300,6 +342,48 @@ export function Casera() {
                   >
                     <span className="size-5 shrink-0 rounded-full border-4" style={{ borderColor: COLOR_ETAPA[e] }} aria-hidden />
                     {t.etapa[e]}
+                  </button>
+                ))}
+              </div>
+              <p className="mb-1 mt-4 text-sm font-semibold text-tinta/70">{t.defectos}</p>
+              <div className="flex flex-wrap gap-2">
+                {DEFECTOS.filter((d) => (d === 'verdeo' || d === 'brote' ? producto === 'papa' || producto === 'cebolla' : true)).map((d) => {
+                  const f = frutas[fruta];
+                  const tiene = f.defectos.includes(d);
+                  const duda = f.dudas.includes(d);
+                  return (
+                    <button
+                      key={d}
+                      aria-pressed={tiene}
+                      onClick={() => alternarDefecto(fruta, d)}
+                      className={cn(
+                        'min-h-11 rounded-full border-2 px-4 text-sm font-semibold',
+                        tiene ? 'border-alerta bg-alerta-suave text-alerta' : duda ? 'border-dashed border-alerta' : 'border-regla',
+                      )}
+                    >
+                      {t.defecto[d]}
+                      {duda && ' ?'}
+                    </button>
+                  );
+                })}
+              </div>
+            </Hoja>
+          )}
+
+          {eligiendoCausa && (
+            <Hoja titulo={t.causaDescarte} alCerrar={() => setEligiendoCausa(false)}>
+              <p className="mb-3 text-sm text-tinta/70">{t.avisoDescarte}</p>
+              <div className="grid gap-2">
+                {(Object.keys(t.causas) as CausaDescarte[]).map((c) => (
+                  <button
+                    key={c}
+                    className="flex min-h-14 items-center rounded-2xl border-2 border-regla px-4 text-left font-semibold"
+                    onClick={() => {
+                      setCausa(c);
+                      setEligiendoCausa(false);
+                    }}
+                  >
+                    {t.causas[c]}
                   </button>
                 ))}
               </div>
@@ -317,9 +401,9 @@ export function Casera() {
             {t.cajas(publicado.cajas)} · {t.producto(publicado.producto)} · {kg(publicado.kilos)}
           </p>
           <h1 className="text-3xl font-extrabold">
-            {t.avisado} {convenio(publicado.ruta[0])?.nombre}
+            {publicado.causaDescarte ? t.descartadoListo : `${t.avisado} ${convenio(publicado.ruta[0])?.nombre}`}
           </h1>
-          <p className="text-sm text-tinta/65">({t.ejemplo})</p>
+          {!publicado.causaDescarte && <p className="text-sm text-tinta/65">({t.ejemplo})</p>}
           {publicado.ruta[1] && !convenio(publicado.ruta[0])?.autoAcepta && (
             <p className="text-tinta/75">{t.siNoResponde(cuenta(ventana()), convenio(publicado.ruta[1])?.nombre ?? '')}</p>
           )}
@@ -379,7 +463,30 @@ function Aviso({ texto }: { texto: string }) {
   );
 }
 
-function Leyenda({ etapas }: { etapas: Record<Etapa, number> }) {
+function Aptitud({ apt, razones, n }: { apt: Record<Destino, number>; razones: ReturnType<typeof razonesAptitud>; n: number }) {
+  const { t } = useIdioma();
+  const mejor = DESTINOS_APTITUD.reduce((a, d) => (apt[d] > apt[a] ? d : a), DESTINOS_APTITUD[0]);
+  return (
+    <section className="tarjeta space-y-2 p-4" aria-label={t.aptitudTitulo}>
+      <p className="flex items-center gap-1.5 text-sm font-semibold text-tinta/70">
+        <Brain className="size-4" aria-hidden /> {t.aptitudTitulo}
+      </p>
+      <ul className="grid grid-cols-4 gap-1 text-center text-xs">
+        {DESTINOS_APTITUD.map((d) => (
+          <li key={d} className={cn('rounded-xl py-1.5', d === mejor && 'bg-accion-suave font-bold text-accion')}>
+            <span className="block font-titular text-lg font-extrabold">{Math.round(apt[d] * 100)} %</span>
+            {t.destinos[d]}
+          </li>
+        ))}
+      </ul>
+      {razones.length > 0 && <p className="text-xs text-tinta/70">{razones.map((r) => t.rasgoAptitud(r.rasgo, r.signo, r.valor)).filter(Boolean).join(' · ')}</p>}
+      {mejor === 'descarte' && <p className="text-xs font-semibold text-alerta">{t.aptitudSugiereDescarte}</p>}
+      <p className="text-xs text-tinta/60">{t.aptitudFrase(n)}</p>
+    </section>
+  );
+}
+
+function Leyenda({ etapas, defectos }: { etapas: Record<Etapa, number>; defectos: Record<Defecto, number> }) {
   const { t } = useIdioma();
   const total = Math.max(1, etapas.verde + etapas.punto + etapas.madura + etapas.pasada);
   return (
@@ -389,7 +496,7 @@ function Leyenda({ etapas }: { etapas: Record<Etapa, number> }) {
           <div key={e} style={{ width: `${(etapas[e] / total) * 100}%`, background: COLOR_ETAPA[e] }} />
         ))}
       </div>
-      <ul className="mt-2 grid grid-cols-5 gap-1 text-center text-xs">
+      <ul className="mt-2 grid grid-cols-4 gap-1 text-center text-xs">
         {ETAPAS.map((e) => (
           <li key={e}>
             <span className="mx-auto mb-1 block size-3 rounded-full border-[3px]" style={{ borderColor: COLOR_ETAPA[e] }} aria-hidden />
@@ -398,6 +505,15 @@ function Leyenda({ etapas }: { etapas: Record<Etapa, number> }) {
           </li>
         ))}
       </ul>
+      {DEFECTOS.some((d) => defectos[d] > 0) && (
+        <ul className="mt-2 flex flex-wrap gap-1.5 text-xs" aria-label={t.defectos}>
+          {DEFECTOS.filter((d) => defectos[d] > 0).map((d) => (
+            <li key={d} className="rounded-full bg-alerta-suave px-3 py-1 font-semibold text-alerta">
+              {t.defecto[d]} · {defectos[d]}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
