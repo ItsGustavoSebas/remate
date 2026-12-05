@@ -170,3 +170,6 @@ body { font-family: var(--font-texto); -webkit-tap-highlight-color: transparent;
 .pin-recojo[data-tipo='ofrecido'] span {
   color: var(--color-accion);
 }
+.pin-recojo[data-tipo='entregado'] > div {
+  background: var(--color-ok);
+}

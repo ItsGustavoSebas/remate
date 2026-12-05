@@ -2,8 +2,8 @@
  * Reglas escritas (no IA): kilos y vida útil. El destino lo deciden las reglas de seguridad y el ordenador
  * (src/destino). Todos los valores son [SUPUESTO] editables hasta confirmarlos en el Abasto.
  */
-import type { Etapa, Fruta, Producto, VidaUtil } from './tipos';
-import { partes } from './destino/seguridad';
+import type { Etapa, Fruta, Producto, VidaUtil } from './tipos.ts';
+import { partes } from './destino/seguridad.ts';
 
 export const NOMBRE_PRODUCTO: Record<Producto, { uno: string; varios: string; en: string }> = {
   banana: { uno: 'banana', varios: 'bananas', en: 'bananas' },

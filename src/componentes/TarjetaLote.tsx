@@ -49,13 +49,13 @@ export function TarjetaLote({ lote, ahora, grande, children }: { lote: Lote; aho
       <div className={cn('space-y-2 p-4', grande && 'p-5')}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className={cn('font-extrabold capitalize', grande ? 'text-2xl' : 'text-lg')}>{t.producto(lote.producto)}</h3>
+            <h3 className={cn('truncate font-extrabold capitalize', grande ? 'text-2xl' : 'text-lg')}>{t.producto(lote.producto)}</h3>
             <p className="text-sm text-tinta/70">
               {kg(lote.kilos)} · {t.cajas(lote.cajas)}
             </p>
           </div>
           {pago > 0 && (
-            <p className={cn('shrink-0 whitespace-nowrap font-titular font-extrabold tabular-nums', grande ? 'text-3xl' : 'text-xl')}>{bs(pago)}</p>
+            <p className={cn('shrink-0 whitespace-nowrap font-titular font-extrabold tabular-nums', grande ? 'text-2xl' : 'text-xl')}>{bs(pago)}</p>
           )}
         </div>
         {c && (

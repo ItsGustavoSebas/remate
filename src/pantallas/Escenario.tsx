@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
-import { ArrowLeft, Calculator, RotateCcw, Timer } from 'lucide-react';
+import { ArrowLeft, Calculator, FlaskConical, RotateCcw, Timer } from 'lucide-react';
 import { useIdioma } from '@/i18n';
 import { bs } from '@/lib/utils';
-import { borrarTodo, conServidor, useLotes, useOrdenador } from '@/datos/almacen';
+import { borrarTodo, conServidor, hayDemo, useLotes, useOrdenador } from '@/datos/almacen';
 import { cambiarModoDemo, modoDemo, useAhora, ventana } from '@/datos/tiempo';
 import { CONVENIOS, convenio } from '@/destino/convenios';
 import { situacion } from '@/destino/ordenador';
 import { pagoDe, TarjetaLote } from '@/componentes/TarjetaLote';
+import { MapaRecojo, type Punto } from '@/componentes/MapaRecojo';
 import { DESTINOS } from '@/tipos';
 
 /** La pantalla grande del escenario: los lotes en vivo, el QR para responder como convenio y lo rescatado. */
@@ -32,6 +33,13 @@ export function Escenario() {
   const plata = rescatados.reduce((a, { l, s }) => a + pagoDe(l, s), 0);
   const porDestino = DESTINOS.map((d) => ({ d, kg: rescatados.filter(({ s }) => convenio(s.convenio)?.destino === d).reduce((a, { l }) => a + l.kilos, 0) }));
   const maxKg = Math.max(1, ...porDestino.map((x) => x.kg));
+  const demoHoy = hayDemo(hoy.map(({ l }) => l));
+  // El mapa solo se rehace cuando un lote cambia de estado, no con cada tic del reloj.
+  const tipos = hoy
+    .filter(({ s }) => s.estado !== 'sin-destino')
+    .map(({ l, s }) => ({ lote: l, tipo: (s.estado === 'entregado' ? 'entregado' : s.estado === 'aceptado' ? 'recoger' : 'ofrecido') as Punto['tipo'] }));
+  const clave = tipos.map((p) => `${p.lote.id}:${p.tipo}`).join(',');
+  const puntos = useMemo(() => tipos, [clave]);
 
   return (
     <div className="min-h-dvh bg-papel p-6 lg:p-10">
@@ -45,6 +53,12 @@ export function Escenario() {
             <h1 className="text-3xl font-extrabold lg:text-4xl">{t.tituloEscenario}</h1>
             <p className="text-tinta/70">{t.lema}</p>
           </div>
+          {demoHoy && (
+            <span className="flex items-center gap-1.5 rounded-full bg-accion-suave px-3 py-1.5 text-sm font-semibold text-accion">
+              <FlaskConical className="size-4" aria-hidden />
+              {t.datosDemo}
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-2 text-sm">
           <a href="#/economia" className="boton-claro">
@@ -79,7 +93,13 @@ export function Escenario() {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <section>
+        <section className="space-y-5">
+          {puntos.length > 0 && (
+            <div className="tarjeta space-y-3 p-4">
+              <h2 className="text-lg font-extrabold">{t.mapaEscenario}</h2>
+              <MapaRecojo puntos={puntos} alto="h-[22rem] xl:h-[26rem]" />
+            </div>
+          )}
           {vivos.length === 0 ? (
             <p className="tarjeta grid min-h-80 place-items-center p-10 text-center text-xl text-tinta/70">{t.sinLotesHoy}</p>
           ) : (

@@ -10,7 +10,7 @@ import { analizar, cargarImagen } from '@/vision/analizar';
 import { olvidarModelo, recorte } from '@/vision/modelo';
 import { FotoMarcada, COLOR_ETAPA } from '@/componentes/FotoMarcada';
 import { NOMBRE_PRODUCTO } from '@/reglas';
-import { nuevoId, olvidarLoAprendido } from '@/datos/almacen';
+import { cargarDemo, conServidor, nuevoId, olvidarLoAprendido, quitarDemo } from '@/datos/almacen';
 import { lotesAlAzar, simular, type ResultadoPolitica } from '@/lab/simulacion';
 import { borrarMuestras, exportar, guardarMuestras, importar, leerMuestras, type Muestra } from '@/lab/muestras';
 import { descargar, entrenar, ultimoResultado, usarEnTelefono, type Progreso, type Resultado } from '@/lab/entrenar';
@@ -371,7 +371,57 @@ export function Laboratorio() {
 
       {/* 5. Ordenador */}
       <SimulacionVista />
+      <DemoVista />
     </div>
+  );
+}
+
+/** Datos de demostración: tres semanas simuladas y diez lotes de hoy, marcados como tales. */
+function DemoVista() {
+  const [estado, setEstado] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [seguro, setSeguro] = useState(false);
+  const donde = conServidor ? 'en el servidor (los ven todos los teléfonos)' : 'solo en este equipo (no hay servidor)';
+  return (
+    <section className="tarjeta flex flex-col gap-3 p-4">
+      <h2 className="text-lg font-bold">6. Datos de demostración</h2>
+      <p className="text-sm text-tinta/70">
+        Tres semanas de cierres simulados (unos 300 lotes) y diez lotes de la última hora, con ubicación en el mercado. Las respuestas salen de las mismas
+        preferencias inventadas de la simulación: sirven para que la demo no empiece vacía, no son datos del Abasto. La pantalla del escenario dice que son de
+        demostración. Se cargan {donde}.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button
+          className="boton"
+          disabled={ocupado}
+          onClick={async () => {
+            setOcupado(true);
+            setEstado('Cargando…');
+            const r = await cargarDemo();
+            setOcupado(false);
+            setEstado(r.error ? `Se cargaron ${r.lotes} lotes y falló el resto: ${r.error}` : `Listo: ${r.lotes} lotes de demostración.`);
+          }}
+        >
+          Cargar datos de demostración
+        </button>
+        <button
+          className={cn('boton-claro', seguro && 'border-alerta text-alerta')}
+          disabled={ocupado}
+          onClick={async () => {
+            if (!seguro) return setSeguro(true);
+            setSeguro(false);
+            setOcupado(true);
+            const r = await quitarDemo();
+            setOcupado(false);
+            setEstado(r.error ? `No se pudieron borrar del servidor: ${r.error}` : 'Listo: se quitaron los datos de demostración. Los lotes de verdad quedan.');
+          }}
+        >
+          <Trash2 className="size-4" aria-hidden />
+          {seguro ? '¿Seguro? Toca otra vez para quitarlos' : 'Quitar datos de demostración'}
+        </button>
+      </div>
+      {estado && <p className="text-sm text-tinta/80">{estado}</p>}
+    </section>
   );
 }
 

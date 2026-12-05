@@ -25,6 +25,10 @@ create policy "publicar lotes" on public.lotes for insert to anon, authenticated
 drop policy if exists "actualizar lotes" on public.lotes;
 create policy "actualizar lotes" on public.lotes for update to anon, authenticated using (true) with check (true);
 
+-- Los datos de demostración (id «demo-…», simulados) se pueden borrar desde el laboratorio. Los demás lotes, no.
+drop policy if exists "quitar lotes de demo" on public.lotes;
+create policy "quitar lotes de demo" on public.lotes for delete to anon, authenticated using (id like 'demo-%');
+
 -- ——— Convenios con cuenta (correo o Google) ———
 -- Quién representa a qué convenio. Para la demo, cada persona con cuenta elige su convenio;
 -- en el mercado, lo aprueba quien administra (agregar un estado «pendiente»).
