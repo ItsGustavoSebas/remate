@@ -8,7 +8,7 @@
  *    se calcula, porque es la alternativa sin IA del criterio B. Los píxeles dicen cuánto ocupa (afectado).
  */
 import type { Analisis, ControlFoto, Defecto, Etapa, Fruta, Producto } from '@/tipos';
-import { VERDURAS } from '@/tipos';
+import { PELIGROSOS, VERDURAS } from '@/tipos';
 import { abrir, aLienzo, cerrar, distancia, gris, hsv, otsu, rellenarAgujerosChicos, type Lienzo } from './imagen';
 import { clasificarConRed, defectosEntrenados, leerDefectos } from './modelo';
 
@@ -122,6 +122,28 @@ function colorListo(p: Producto, r: Rasgos): number {
 
 /** Fracción verde a partir de la cual la regla dice que la papa está verdeada. [SUPUESTO] */
 export const UMBRAL_VERDEO = 0.15;
+
+/** Defectos que se ven como mancha: sin mancha en los píxeles, la red sola no alcanza para marcarlos. */
+const SE_VEN: Defecto[] = ['moho', 'podredumbre', 'golpe'];
+/** Fracción mínima de superficie manchada para creerle a la red. [SUPUESTO] calibrar con fotos del Abasto. */
+export const MANCHA_MINIMA = 0.05;
+/** Con la red así de segura, aunque los píxeles no vean mancha, queda en duda (la casera mira). */
+export const RED_SEGURA = 0.85;
+
+/**
+ * La red dice qué defecto es; los píxeles, si hay algo. La red se entrenó con fruta suelta y en una caja
+ * confunde sombras, tallos y etiquetas con podredumbre: si no hay mancha visible, no se marca.
+ */
+export function confirmarConPixeles(
+  l: { defectos: Defecto[]; dudas: Defecto[] },
+  p: Partial<Record<Defecto, number>>,
+  afectado: number,
+): { defectos: Defecto[]; dudas: Defecto[] } {
+  if (afectado >= MANCHA_MINIMA) return l;
+  const sinMancha = (d: Defecto) => SE_VEN.includes(d);
+  const dudas = [...l.dudas, ...l.defectos].filter((d) => !sinMancha(d) || ((p[d] ?? 0) >= RED_SEGURA && PELIGROSOS.includes(d)));
+  return { defectos: l.defectos.filter((d) => !sinMancha(d)), dudas: [...new Set(dudas.filter((d) => PELIGROSOS.includes(d)))] };
+}
 
 export function reglaDeColor(p: Producto, r: Rasgos): { etapa: Etapa; defectos: Defecto[]; dano: boolean; confianza: number } {
   // La banana con pintas sigue sirviendo: tolera más manchas antes de pasar a «pasada».
@@ -256,7 +278,8 @@ export async function analizar(fuente: CanvasImageSource, productoFijo?: Product
     const confianza = deRed?.confianza ?? regla[i].confianza;
     // De la red, solo los defectos que aprendió; el resto (p. ej. el moho, sin fotos públicas) sigue con la regla.
     const aprendidos = defectosEntrenados();
-    const deLaRed = deRed ? leerDefectos(deRed.pDefectos) : null;
+    const afectado = rasgos[i].manchas + rasgos[i].moho;
+    const deLaRed = deRed ? confirmarConPixeles(leerDefectos(deRed.pDefectos), deRed.pDefectos, afectado) : null;
     const defectos = deLaRed
       ? [...deLaRed.defectos.filter((d) => !aprendidos || aprendidos.includes(d)), ...(aprendidos ? regla[i].defectos.filter((d) => !aprendidos.includes(d)) : [])]
       : regla[i].defectos;
@@ -270,7 +293,7 @@ export async function analizar(fuente: CanvasImageSource, productoFijo?: Product
       defectos,
       dudas,
       defectosRegla: regla[i].defectos,
-      afectado: Math.round((rasgos[i].manchas + rasgos[i].moho) * 100) / 100,
+      afectado: Math.round(afectado * 100) / 100,
       dano: deRed ? defectos.some((d) => d === 'golpe' || d === 'herida' || d === 'podredumbre') : regla[i].dano,
       confianza,
       revisar: confianza < (deRed ? 0.55 : 0.12) || dudas.length > 0,
