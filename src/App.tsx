@@ -1,0 +1,111 @@
+import { useEffect, useState } from 'react';
+import { Camera, LayoutGrid, ListChecks, Monitor, Volume2, VolumeX, WifiOff } from 'lucide-react';
+import { useIdioma } from './i18n';
+import { cn } from './lib/utils';
+import { Casera } from './pantallas/Casera';
+import { MisLotes } from './pantallas/MisLotes';
+import { Pizarra } from './pantallas/Pizarra';
+import { Escenario } from './pantallas/Escenario';
+import { cambiarVoz, vozActiva } from './voz/voz';
+import { pendientes } from './datos/almacen';
+
+type Ruta = 'casera' | 'lotes' | 'pizarra' | 'escenario';
+
+function leerRuta(): Ruta {
+  const h = location.hash.replace(/^#\/?/, '').split('?')[0];
+  if (h === 'lotes' || h === 'pizarra' || h === 'escenario') return h;
+  return 'casera';
+}
+
+export function App() {
+  const { t, cambiar } = useIdioma();
+  const [ruta, setRuta] = useState<Ruta>(leerRuta);
+  const [enLinea, setEnLinea] = useState(navigator.onLine);
+  const [voz, setVoz] = useState(vozActiva());
+
+  useEffect(() => {
+    const alCambiar = () => setRuta(leerRuta());
+    const on = () => setEnLinea(true), off = () => setEnLinea(false);
+    window.addEventListener('hashchange', alCambiar);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('hashchange', alCambiar);
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
+
+  if (ruta === 'escenario') return <Escenario />;
+
+  const nav = [
+    { ruta: 'casera' as const, icono: Camera, texto: t.tomarFoto, href: '#/' },
+    { ruta: 'lotes' as const, icono: ListChecks, texto: t.misLotes, href: '#/lotes' },
+    { ruta: 'pizarra' as const, icono: LayoutGrid, texto: t.pizarra, href: '#/pizarra' },
+  ];
+
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col pb-28">
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-papel/95 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
+        <a href="#/" className="flex items-center gap-2">
+          <img src="/icono.svg" width={32} height={32} alt="" className="size-8" />
+          <span className="font-titular text-lg font-extrabold tracking-tight">{t.app}</span>
+        </a>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => {
+              cambiarVoz(!voz);
+              setVoz(!voz);
+            }}
+            className="grid size-12 place-items-center rounded-full text-tinta/80 active:bg-tinta/5"
+            aria-label={voz ? 'Silenciar la voz' : 'Activar la voz'}
+            aria-pressed={voz}
+          >
+            {voz ? <Volume2 className="size-6" /> : <VolumeX className="size-6" />}
+          </button>
+          <button onClick={cambiar} className="min-h-12 rounded-full px-3 text-sm font-semibold text-tinta/80 active:bg-tinta/5">
+            {t.idioma}
+          </button>
+          <a href="#/escenario" className="grid size-12 place-items-center rounded-full text-tinta/70 active:bg-tinta/5" aria-label="Pantalla del escenario">
+            <Monitor className="size-5" />
+          </a>
+        </div>
+      </header>
+
+      {!enLinea && (
+        <div role="status" className="mx-4 mb-2 flex items-start gap-2 rounded-2xl bg-tinta px-4 py-3 text-sm text-white">
+          <WifiOff className="mt-0.5 size-4 shrink-0" />
+          <span>
+            {t.sinConexion}
+            {pendientes() > 0 && ` (${pendientes()})`}
+          </span>
+        </div>
+      )}
+
+      <main className="flex-1 px-4">
+        {ruta === 'casera' && <Casera />}
+        {ruta === 'lotes' && <MisLotes />}
+        {ruta === 'pizarra' && <Pizarra />}
+      </main>
+
+      <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-xl px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex rounded-3xl border border-regla bg-hoja p-1.5 shadow-lg shadow-tinta/10">
+          {nav.map((n) => (
+            <a
+              key={n.ruta}
+              href={n.href}
+              aria-current={ruta === n.ruta ? 'page' : undefined}
+              className={cn(
+                'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold text-tinta/70',
+                ruta === n.ruta && 'bg-accion-suave text-accion',
+              )}
+            >
+              <n.icono className="size-6" aria-hidden />
+              {n.texto}
+            </a>
+          ))}
+        </div>
+      </nav>
+    </div>
+  );
+}

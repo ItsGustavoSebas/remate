@@ -1,0 +1,10 @@
+{
+  "name": "Remate del Abasto",
+  "short_name": "Remate",
+  "lang": "es",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf6ec",
+  "theme_color": "#1f1a14",
+  "icons": [{ "src": "/icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
