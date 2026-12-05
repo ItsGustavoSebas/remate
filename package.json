@@ -7,7 +7,9 @@
     "dev": "vite --host",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "test": "node --experimental-strip-types --no-warnings pruebas/metricas.test.ts && node --experimental-strip-types --no-warnings pruebas/ordenes.test.ts",
+    "recorrido": "node pruebas/recorrido.mjs"
   },
   "engines": {
     "node": ">=22.12.0"

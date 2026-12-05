@@ -51,8 +51,8 @@ export function interpretar(dicho: string): Orden {
   if (/\b(foto|saca|sacar|toma|tomar|photo|picture)\b/.test(t) && !/\botra\b/.test(t)) return { tipo: 'foto' };
   if (/\b(confirm\w*|publica\w*|listo|dale|si|yes|ok|okay)\b/.test(t)) return { tipo: 'confirmar' };
   if (/\b(cancela\w*|borra\w*|no|cancel)\b/.test(t)) return { tipo: 'cancelar' };
-  if (/\b(lee|leer|repite|repetir|read|repeat)\b/.test(t)) return { tipo: 'leer' };
-  if (/\b(baja|bajar|rebaja\w*|lower)\b/.test(t) && numeroEn(t) === null) return { tipo: 'bajar' };
+  if (/\b(lee\w*|repite|repetir|read|repeat)\b/.test(t)) return { tipo: 'leer' };
+  if (/\b(baja\w*|rebaja\w*|lower)\b/.test(t) && numeroEn(t) === null) return { tipo: 'bajar' };
   if (/\bcaja|cajas|box|boxes\b/.test(t)) {
     const n = numeroEn(t);
     if (n !== null) return { tipo: 'cajas', valor: n };
