@@ -6,7 +6,8 @@
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useMemo, useState } from 'react';
-import type { Lote } from '@/tipos';
+import type { Lote, Respuesta } from '@/tipos';
+import { convenio } from '@/destino/convenios';
 import { ejemplosDe, entrenarOrdenador, kilosAceptadosHoy, type Modelo } from '@/destino/ordenador';
 import { ventana } from './tiempo';
 
@@ -22,7 +23,8 @@ const canal = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('re
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-export const supabase: SupabaseClient | null = url && anon ? createClient(url, anon) : null;
+// PKCE: Google y el enlace del correo vuelven con ?code= a la raíz (sin #), y la librería canjea el código.
+export const supabase: SupabaseClient | null = url && anon ? createClient(url, anon, { auth: { flowType: 'pkce' } }) : null;
 export const conServidor = Boolean(supabase);
 
 type Oyente = (lotes: Lote[]) => void;
@@ -124,6 +126,118 @@ export function nuevoId() {
   return Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
 }
 
+/**
+ * Respuestas de los convenios. Con servidor viven en su propia tabla, donde solo escribe quien inició sesión
+ * y es miembro de ese convenio; lo que diga el jsonb del lote no cuenta (cualquiera con la clave anónima lo puede editar).
+ * Los lotes anteriores al corte las tenían en el jsonb y se respetan para no perder lo aprendido.
+ */
+const CORTE = Date.UTC(2026, 11, 6);
+const respServidor = new Map<string, Respuesta[]>();
+let versionResp = 0;
+const oyentesResp = new Set<(v: number) => void>();
+
+interface FilaRespuesta {
+  lote_id: string;
+  convenio: string;
+  acepta: boolean;
+  motivo: Respuesta['motivo'] | null;
+  en: string;
+}
+
+function ponerRespuesta(loteId: string, r: Respuesta) {
+  const previas = (respServidor.get(loteId) ?? []).filter((x) => x.convenio !== r.convenio);
+  respServidor.set(loteId, [...previas, r]);
+}
+
+function avisarResp() {
+  versionResp++;
+  oyentesResp.forEach((o) => o(versionResp));
+}
+
+const deFila = (f: FilaRespuesta): Respuesta => ({ convenio: f.convenio, acepta: f.acepta, en: Date.parse(f.en), ...(f.motivo ? { motivo: f.motivo } : {}) });
+
+/** El lote con las respuestas que valen. Sin servidor, el lote tal cual. */
+function aplicar<T extends Omit<Lote, 'foto'>>(l: T): T {
+  if (!supabase) return l;
+  const delServidor = respServidor.get(l.id);
+  if (!delServidor && l.creado < CORTE) return l;
+  const respuestas = delServidor ?? [];
+  const acepto = l.ruta.map((id) => respuestas.find((r) => r.convenio === id && r.acepta)).find(Boolean);
+  const base = { ...l, respuestas };
+  if (acepto) {
+    const c = convenio(acepto.convenio);
+    return {
+      ...base,
+      estado: l.estado === 'entregado' ? 'entregado' : 'aceptado',
+      aceptadoPor: acepto.convenio,
+      aceptadoEn: acepto.en,
+      pago: Math.round(l.kilos * (c?.precioKg ?? 0)),
+    };
+  }
+  // La planta municipal recibe sin responder: eso lo resuelve situacion(), no hace falta aceptadoPor.
+  return { ...base, ...(convenio(l.aceptadoPor)?.autoAcepta ? {} : { aceptadoPor: undefined, aceptadoEn: undefined }) };
+}
+
+/** Respuesta de un convenio con sesión. Devuelve el código del error, o null. */
+export async function registrarRespuesta(loteId: string, r: Omit<Respuesta, 'en'>): Promise<string | null> {
+  if (!supabase) return 'sin-servidor';
+  if (!navigator.onLine) return 'sin-conexion';
+  const previa = respServidor.get(loteId);
+  ponerRespuesta(loteId, { ...r, en: Date.now() });
+  avisarResp();
+  const { data, error } = await supabase
+    .from('respuestas')
+    .insert({ lote_id: loteId, convenio: r.convenio, acepta: r.acepta, motivo: r.motivo ?? null })
+    .select('lote_id, convenio, acepta, motivo, en')
+    .single();
+  if (error && error.code !== '23505') {
+    if (previa) respServidor.set(loteId, previa);
+    else respServidor.delete(loteId);
+    avisarResp();
+    return error.code || error.message;
+  }
+  // Con la hora del servidor, para que todos los teléfonos cuenten igual la ventana.
+  if (data) ponerRespuesta(loteId, deFila(data as FilaRespuesta));
+  avisarResp();
+  return null;
+}
+
+function cargarRespuestas() {
+  if (!supabase) return;
+  const mes = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+  void supabase
+    .from('respuestas')
+    .select('lote_id, convenio, acepta, motivo, en')
+    .gte('en', mes)
+    .order('en')
+    .limit(10000)
+    .then(({ data }) => {
+      for (const f of (data ?? []) as FilaRespuesta[]) ponerRespuesta(f.lote_id, deFila(f));
+      avisarResp();
+    });
+  supabase
+    .channel('respuestas')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'respuestas' }, (p) => {
+      const f = p.new as FilaRespuesta;
+      if (f?.lote_id) {
+        ponerRespuesta(f.lote_id, deFila(f));
+        avisarResp();
+      }
+    })
+    .subscribe();
+}
+
+function useVersionResp() {
+  const [v, setV] = useState(versionResp);
+  useEffect(() => {
+    oyentesResp.add(setV);
+    return () => {
+      oyentesResp.delete(setV);
+    };
+  }, []);
+  return v;
+}
+
 /** Trae lo del servidor y escucha los cambios en tiempo real. */
 let iniciado = false;
 function iniciar() {
@@ -144,6 +258,7 @@ function iniciar() {
   });
   window.addEventListener('online', () => void vaciarCola());
   if (!supabase) return;
+  cargarRespuestas();
   // Para aprender: 30 días, sin la foto (solo los campos que usa el ordenador).
   const mes = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
   void supabase
@@ -188,7 +303,8 @@ export function useLotes(): Lote[] {
       oyentes.delete(setLotes);
     };
   }, []);
-  return lotes;
+  const v = useVersionResp();
+  return useMemo(() => lotes.map(aplicar), [lotes, v]);
 }
 
 export function useHistorial(): SinFoto[] {
@@ -200,7 +316,8 @@ export function useHistorial(): SinFoto[] {
       oyentesHistorial.delete(setH);
     };
   }, []);
-  return h;
+  const v = useVersionResp();
+  return useMemo(() => h.map(aplicar), [h, v]);
 }
 
 /**
