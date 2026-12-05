@@ -38,7 +38,7 @@ Decisiones del 5-dic-2026:
 - **Commits y PR sin Claude como coautor:** sin `Co-Authored-By` ni la firma «Generated with Claude Code».
 - **Un solo trabajo pesado a la vez** en esta máquina (entrenamientos, renders, builds).
 - **Textos:** español neutro boliviano, tratando de «tú», sin voseo. Las personas, sin género fijo.
-- **Identidad visual por decidir:** Soyi y la paleta «Cosecha» son de GranoScan; no usarlos sin decidirlo.
+- **Identidad visual:** paleta «Cajón de madera» (elegida el 5-dic-2026, tokens en `src/estilos.css`). Soyi y la paleta «Cosecha» son de GranoScan; no usarlos.
 
 ## Pendiente antes del sprint (PRD §19)
 

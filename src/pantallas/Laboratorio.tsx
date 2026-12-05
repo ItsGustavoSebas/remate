@@ -451,7 +451,7 @@ function Confusion({ titulo, m }: { titulo: string; m: Matriz }) {
                 <td
                   key={j}
                   className={cn('h-9 min-w-12 text-center', i === j && 'font-bold')}
-                  style={{ background: v ? `color-mix(in oklab, ${i === j ? '#2f6b1f' : '#b42318'} ${Math.round((v / max) * 55) + 8}%, white)` : undefined }}
+                  style={{ background: v ? `color-mix(in oklab, ${i === j ? '#3b6b26' : '#b3261e'} ${Math.round((v / max) * 55) + 8}%, white)` : undefined }}
                 >
                   {v}
                 </td>

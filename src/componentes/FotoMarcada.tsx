@@ -2,11 +2,14 @@ import { useEffect, useRef } from 'react';
 import type { Etapa, Fruta } from '@/tipos';
 
 export const COLOR_ETAPA: Record<Etapa, string> = {
-  verde: '#4f7a12',
-  punto: '#d29a0b',
-  madura: '#d0571a',
-  pasada: '#5b4636',
+  verde: '#17766a',
+  punto: '#c48600',
+  madura: '#a84e05',
+  pasada: '#4a2c55',
 };
+
+/** El mismo rojo de alerta de estilos.css. «Revisar» lleva además línea cortada y «?», no solo color. */
+const ALERTA = '#b3261e';
 
 interface Props {
   foto: HTMLCanvasElement | string;
@@ -43,7 +46,7 @@ export function FotoMarcada({ foto, ancho, alto, frutas, alTocar, verRegla, sele
         ctx.arc(x, y, r + 3, 0, Math.PI * 2);
         ctx.stroke();
         ctx.globalAlpha = 1;
-        ctx.strokeStyle = f.revisar && !f.corregida ? '#b42318' : COLOR_ETAPA[etapa];
+        ctx.strokeStyle = f.revisar && !f.corregida ? ALERTA : COLOR_ETAPA[etapa];
         ctx.lineWidth = i === seleccionada ? 7 : 4.5;
         if (f.revisar && !f.corregida) ctx.setLineDash([10, 7]);
         ctx.beginPath();
@@ -57,12 +60,12 @@ export function FotoMarcada({ foto, ancho, alto, frutas, alTocar, verRegla, sele
           ctx.beginPath();
           ctx.moveTo(x - k, y - k); ctx.lineTo(x + k, y + k); ctx.moveTo(x + k, y - k); ctx.lineTo(x - k, y + k);
           ctx.stroke();
-          ctx.strokeStyle = '#b42318';
+          ctx.strokeStyle = ALERTA;
           ctx.lineWidth = 3.5;
           ctx.stroke();
         }
         if (f.revisar && !f.corregida) {
-          ctx.fillStyle = '#b42318';
+          ctx.fillStyle = ALERTA;
           ctx.beginPath();
           ctx.arc(x + r * 0.7, y - r * 0.7, 13, 0, Math.PI * 2);
           ctx.fill();

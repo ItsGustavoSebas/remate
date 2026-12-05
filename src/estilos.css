@@ -1,24 +1,25 @@
 @import 'tailwindcss';
 
-/* Identidad provisional (PRD §12: por decidir). Mercado al cierre: papel cálido,
-   tinta casi negra, mandarina para lo que se toca, rojo para lo que pide algo. */
+/* Identidad «Cajón de madera» (elegida el 5-dic-2026): fondo de pino, botones color nogal y tinta
+   de madera oscura. Lo único de color en pantalla es el análisis de la fruta; el rojo, solo para lo que pide algo.
+   Etapas con el juego corregido: las cuatro pasan 3:1 sobre blanco y se distinguen con deuteranopia. */
 @theme {
-  --color-papel: #fbf6ec;
-  --color-hoja: #ffffff;
-  --color-tinta: #1f1a14;
-  --color-accion: #b84d0b;
-  --color-accion-suave: #fbe3cf;
-  --color-alerta: #b42318;
-  --color-alerta-suave: #fde4e1;
-  --color-ok: #2f6b1f;
-  --color-ok-suave: #e3f0dc;
-  --color-regla: #e6dccb;
+  --color-papel: #f6efe3;
+  --color-hoja: #fffcf6;
+  --color-tinta: #2a1c12;
+  --color-accion: #5a3a22;
+  --color-accion-suave: #efe2d0;
+  --color-alerta: #b3261e;
+  --color-alerta-suave: #fbe2dc;
+  --color-ok: #3b6b26;
+  --color-ok-suave: #e4eedb;
+  --color-regla: #e3d5bf;
 
   /* Etapas de la fruta (solo dentro del análisis) */
-  --color-verde: #4f7a12;
-  --color-punto: #d29a0b;
-  --color-madura: #d0571a;
-  --color-pasada: #5b4636;
+  --color-verde: #17766a;
+  --color-punto: #c48600;
+  --color-madura: #a84e05;
+  --color-pasada: #4a2c55;
 
   --font-titular: 'Archivo', system-ui, sans-serif;
   --font-texto: 'Geist', system-ui, sans-serif;
@@ -34,7 +35,7 @@ h1, h2, h3 { font-family: var(--font-titular); letter-spacing: -0.02em; }
 @layer components {
   .boton {
     @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-accion px-5 text-base font-semibold text-white
-      shadow-sm transition active:scale-[0.98] disabled:opacity-50;
+      shadow-[inset_0_-3px_0_0_rgb(0_0_0/0.28)] transition active:translate-y-px active:shadow-none disabled:opacity-50;
   }
   .boton-claro {
     @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-tinta/15 bg-hoja px-5 text-base
