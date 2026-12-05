@@ -8,15 +8,16 @@ import { Convenio } from './pantallas/Convenio';
 import { Escenario } from './pantallas/Escenario';
 import { Prueba } from './pantallas/Prueba';
 import { Laboratorio } from './pantallas/Laboratorio';
+import { Economia } from './pantallas/Economia';
 import { cambiarVoz, vozActiva } from './voz/voz';
 import { pendientes } from './datos/almacen';
 
-type Ruta = 'casera' | 'lotes' | 'convenio' | 'escenario' | 'prueba' | 'lab';
+type Ruta = 'casera' | 'lotes' | 'convenio' | 'escenario' | 'prueba' | 'lab' | 'economia';
 
 function leerRuta(): Ruta {
   const h = location.hash.replace(/^#\/?/, '').split('?')[0];
   if (h === 'pizarra') return 'convenio'; // enlaces y QR viejos
-  if (h === 'lotes' || h === 'convenio' || h === 'escenario' || h === 'prueba' || h === 'lab') return h;
+  if (h === 'lotes' || h === 'convenio' || h === 'escenario' || h === 'prueba' || h === 'lab' || h === 'economia') return h;
   return 'casera';
 }
 
@@ -46,6 +47,7 @@ export function App() {
   if (ruta === 'escenario') return <Escenario />;
   if (ruta === 'prueba') return <Prueba />;
   if (ruta === 'lab') return <Laboratorio />;
+  if (ruta === 'economia') return <Economia />;
 
   const nav = [
     { ruta: 'casera' as const, icono: Camera, texto: t.tomarFoto, href: '#/' },

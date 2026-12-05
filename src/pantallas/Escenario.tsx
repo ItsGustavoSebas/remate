@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { ArrowLeft, RotateCcw, Timer } from 'lucide-react';
+import { ArrowLeft, Calculator, RotateCcw, Timer } from 'lucide-react';
 import { useIdioma } from '@/i18n';
 import { bs } from '@/lib/utils';
 import { borrarTodo, conServidor, useLotes, useOrdenador } from '@/datos/almacen';
@@ -47,6 +47,10 @@ export function Escenario() {
           </div>
         </div>
         <div className="flex items-center gap-2 text-sm">
+          <a href="#/economia" className="boton-claro">
+            <Calculator className="size-5" aria-hidden />
+            ¿Cierran las cuentas?
+          </a>
           <button onClick={cambiar} className="boton-claro">
             {t.idioma}
           </button>
