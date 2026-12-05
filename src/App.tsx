@@ -1,32 +1,37 @@
 import { useEffect, useState } from 'react';
-import { Camera, LayoutGrid, ListChecks, Monitor, Volume2, VolumeX, WifiOff } from 'lucide-react';
+import { Camera, Handshake, ListChecks, Monitor, Volume2, VolumeX, WifiOff } from 'lucide-react';
 import { useIdioma } from './i18n';
 import { cn } from './lib/utils';
 import { Casera } from './pantallas/Casera';
 import { MisLotes } from './pantallas/MisLotes';
-import { Pizarra } from './pantallas/Pizarra';
+import { Convenio } from './pantallas/Convenio';
 import { Escenario } from './pantallas/Escenario';
 import { Prueba } from './pantallas/Prueba';
 import { Laboratorio } from './pantallas/Laboratorio';
 import { cambiarVoz, vozActiva } from './voz/voz';
 import { pendientes } from './datos/almacen';
 
-type Ruta = 'casera' | 'lotes' | 'pizarra' | 'escenario' | 'prueba' | 'lab';
+type Ruta = 'casera' | 'lotes' | 'convenio' | 'escenario' | 'prueba' | 'lab';
 
 function leerRuta(): Ruta {
   const h = location.hash.replace(/^#\/?/, '').split('?')[0];
-  if (h === 'lotes' || h === 'pizarra' || h === 'escenario' || h === 'prueba' || h === 'lab') return h;
+  if (h === 'pizarra') return 'convenio'; // enlaces y QR viejos
+  if (h === 'lotes' || h === 'convenio' || h === 'escenario' || h === 'prueba' || h === 'lab') return h;
   return 'casera';
 }
 
 export function App() {
   const { t, cambiar } = useIdioma();
   const [ruta, setRuta] = useState<Ruta>(leerRuta);
+  const [hash, setHash] = useState(location.hash);
   const [enLinea, setEnLinea] = useState(navigator.onLine);
   const [voz, setVoz] = useState(vozActiva());
 
   useEffect(() => {
-    const alCambiar = () => setRuta(leerRuta());
+    const alCambiar = () => {
+      setRuta(leerRuta());
+      setHash(location.hash);
+    };
     const on = () => setEnLinea(true), off = () => setEnLinea(false);
     window.addEventListener('hashchange', alCambiar);
     window.addEventListener('online', on);
@@ -45,7 +50,7 @@ export function App() {
   const nav = [
     { ruta: 'casera' as const, icono: Camera, texto: t.tomarFoto, href: '#/' },
     { ruta: 'lotes' as const, icono: ListChecks, texto: t.misLotes, href: '#/lotes' },
-    { ruta: 'pizarra' as const, icono: LayoutGrid, texto: t.pizarra, href: '#/pizarra' },
+    { ruta: 'convenio' as const, icono: Handshake, texto: t.convenios, href: '#/convenio' },
   ];
 
   return (
@@ -89,7 +94,7 @@ export function App() {
       <main className="flex-1 px-4">
         {ruta === 'casera' && <Casera />}
         {ruta === 'lotes' && <MisLotes />}
-        {ruta === 'pizarra' && <Pizarra key={location.hash} />}
+        {ruta === 'convenio' && <Convenio key={hash} />}
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-xl px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">

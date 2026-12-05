@@ -1,13 +1,16 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Camera as IconoCamara, Check, ImageUp, Loader2, Minus, Plus, RotateCcw, Sparkles } from 'lucide-react';
 import { useIdioma } from '@/i18n';
-import { bs, cn, kg } from '@/lib/utils';
-import type { Analisis, Destino, Etapa, Fruta, Lote, Producto } from '@/tipos';
-import { DESTINOS, ETAPAS, PRODUCTOS } from '@/tipos';
+import { cn, kg } from '@/lib/utils';
+import type { Analisis, Etapa, Fruta, Lote, Producto, Rasgos } from '@/tipos';
+import { ETAPAS, PRODUCTOS } from '@/tipos';
 import { analizar, cargarImagen, miniatura } from '@/vision/analizar';
-import { contarEtapas, destinoSugerido, estimarKilos, precioSugerido, vidaUtil } from '@/reglas';
-import { COMPRADORES, guardarLote, nuevoId } from '@/datos/almacen';
-import { horaCierre } from '@/datos/tiempo';
+import { contarEtapas, estimarKilos, fraccionDano, vidaUtil } from '@/reglas';
+import { guardarLote, nuevoId, useLotes, useOrdenador } from '@/datos/almacen';
+import { cuenta, useAhora, ventana } from '@/datos/tiempo';
+import { convenio } from '@/destino/convenios';
+import { opciones, rutaDe } from '@/destino/ordenador';
+import { Recomendacion } from '@/componentes/Recomendacion';
 import { FotoMarcada, COLOR_ETAPA } from '@/componentes/FotoMarcada';
 import { Hoja } from '@/componentes/Hoja';
 import { BotonVoz } from '@/componentes/BotonVoz';
@@ -27,8 +30,7 @@ export function Casera() {
   const [frutas, setFrutas] = useState<Fruta[]>([]);
   const [producto, setProducto] = useState<Producto>('tomate');
   const [cajas, setCajas] = useState(1);
-  const [destino, setDestino] = useState<Destino | null>(null);
-  const [precio, setPrecio] = useState<number | null>(null);
+  const [elegido, setElegido] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [fruta, setFruta] = useState<number | null>(null);
   const [verRegla, setVerRegla] = useState(false);
@@ -36,16 +38,23 @@ export function Casera() {
   const fuenteRef = useRef<CanvasImageSource | null>(null);
   const camaraRef = useRef<{ capturar: () => HTMLCanvasElement | null } | null>(null);
 
-  // Cálculos de las reglas a partir de las frutas (con las correcciones de la casera).
+  // Cálculos a partir de las frutas (con las correcciones de la casera).
   const etapas = useMemo(() => contarEtapas(frutas), [frutas]);
-  const conteo = etapas.verde + etapas.punto + etapas.madura + etapas.pasada;
+  const conteo = etapas.verde + etapas.punto + etapas.madura + etapas.pasada + etapas.moho;
   const kilos = estimarKilos(producto, conteo, cajas);
   const vida = vidaUtil(etapas);
-  const destinoSug = destinoSugerido(etapas, frutas);
-  const destinoFinal = destino ?? destinoSug;
-  const precioSug = precioSugerido(producto, destinoFinal, kilos);
-  const precioFinal = precio ?? precioSug;
   const porRevisar = frutas.filter((f) => f.revisar && !f.corregida).length;
+
+  // Seguridad (reglas) y orden de los convenios (aprendido).
+  const ahora = useAhora(5000);
+  const { modelo, kilosHoy } = useOrdenador(useLotes(), ahora);
+  const rasgos: Rasgos = useMemo(() => {
+    const d = new Date();
+    return { producto, kilos, etapas, dano: fraccionDano(frutas), hora: d.getHours() + d.getMinutes() / 60 };
+  }, [producto, kilos, etapas, frutas]);
+  const ops = useMemo(() => opciones(rasgos, modelo, kilosHoy), [rasgos, modelo, kilosHoy]);
+  const ruta = rutaDe(ops, elegido ?? undefined);
+  const primero = ops.find((o) => o.convenio.id === ruta[0]);
 
   const procesar = useCallback(
     async (fuente: CanvasImageSource, productoFijo?: Producto) => {
@@ -64,18 +73,22 @@ export function Casera() {
       setRes(r);
       setFrutas(r.frutas);
       setProducto(r.producto);
-      setDestino(null);
-      setPrecio(null);
+      setElegido(null);
       setVerRegla(false);
       setPaso('resultado');
     },
     [t, idioma],
   );
 
+  const leer = () => {
+    if (etapas.moho > 0) return hablar(t.mohoAviso(etapas.moho), idioma);
+    if (primero) hablar(t.leerAnalisis(conteo, t.producto(producto, conteo), t.vidas[vida], primero.convenio.nombre, t.pago(primero.pago)), idioma);
+  };
+
   // Al llegar al resultado, lo leemos en voz alta.
   useEffect(() => {
     if (paso !== 'resultado' || !res) return;
-    hablar(t.leerAnalisis(conteo, t.producto(producto, conteo), t.vidas[vida], t.destinos[destinoFinal], precioFinal), idioma);
+    leer();
     // Solo al entrar al resultado o al cambiar de producto.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paso, res, producto]);
@@ -88,36 +101,30 @@ export function Casera() {
 
   const corregir = (i: number, etapa: Etapa) => {
     setFrutas((fs) => fs.map((f, k) => (k === i ? { ...f, etapa, revisar: false, corregida: true } : f)));
-    setPrecio(null);
     setFruta(null);
   };
 
   const publicar = async () => {
     if (!res) return;
-    const creado = Date.now();
-    const convenio = COMPRADORES.find((c) => c.destino === destinoFinal);
+    if (!ruta.length) return;
     const lote: Lote = {
+      ...rasgos,
       id: nuevoId(),
       puesto,
-      producto,
       cajas,
-      kilos,
       conteo,
-      etapas,
       vida,
-      destino: destinoFinal,
-      precioInicial: precioFinal,
-      creado,
-      cierre: horaCierre(creado),
-      estado: convenio ? 'ofrecido' : 'pizarra',
+      creado: Date.now(),
       foto: miniatura(res.canvas),
-      compradorConvenio: convenio?.id,
+      ruta,
+      respuestas: [],
+      estado: 'ofrecido',
     };
     await guardarLote(lote);
     localStorage.setItem('remate:producto', producto);
     setPublicado(lote);
     setPaso('publicado');
-    hablar(t.leerLote(cajas, t.producto(producto), t.destinos[destinoFinal], precioFinal, puesto), idioma);
+    hablar(t.leerAvisado(convenio(ruta[0])?.nombre ?? ''), idioma);
   };
 
   const otra = () => {
@@ -138,13 +145,15 @@ export function Casera() {
     if (paso === 'resultado') {
       if (o.tipo === 'confirmar') return void publicar(), true;
       if (o.tipo === 'cancelar') return otra(), true;
-      if (o.tipo === 'precio') return setPrecio(Math.round(o.valor)), hablar(`${Math.round(o.valor)} bolivianos`, idioma), true;
-      if (o.tipo === 'bajar') return setPrecio(Math.max(0, precioFinal - 5)), true;
       if (o.tipo === 'cajas') return setCajas(Math.max(1, Math.round(o.valor))), true;
-      if (o.tipo === 'destino') return setDestino(o.valor), setPrecio(null), hablar(t.destinos[o.valor], idioma), true;
+      if (o.tipo === 'destino') {
+        const op = ops.find((x) => x.convenio.destino === o.valor && !x.impedimento);
+        if (op) setElegido(op.convenio.id), hablar(op.convenio.nombre, idioma);
+        else hablar(`${t.noPuede}: ${t.destinos[o.valor]}`, idioma);
+        return true;
+      }
       if (o.tipo === 'producto') return cambiarProducto(o.valor), true;
-      if (o.tipo === 'leer')
-        return hablar(t.leerAnalisis(conteo, t.producto(producto, conteo), t.vidas[vida], t.destinos[destinoFinal], precioFinal), idioma), true;
+      if (o.tipo === 'leer') return leer(), true;
     }
     if (paso === 'publicado' && (o.tipo === 'foto' || o.tipo === 'cancelar')) return otra(), true;
     return false;
@@ -258,39 +267,20 @@ export function Casera() {
               <Contador valor={cajas} alCambiar={setCajas} min={1} etiqueta={t.cajas(cajas)} />
             </Fila>
             <Fila etiqueta={t.vida} valor={t.vidas[vida]} />
-            <div className="p-4">
-              <p className="text-sm font-semibold text-tinta/70">{t.destino}</p>
-              <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label={t.destino}>
-                {DESTINOS.map((d) => (
-                  <button
-                    key={d}
-                    role="radio"
-                    aria-checked={destinoFinal === d}
-                    onClick={() => {
-                      setDestino(d);
-                      setPrecio(null);
-                    }}
-                    className={cn(
-                      'min-h-12 rounded-2xl border-2 px-3 text-left text-sm font-semibold',
-                      destinoFinal === d ? 'border-accion bg-accion-suave text-accion' : 'border-regla',
-                    )}
-                  >
-                    {t.destinos[d]}
-                    {d === destinoSug && <span className="block text-xs font-medium text-tinta/65">{t.sugerido}</span>}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <Fila etiqueta={t.precio} valor={bs(precioFinal)} grande>
-              <Contador valor={precioFinal} alCambiar={(v) => setPrecio(v)} min={0} paso={5} etiqueta={t.precio} />
-            </Fila>
           </div>
+
+          {etapas.moho > 0 && <Aviso texto={t.mohoAviso(etapas.moho)} />}
+          {etapas.moho === 0 && etapas.pasada > 0 && etapas.pasada < conteo / 2 && (
+            <p className="rounded-2xl bg-accion-suave px-4 py-3 text-sm font-semibold text-accion">{t.pasadaAviso(etapas.pasada)}</p>
+          )}
+
+          <Recomendacion ops={ops} ruta={ruta} alElegir={setElegido} />
 
           <div className="sticky bottom-24 z-10 grid grid-cols-[auto_1fr] gap-2 rounded-3xl bg-papel/90 py-2 backdrop-blur">
             <button className="boton-claro" onClick={otra} aria-label={t.otraFoto}>
               <RotateCcw className="size-5" aria-hidden />
             </button>
-            <button className="boton text-lg" onClick={() => void publicar()}>
+            <button className="boton text-lg" onClick={() => void publicar()} disabled={!ruta.length}>
               <Check className="size-6" aria-hidden />
               {t.confirmar}
             </button>
@@ -323,15 +313,15 @@ export function Casera() {
           <div className="mx-auto grid size-20 place-items-center rounded-full bg-ok-suave text-ok">
             <Check className="size-10" aria-hidden />
           </div>
-          <h1 className="text-3xl font-extrabold">{t.publicado}</h1>
           <p className="text-lg">
-            {t.cajas(publicado.cajas)} · {t.producto(publicado.producto)} · {t.destinos[publicado.destino]}
+            {t.cajas(publicado.cajas)} · {t.producto(publicado.producto)} · {kg(publicado.kilos)}
           </p>
-          <p className="font-titular text-5xl font-extrabold">{bs(publicado.precioInicial)}</p>
-          {publicado.compradorConvenio && (
-            <p className="text-tinta/70">
-              {t.ofrecido}: {COMPRADORES.find((c) => c.id === publicado.compradorConvenio)?.nombre} ({t.ejemplo})
-            </p>
+          <h1 className="text-3xl font-extrabold">
+            {t.avisado} {convenio(publicado.ruta[0])?.nombre}
+          </h1>
+          <p className="text-sm text-tinta/65">({t.ejemplo})</p>
+          {publicado.ruta[1] && !convenio(publicado.ruta[0])?.autoAcepta && (
+            <p className="text-tinta/75">{t.siNoResponde(cuenta(ventana()), convenio(publicado.ruta[1])?.nombre ?? '')}</p>
           )}
           <div className="grid gap-2 pt-2">
             <button className="boton text-lg" onClick={otra}>
@@ -399,7 +389,7 @@ function Leyenda({ etapas }: { etapas: Record<Etapa, number> }) {
           <div key={e} style={{ width: `${(etapas[e] / total) * 100}%`, background: COLOR_ETAPA[e] }} />
         ))}
       </div>
-      <ul className="mt-2 grid grid-cols-4 gap-1 text-center text-xs">
+      <ul className="mt-2 grid grid-cols-5 gap-1 text-center text-xs">
         {ETAPAS.map((e) => (
           <li key={e}>
             <span className="mx-auto mb-1 block size-3 rounded-full border-[3px]" style={{ borderColor: COLOR_ETAPA[e] }} aria-hidden />

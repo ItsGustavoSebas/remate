@@ -1,10 +1,12 @@
-# PRD: Remate del Abasto
+# PRD: Rescate del Abasto
 
-Con una foto y la voz, cada caja de fruta que sobra al cierre del mercado sale con destino y precio antes de terminar en el contenedor.
+Con una foto y la voz, cada caja de fruta que sobra al cierre del mercado va a quien le sirve (personas, animales o compost) antes de terminar en el contenedor.
+
+> **Versión 0.2 (giro del 5-dic-2026):** se sacó el remate (pizarra pública, precio que baja, reserva). Ahora el centro son los convenios con destinos (donación, criadores y ganaderos, compost) y una IA que ve el moho y aprende a qué convenio ofrecer primero. La sección 22 manda sobre cualquier parte de este documento que diga otra cosa.
 
 | | |
 |---|---|
-| Versión | 0.1 (destinos con convenio, IA que ve la vida útil, voz de ida y vuelta) |
+| Versión | 0.2 (convenios por destino, IA que ve el moho y ordena los convenios, voz de ida y vuelta). La 0.1 era el remate |
 | Fecha | 5-dic-2026 |
 | Evento | National Tech Hackathon Bolivia 2026, Final Nacional. Reto: «De la basura al recurso: gestionar mejor los residuos de Bolivia» |
 | Formato | Sprint de 12 horas con commits continuos, congelamiento de código 15 minutos antes del final, 3 min de pitch + 1 min de demo + 2 min de preguntas |
@@ -18,18 +20,19 @@ Lo que este documento da por cierto sin haberlo comprobado está marcado como **
 
 ## 1. Resumen
 
-Al cierre del Mercado Mayorista Nuevo Abasto, en Santa Cruz de la Sierra, quedan cajas de fruta madura que mañana ya no se venderán enteras. La comerciante está cerrando el puesto y no tiene tiempo de buscar comprador. Quien la compraría para jugo, cocina, animales o compost no se entera de que existe. Lo que no sale termina en el contenedor y viaja al relleno.
+Al cierre del Mercado Mayorista Nuevo Abasto, en Santa Cruz de la Sierra, quedan cajas de fruta madura que mañana ya no se venderán enteras. La comerciante está cerrando el puesto y no tiene tiempo de buscar a quién dársela. Quien la aprovecharía (un banco de alimentos, un comedor, un criadero, una lombricultura) no se entera de que existe. Lo que no sale termina en el contenedor y viaja al relleno.
 
-Remate del Abasto es una app web instalable. La casera fotografía la caja y la app, en el mismo teléfono y sin internet:
+Rescate del Abasto es una app web instalable. La casera fotografía la caja y la app, en el mismo teléfono y sin internet:
 - cuenta las frutas y estima los kilos;
-- marca la madurez y los daños de cada fruta sobre la foto;
-- estima cuántos días le quedan y propone un destino (mesa, jugo o cocina, animales, compost) y un precio.
+- marca sobre la foto el estado de cada fruta (verde, en punto, madura, pasada o con moho) y los daños;
+- aplica las reglas de seguridad (el moho, solo a compost);
+- recomienda a qué convenio mandarla y por qué: primero personas, después animales, al final compost.
 
-La casera corrige con un toque o con la voz, confirma y la app le lee el resumen en voz alta. El lote va primero a un comprador con convenio para ese destino. Lo que nadie se lleva aparece en la pizarra del remate, donde el precio baja solo hasta el cierre. Al entregar, una segunda foto confirma que es el mismo lote.
+La casera corrige con un toque o con la voz, confirma y la app le lee el resumen en voz alta. El convenio recibe el aviso y acepta o dice que no; si no contesta a tiempo, el lote pasa solo al siguiente, y la planta municipal de compost recibe lo que nadie toma. Con cada respuesta, la app aprende a quién ofrecer primero. Al recoger, una segunda foto confirma que es el mismo lote y queda una constancia.
 
 **Decisiones del 5-dic-2026:**
-- Remate del Abasto es la idea principal de la final. LoteScan queda como respaldo (`docs/ficha-lotescan.md`).
-- No es un marketplace abierto: el centro son **destinos con convenio**, y la pizarra pública es para lo que sobra.
+- Remate del Abasto (hoy Rescate del Abasto, sección 22) es la idea principal de la final. LoteScan queda como respaldo (`docs/ficha-lotescan.md`).
+- No es un marketplace abierto: el centro son **destinos con convenio**. Desde la versión 0.2 no hay pizarra pública (sección 22).
 - La IA tiene que ver algo que al comprador ausente le sirva: **vida útil y daño por fruta, con un criterio parejo entre puestos**. No basta con repetir lo que la casera ya sabe.
 - Debe ser interactivo y accesible: **voz de ida y vuelta**, pizarra en vivo donde el jurado reserva y controles grandes para usar al sol.
 
@@ -285,11 +288,11 @@ La identidad visual está por decidir. Soyi y la paleta «Cosecha» son de Grano
 | 0–10 | Una caja real con fruta en distintos estados. Teléfono en modo avión a la vista. «Foto», dicho en voz alta |
 | 10–25 | Aparecen los aros, el conteo, los kilos y la vida útil. Al lado, lo que dijo la regla de color sobre la misma foto |
 | 25–35 | Una fruta queda en «Revisar». La casera la corrige y dice «confirmar». La app lee el resumen en voz alta |
-| 35–50 | Con señal: el lote llega al comprador con convenio, que no responde, y pasa a la pizarra de la pantalla grande. Alguien del jurado escanea el QR y lo reserva. Sube el contador |
-| 50–60 | Cambio a inglés y tabla de resultados del conjunto de prueba |
+| 35–50 | Con señal: la app recomienda un convenio y explica por qué. Alguien del jurado escanea el QR, entra como ese convenio y dice «no me sirve». En la pantalla grande el lote pasa solo al siguiente, que acepta, y suben los kilos que no van al relleno. El ordenador ya lleva una respuesta más |
+| 50–60 | Una mandarina con moho: la red la marca y la regla de color la ve «verde». Tabla de resultados del conjunto de prueba. Cambio a inglés |
 
 Hay que llevar:
-- dos cajas con banana, tomate y mandarina en distintos estados;
+- dos cajas con banana, tomate y mandarina en distintos estados, y algunas frutas con moho;
 - una balanza;
 - un aro de luz;
 - el teléfono de la demo y uno de respaldo;
@@ -297,10 +300,10 @@ Hay que llevar:
 
 ## 14. Pitch (3 minutos)
 
-1. El momento del cierre del Abasto, con datos verificados: 0,2 % de los orgánicos aprovechados, y una planta de 7 t/día.
+1. El momento del cierre del Abasto, con datos verificados: 0,2 % de los orgánicos aprovechados, y una planta de 7 t/día. Antes de compostar, hay que rescatar.
 2. Quién pierde: el productor que vendió a pérdida, la comerciante a la que el olor le espantó clientes y la ciudad. Solo lo verificado, más lo que diga la visita al Abasto.
 3. Qué hace la app, en una frase. La demo.
-4. Por qué IA aquí y no una regla: la tabla.
+4. Por qué IA aquí y no una regla: el moho que la regla no ve (tabla), y el ordenador que aprende de cada respuesta (simulación, dicha como simulación). Y dónde **no** usamos IA, a propósito: la seguridad.
 5. Cuánto rescata: impacto con supuestos a la vista.
 6. Cómo se sostiene y qué sigue.
 
@@ -333,12 +336,16 @@ Un commit por cada mejora que ya se puede mostrar, durante todo el día.
 - **Costo por foto:** casi cero, porque el análisis corre en el teléfono.
 - **Tokens:** cero en el flujo principal. La frase libre opcional cuesta fracciones de centavo de dólar por llamada **[SUPUESTO: calcular con los precios de lista el día del sprint]**.
 - **Infraestructura:** planes gratuitos en el piloto. Los precios de los planes de pago están por confirmar.
-- **Ingreso:** comisión por venta y suscripción del comprador con convenio **[SUPUESTO]**. Ninguna tarifa de referencia encontrada (Too Good To Go, Cheaf y Cirkula no la publican).
+- **Ingreso (versión 0.2):** sin comisión por venta, porque ya no hay venta abierta. **[SUPUESTO]**:
+  - los criadores y ganaderos pagan a la casera un precio fijo por kilo, acordado en el convenio;
+  - un programa que ya mide orgánicos (Ciudades Circulares de Swisscontact, o la alcaldía con Emacruz) paga por kilo desviado del relleno, con las constancias de la app como indicador;
+  - suscripción del convenio para recibir los lotes antes que los demás.
+  Sin contacto todavía.
 - **Impacto de ejemplo** **[SUPUESTO, reemplazar con la visita]**:
-  - Valores: 20 puestos × 15 kg/día × 40 % rescatado = 120 kg/día (3.120 kg/mes en 26 días). A Bs 2/kg son Bs 240/día para las caseras.
+  - Valores: 20 puestos × 15 kg/día × 40 % rescatado = 120 kg/día (3.120 kg/mes en 26 días) que no van al relleno. Lo que va a animales, a Bs 0,2–0,3 por kilo (precio de ejemplo de los convenios), deja unos Bs 24–36 por día para las caseras; la donación y el compost no pagan.
   - Si se rescata la mitad, todo se reduce a la mitad.
 - **Adopción:** sin instalar ni registrarse; se empieza por el sector frutas y un comprador por destino.
-- **Mantenimiento:** el modelo se reentrena con las correcciones de las caseras, que se guardan con su foto.
+- **Mantenimiento:** la red se reentrena con las correcciones de las caseras, que se guardan con su foto; el ordenador se reentrena solo con cada respuesta de los convenios.
 
 ## 18. Riesgos
 
@@ -396,3 +403,90 @@ Todavía falta:
 - la comparación con una persona sin experiencia, que por ahora se anota a mano;
 - el error del conteo y el acierto del destino por caja;
 - el servidor: falta crear el proyecto de Supabase (`supabase/esquema.sql`).
+
+## 22. Giro del 5-dic-2026: de remate a convenios (versión 0.2)
+
+**Decisión del equipo:** ya no es un comercio con remate. La fruta que sobra va por convenio a quien la aprovecha, siguiendo la jerarquía de rescate de alimentos (personas, animales, compost; EPA, Wasted Food Scale, ver `docs/investigacion/notas/destinos-seguros.md`). La IA decide a dónde conviene mandarla y se lo explica a la casera. El nombre pasa a **Rescate del Abasto**.
+
+Decisiones tomadas con el usuario:
+- IA híbrida: red que ve el estado de cada fruta, moho incluido; reglas de seguridad fijas; un ordenador que aprende de las respuestas de los convenios.
+- Primero la donación a personas (banco de alimentos, comedores), después animales, al final compost.
+- Los criadores y ganaderos pagan un precio fijo por kilo, acordado en el convenio, no subastado. La donación y el compost no pagan.
+
+### 22.1 Qué cambió en la app
+- **Fuera:** pizarra pública, precio que baja, reserva por QR (`Pizarra.tsx`, `BAJA`, `precioActual`).
+- **Destinos:** `personas`, `animales`, `compost` (`src/tipos.ts`).
+- **Convenios de ejemplo** (`src/destino/convenios.ts`), sin contacto:
+
+  | Convenio | Destino | Recibe | Kilos por día | Bs por kilo | Mínimo por viaje |
+  |---|---|---|---|---|---|
+  | Banco de alimentos | Personas | todo | 300 | 0 | 40 |
+  | Comedor popular | Personas | todo | 60 | 0 | 10 |
+  | Criadero de cerdos | Animales | todo | 400 | 0,30 | 80 |
+  | Lechería | Animales | sin tomate | 250 | 0,20 | 100 |
+  | Lombricultura del mercado | Compost | sin cítricos | 120 | 0 | 0 |
+  | Planta municipal de compost | Compost | todo, sin esperar respuesta | 7.000 | 0 | 0 |
+
+  Todo es **[SUPUESTO]** salvo la planta municipal, de 7 t/día (Swisscontact, 14-may-2026).
+- **Cascada:**
+  - el lote se ofrece al primer convenio de la ruta;
+  - si dice que no o no contesta en la ventana, pasa al siguiente;
+  - la ventana dura 15 min en modo Real [SUPUESTO] y 25 s en modo Demo;
+  - la planta municipal cierra la ruta y lo recibe todo, así que ningún lote queda sin destino.
+- **Pantallas:**
+  - Casera: la recomendación, con su porqué.
+  - Convenio, `#/convenio?id=`: aceptar o rechazar con motivo, advertencias, lista de recojo por puesto y kilos juntados contra el mínimo del viaje.
+  - Mis lotes: entrega con foto, constancia y resumen del día.
+  - Escenario: QR a la vista del convenio, kilos que no van al relleno, Bs para las caseras y lo aprendido de cada convenio.
+  - Laboratorio: clase «con moho» y simulación del ordenador.
+
+### 22.2 Qué es IA y qué no (criterio B)
+
+| Pieza | Cómo | Por qué así |
+|---|---|---|
+| Estado de cada fruta: verde, en punto, madura, pasada, **con moho** | Red convolucional en el teléfono, entrenada en `#/lab` con fotos propias. Si no hay modelo, usa la regla de color | La regla ve la pelusa blanca, pero **confunde el moho azul verdoso de los cítricos con fruta verde**: mandaría fruta con moho a personas. El error grave que se mide es «moho que no vio» |
+| Seguridad: qué puede ir a dónde | **Reglas escritas, sin IA** (`src/destino/seguridad.ts`), con su fuente | Un error aquí enferma a una persona o a un animal, y no hay datos para aprenderlo. Se revisan con un veterinario o con SENASAG |
+| Orden de los convenios | Regresión logística por convenio (12 rasgos: producto, proporción de cada estado, daño, kilos, hora). Aprende de cada sí, no o silencio y se entrena en el teléfono en milisegundos (`src/destino/ordenador.ts`) | Aprende lo que el convenio no declara («rechaza mandarina», «prefiere lotes grandes») y lo explica con palabras. Sin respuestas, manda la jerarquía |
+| Kilos y vida útil | Reglas (`src/reglas.ts`) | No hace falta IA |
+
+Puntaje de cada convenio = utilidad del destino (personas 1, animales 0,6, compost 0,25 [SUPUESTO]) × probabilidad de que acepte × cercanía. Por debajo del 15 % de probabilidad ya no se le ofrece, para no perder la ventana esperando un no. La planta va siempre al final.
+
+### 22.3 Reglas de seguridad (fuentes en `docs/investigacion/notas/destinos-seguros.md`)
+- **Moho o podredumbre: solo compost.** Las micotoxinas pasan más allá de la mancha (Codex CAC/RCP 54-2004). La casera puede sacar las frutas con moho y tomar otra foto para que el resto vaya a personas o animales.
+- **Fruta pasada: nunca a personas.** Fruta con daño: como mucho el 20 % [SUPUESTO].
+- **Tomate verde: nunca a animales** (tomatina y solanina).
+- **Cítricos: nunca a lombricultura;** a cerdos y aves en poca cantidad; a vacas, cortados.
+- **Vacas:** fruta dulce como suplemento con forraje, de a poco y nunca a libre acceso (acidosis).
+- **Cerdos:** solo residuo vegetal separado en el puesto. El REGENSA 2022 prohíbe darles restos de comida humana de restaurantes, aeropuertos y establecimientos de salud. No encontramos una norma sobre residuos vegetales de mercado: **pregunta pendiente al SENASAG.**
+- **Donación:** no encontramos una ley boliviana de donación de alimentos. La entrega va con acta del convenio y el aviso de que la app juzga solo por el aspecto.
+- **Compost:** sin bolsas ni etiquetas, mezclado con material seco.
+
+### 22.4 Problemas que trae el giro y cómo se resolvieron
+
+| Problema | Solución |
+|---|---|
+| La IA que «decide el destino» no tiene historial con qué entrenarse; si se entrena con datos inventados, el jurado lo nota | IA donde aporta: el moho en la foto. El ordenador arranca con la jerarquía, dice cuántas respuestas lleva y por qué ordena así. Además hay una simulación marcada como simulada (22.5) |
+| Una caja de 18 kg no justifica un viaje con el diésel a Bs 17,95/L [SOLO BUSCADOR] | Cada convenio tiene un mínimo de kilos por viaje: ve cuánto se juntó y la lista de recojo por puesto. En el pitch, un punto de acopio en el mercado (Semilla Urbana, propuesta sin contacto) |
+| Donar paga Bs 0 y los animales sí pagan, así que la casera preferiría animales | La app recomienda por jerarquía, muestra el pago de cada opción y la casera elige. Cada lote recogido deja una constancia (kilos, destino, hora, foto), que es el indicador para que un programa pague por kilo donado [SUPUESTO] |
+| Seguridad sanitaria de personas y animales | Reglas duras (22.3), advertencias al convenio y la opción de separar el moho y tomar otra foto |
+| El ordenador solo aprende de lo que ofrece (sesgo de selección): si descarta a un convenio, no se entera de que cambió | Pendiente: ofrecerle de vez en cuando aunque esté por debajo del umbral. Se dice en las preguntas |
+| Fotos de los lotes llenando el teléfono | Miniatura de 360 px. Para aprender se guarda un historial sin fotos (30 días, hasta 1.500 lotes) |
+| La demo perdió la reserva del jurado | El QR abre la vista del convenio: el jurado acepta o rechaza, y en la pantalla grande se ve la cascada y lo que aprende |
+
+### 22.5 Simulación del ordenador
+300 lotes al azar y cinco convenios con preferencias **inventadas por el equipo**, que el ordenador no conoce. Los dos órdenes ven los mismos lotes y las mismas respuestas (`src/lab/simulacion.ts`, prueba en `pruebas/ordenador.test.ts`, semilla 7):
+
+| Orden | Aceptado al primer aviso | Esperas por lote | Personas | Animales | Compost |
+|---|---|---|---|---|---|
+| Fijo, por jerarquía | 54 % | 0,76 | 3,8 t | 7,0 t | 4,8 t |
+| Aprendido | 66 % | 0,45 | 3,7 t | 6,6 t | 5,3 t |
+
+Prueba el mecanismo, no el resultado en el mercado. **Costo a la vista:** al dejar de ofrecer a quien casi nunca acepta, se ahorra espera pero algo más termina en compost.
+
+### 22.6 Pendiente
+1. **Fotos con moho:** conseguir en el Abasto fruta con moho que se iba a botar y etiquetar al menos 40 frutas en `#/lab`. Sin eso, la red no ve el moho y la comparación del criterio B no se puede hacer.
+2. **Veterinario o SENASAG:** límites por especie, si la fruta pasada sirve para animales y si la norma de residuos alcanza a lo vegetal de mercado.
+3. **Convenios:** hablar con al menos uno por destino. Hasta entonces, todos son «de ejemplo, sin contacto».
+4. **Punto de acopio:** proponerlo a Semilla Urbana o al piloto de CompostArte.
+5. **Ordenador:** exploración para no perder de vista a los convenios descartados.
+6. **Lo que no cambió el nombre:** el repositorio (`remate`), el proyecto de Vercel (`remate-abasto.vercel.app`), la tabla de Supabase y las claves internas `remate:*` del teléfono. Renombrarlos no aporta para la final.

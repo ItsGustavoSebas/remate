@@ -112,7 +112,9 @@ export async function entrenar(muestras: Muestra[], epocas: number, alAvanzar: (
     const reales = pru.map((m) => m.etapa);
     const deRed = idx.map((i) => ETAPAS[i]) as Etapa[];
     const deRegla = pru.map((m) => m.etapaRegla);
-    const grave = (pred: Etapa[]) => reales.filter((r, i) => r === 'pasada' && (pred[i] === 'punto' || pred[i] === 'verde')).length;
+    // Error grave: una fruta con moho que no se ve (iría a personas o animales) o una pasada leída como sana.
+    const grave = (pred: Etapa[]) =>
+      reales.filter((r, i) => (r === 'moho' && pred[i] !== 'moho') || (r === 'pasada' && (pred[i] === 'punto' || pred[i] === 'verde'))).length;
     resultado = {
       comparacion: comparar(ETAPAS, reales, deRed, deRegla),
       graveRed: grave(deRed),

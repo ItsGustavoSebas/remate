@@ -6,8 +6,6 @@ export type Orden =
   | { tipo: 'confirmar' }
   | { tipo: 'cancelar' }
   | { tipo: 'leer' }
-  | { tipo: 'bajar' }
-  | { tipo: 'precio'; valor: number }
   | { tipo: 'cajas'; valor: number }
   | { tipo: 'destino'; valor: Destino }
   | { tipo: 'producto'; valor: Producto }
@@ -52,20 +50,16 @@ export function interpretar(dicho: string): Orden {
   if (/\b(confirm\w*|publica\w*|listo|dale|si|yes|ok|okay)\b/.test(t)) return { tipo: 'confirmar' };
   if (/\b(cancela\w*|borra\w*|no|cancel)\b/.test(t)) return { tipo: 'cancelar' };
   if (/\b(lee\w*|repite|repetir|read|repeat)\b/.test(t)) return { tipo: 'leer' };
-  if (/\b(baja\w*|rebaja\w*|lower)\b/.test(t) && numeroEn(t) === null) return { tipo: 'bajar' };
   if (/\bcaja|cajas|box|boxes\b/.test(t)) {
     const n = numeroEn(t);
     if (n !== null) return { tipo: 'cajas', valor: n };
   }
-  if (/\bjugo|cocina|juice|cook\w*\b/.test(t)) return { tipo: 'destino', valor: 'jugo' };
-  if (/\banimal\w*|chancho\w*|cerdo\w*|pig\w*\b/.test(t)) return { tipo: 'destino', valor: 'animales' };
-  if (/\bcompost\w*|abono\b/.test(t)) return { tipo: 'destino', valor: 'compost' };
-  if (/\bmesa|table\b/.test(t)) return { tipo: 'destino', valor: 'mesa' };
+  if (/\b(dona\w*|banco|comedor\w*|gente|personas|people|donat\w*|food bank)\b/.test(t)) return { tipo: 'destino', valor: 'personas' };
+  if (/\b(animal\w*|chancho\w*|cerdo\w*|vaca\w*|ganad\w*|gallina\w*|pig\w*|cow\w*)\b/.test(t)) return { tipo: 'destino', valor: 'animales' };
+  if (/\b(compost\w*|abono|lombri\w*|worm\w*)\b/.test(t)) return { tipo: 'destino', valor: 'compost' };
   if (/\bbanan\w*|platan\w*|guineo\w*\b/.test(t)) return { tipo: 'producto', valor: 'banana' };
   if (/\btomat\w*\b/.test(t)) return { tipo: 'producto', valor: 'tomate' };
   if (/\bmandarin\w*|tangerin\w*\b/.test(t)) return { tipo: 'producto', valor: 'mandarina' };
   if (/\bpapaya\w*\b/.test(t)) return { tipo: 'producto', valor: 'papaya' };
-  const n = numeroEn(t);
-  if (n !== null && /\b(precio|ponle|pon|a|en|bs|bolivianos|price|set)\b|^\S+$/.test(t)) return { tipo: 'precio', valor: n };
   return { tipo: 'nada', texto: dicho };
 }

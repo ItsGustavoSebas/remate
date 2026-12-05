@@ -1,4 +1,4 @@
-// Recorre la app como lo haría la casera y un comprador, y guarda capturas a 375 y 1280 px.
+// Recorre la app como lo harían la casera y dos convenios, y guarda capturas a 375 y 1280 px.
 // Uso: node pruebas/recorrido.mjs [url] [carpeta]
 import { chromium } from 'playwright-core';
 
@@ -9,54 +9,71 @@ const ctx = await navegador.newContext({ viewport: { width: 375, height: 812 }, 
 const p = await ctx.newPage();
 const errores = [];
 p.on('pageerror', (e) => errores.push(String(e)));
-p.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
+p.on('console', (m) => m.type() === 'error' && !m.text().includes('404') && errores.push(m.text()));
 
 await p.goto(URL + '/#/');
+await p.evaluate(() => localStorage.clear());
+await p.reload();
 await p.screenshot({ path: `${OUT}/01-puesto.png` });
 await p.fill('input[aria-label="Puesto"]', '112');
 await p.click('text=Guardar');
 await p.waitForTimeout(500);
 await p.screenshot({ path: `${OUT}/02-camara.png` });
+
+// Lote 1: bananas → recomendado a personas.
 await p.evaluate(() => (Math.random = () => 0.4)); // bananas
 await p.click('text=Probar con una foto de ejemplo');
-await p.waitForSelector('text=Confirmar y publicar', { timeout: 15000 });
+await p.waitForSelector('text=Confirmar y avisar', { timeout: 15000 });
 await p.waitForTimeout(400);
 await p.screenshot({ path: `${OUT}/03-resultado.png`, fullPage: true });
-await p.click('text=Confirmar y publicar');
-await p.waitForSelector('text=Publicado');
-await p.screenshot({ path: `${OUT}/04-publicado.png` });
-await p.goto(URL + '/#/lotes');
-await p.waitForTimeout(500);
-await p.screenshot({ path: `${OUT}/05-lotes.png`, fullPage: true });
-await p.goto(URL + '/#/pizarra?como=jugueria');
-await p.waitForTimeout(800);
-await p.screenshot({ path: `${OUT}/06-pizarra-convenio.png`, fullPage: true });
-await p.goto(URL + '/#/pizarra');
-await p.waitForTimeout(800);
-await p.screenshot({ path: `${OUT}/07-pizarra-publica.png`, fullPage: true });
+const recomendado = await p.locator('text=Recomendado').locator('xpath=..').locator('p').nth(1).textContent();
+console.log('recomendado:', recomendado);
+await p.click('text=Confirmar y avisar');
+await p.waitForSelector('text=Avisamos a');
+await p.screenshot({ path: `${OUT}/04-avisado.png` });
 
-// El convenio no aceptó: a los 20 s (modo demo) el lote pasa a la pizarra pública.
-await p.waitForTimeout(21000);
-await p.reload();
-await p.waitForSelector('text=Reservar', { timeout: 5000 });
-await p.screenshot({ path: `${OUT}/09-pizarra-remate.png` });
-await p.click('article >> text=Reservar');
-await p.fill('input', 'Juguería de prueba');
-await p.click('form >> text=Reservar');
-await p.waitForTimeout(500);
-await p.screenshot({ path: `${OUT}/10-reservado.png`, fullPage: true });
+// El primer convenio dice que no: pasa al siguiente.
+const IDS = { 'Comedor popular': 'comedor', 'Banco de alimentos': 'banco', 'Criadero de cerdos': 'cerdos', 'Lechería': 'lecheria', 'Lombricultura del mercado': 'lombrices' };
+const conv = await ctx.newPage();
+await conv.goto(URL + `/#/convenio?id=${IDS[recomendado.trim()]}`);
+await conv.waitForSelector('button:has-text("No me sirve")');
+await conv.screenshot({ path: `${OUT}/05-convenio-oferta.png`, fullPage: true });
+await conv.click('button:has-text("No me sirve")');
+await conv.click('text=Es muy poco');
+await conv.waitForTimeout(500);
+await p.goto(URL + '/#/lotes');
+await p.waitForTimeout(600);
+await p.screenshot({ path: `${OUT}/06-lotes-cascada.png`, fullPage: true });
+const esperando = (await p.locator('text=Esperando a').first().textContent()).replace('Esperando a', '').trim();
+console.log('tras el rechazo, esperando a:', esperando);
+
+// El siguiente acepta (cambiando solo el ?id= del enlace, como al escanear otro QR).
+await conv.goto(URL + `/#/convenio?id=${IDS[esperando]}`);
+await conv.waitForSelector('button:has-text("Aceptar")');
+await conv.click('button:has-text("Aceptar")');
+await conv.waitForTimeout(500);
+await conv.screenshot({ path: `${OUT}/07-convenio-acepta.png`, fullPage: true });
+
 // Entrega con foto: la misma foto debe coincidir.
 await p.goto(URL + '/#/lotes');
 await p.waitForTimeout(500);
 await p.setInputFiles('input[type=file]', 'public/ejemplos/bananas.jpg');
 await p.waitForSelector('text=Es el mismo lote', { timeout: 8000 });
-await p.screenshot({ path: `${OUT}/11-entregado.png`, fullPage: true });
+await p.screenshot({ path: `${OUT}/08-entregado.png`, fullPage: true });
 
 const grande = await ctx.newPage();
 await grande.setViewportSize({ width: 1280, height: 800 });
 await grande.goto(URL + '/#/escenario');
 await grande.waitForTimeout(1200);
-await grande.screenshot({ path: `${OUT}/08-escenario.png` });
+await grande.screenshot({ path: `${OUT}/09-escenario.png` });
+
+const lab = await ctx.newPage();
+await lab.setViewportSize({ width: 1280, height: 900 });
+await lab.goto(URL + '/#/lab');
+await lab.click('text=Correr la simulación');
+await lab.waitForTimeout(800);
+await lab.locator('text=5. El ordenador').scrollIntoViewIfNeeded();
+await lab.screenshot({ path: `${OUT}/10-lab-simulacion.png`, fullPage: true });
 
 console.log(errores.length ? 'ERRORES:\n' + errores.join('\n') : 'sin errores en la consola');
 await navegador.close();

@@ -1,13 +1,14 @@
 /**
- * La red propia: clasifica cada fruta en verde, en punto, madura o pasada.
+ * La red propia: clasifica cada fruta en verde, en punto, madura, pasada o con moho.
+ * Ver el moho es lo que más importa: una fruta con moho no puede ir a personas ni a animales.
  * Se entrena en el Laboratorio (`#/lab`) con fotos propias: queda en el teléfono (IndexedDB) o se descarga
  * y se publica en `public/modelo/`. Mientras no exista, la app usa la regla de color y lo dice.
  * TensorFlow.js se carga solo si hay modelo, para no pesar en el arranque.
  */
 import type { Etapa, Producto } from '@/tipos';
+import { ETAPAS } from '@/tipos';
 
 export const TAM = 64;
-const ETAPAS_RED: Etapa[] = ['verde', 'punto', 'madura', 'pasada'];
 
 type TF = typeof import('@tensorflow/tfjs');
 let tf: TF | null = null;
@@ -66,9 +67,10 @@ export async function clasificarConRed(
     const lote = t.stack(recortes.map((c) => t.browser.fromPixels(c).toFloat().div(255)));
     return (m.predict(lote) as import('@tensorflow/tfjs').Tensor).arraySync() as number[][];
   });
+  // Una red de 4 salidas (anterior al moho) usa las cuatro primeras etapas.
   return salida.map((p) => {
     let k = 0;
     for (let i = 1; i < p.length; i++) if (p[i] > p[k]) k = i;
-    return { etapa: ETAPAS_RED[k], confianza: p[k] };
+    return { etapa: ETAPAS[k] as Etapa, confianza: p[k] };
   });
 }

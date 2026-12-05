@@ -6,6 +6,7 @@ export const COLOR_ETAPA: Record<Etapa, string> = {
   punto: '#c48600',
   madura: '#a84e05',
   pasada: '#4a2c55',
+  moho: '#56656d',
 };
 
 /** El mismo rojo de alerta de estilos.css. «Revisar» lleva además línea cortada y «?», no solo color. */
@@ -22,7 +23,7 @@ interface Props {
   seleccionada?: number | null;
 }
 
-/** La foto con un aro por fruta: color = etapa, línea cortada = para revisar, cruz = daño. */
+/** La foto con un aro por fruta: color = estado, aro doble = moho, línea cortada = para revisar, cruz = daño. */
 export function FotoMarcada({ foto, ancho, alto, frutas, alTocar, verRegla, seleccionada }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -53,6 +54,15 @@ export function FotoMarcada({ foto, ancho, alto, frutas, alTocar, verRegla, sele
         ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
+        // Moho: aro doble con puntos, para que no dependa solo del color.
+        if (etapa === 'moho' && !(f.revisar && !f.corregida)) {
+          ctx.lineWidth = 3;
+          ctx.setLineDash([3, 6]);
+          ctx.beginPath();
+          ctx.arc(x, y, r * 0.72, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
         if (f.dano) {
           const k = r * 0.28;
           ctx.strokeStyle = '#ffffff';
