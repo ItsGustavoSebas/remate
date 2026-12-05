@@ -254,7 +254,7 @@ export function Casera() {
           </div>
 
           <div className="tarjeta divide-y divide-regla">
-            <Fila etiqueta={t.frutas(conteo)} valor={kg(kilos)} nota={`≈ ${t.cajas(cajas)}`}>
+            <Fila etiqueta={t.cajas(cajas)} valor={kg(kilos)} nota={`${t.frutas(conteo)} ${t.visibles}`}>
               <Contador valor={cajas} alCambiar={setCajas} min={1} etiqueta={t.cajas(cajas)} />
             </Fila>
             <Fila etiqueta={t.vida} valor={t.vidas[vida]} />
@@ -276,7 +276,7 @@ export function Casera() {
                     )}
                   >
                     {t.destinos[d]}
-                    {d === destinoSug && <span className="block text-xs font-medium text-tinta/65">✓ sugerido</span>}
+                    {d === destinoSug && <span className="block text-xs font-medium text-tinta/65">{t.sugerido}</span>}
                   </button>
                 ))}
               </div>
@@ -344,7 +344,7 @@ export function Casera() {
         </section>
       )}
 
-      {paso !== 'analizando' && <BotonVoz alOrdenar={alOrdenar} />}
+      {paso !== 'analizando' && <BotonVoz alOrdenar={alOrdenar} alto={paso === 'resultado'} />}
     </div>
   );
 }

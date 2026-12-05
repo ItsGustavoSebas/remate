@@ -51,8 +51,8 @@ export function TarjetaLote({ lote, ahora, grande, children }: { lote: Lote; aho
               {t.destinos[lote.destino]} · {kg(lote.kilos)} · {t.cajas(lote.cajas)}
             </p>
           </div>
-          <div className="text-right">
-            <p className={cn('font-titular font-extrabold tabular-nums', grande ? 'text-4xl' : 'text-2xl', bajo && 'text-accion')}>{bs(precio)}</p>
+          <div className="shrink-0 text-right">
+            <p className={cn('whitespace-nowrap font-titular font-extrabold tabular-nums', grande ? 'text-4xl' : 'text-2xl', bajo && 'text-accion')}>{bs(precio)}</p>
             {bajo && <p className="text-xs text-tinta/60 line-through">{bs(lote.precioInicial)}</p>}
           </div>
         </div>

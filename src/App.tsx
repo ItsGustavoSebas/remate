@@ -49,9 +49,9 @@ export function App() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col pb-28">
       <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-papel/95 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
-        <a href="#/" className="flex items-center gap-2">
-          <img src="/icono.svg" width={32} height={32} alt="" className="size-8" />
-          <span className="font-titular text-lg font-extrabold tracking-tight">{t.app}</span>
+        <a href="#/" className="flex min-w-0 items-center gap-2">
+          <img src="/icono.svg" width={32} height={32} alt="" className="size-8 shrink-0" />
+          <span className="whitespace-nowrap font-titular text-base font-extrabold tracking-tight sm:text-lg">{t.app}</span>
         </a>
         <div className="flex items-center gap-1">
           <button
@@ -65,7 +65,7 @@ export function App() {
           >
             {voz ? <Volume2 className="size-6" /> : <VolumeX className="size-6" />}
           </button>
-          <button onClick={cambiar} className="min-h-12 rounded-full px-3 text-sm font-semibold text-tinta/80 active:bg-tinta/5">
+          <button onClick={cambiar} aria-label={t.idiomaLargo} className="grid size-12 place-items-center rounded-full text-sm font-bold text-tinta/80 active:bg-tinta/5">
             {t.idioma}
           </button>
           <a href="#/escenario" className="grid size-12 place-items-center rounded-full text-tinta/70 active:bg-tinta/5" aria-label="Pantalla del escenario">
@@ -87,7 +87,7 @@ export function App() {
       <main className="flex-1 px-4">
         {ruta === 'casera' && <Casera />}
         {ruta === 'lotes' && <MisLotes />}
-        {ruta === 'pizarra' && <Pizarra />}
+        {ruta === 'pizarra' && <Pizarra key={location.hash} />}
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-xl px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">

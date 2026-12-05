@@ -52,8 +52,22 @@ export function proporciones(c: Record<Etapa, number>) {
   };
 }
 
-export function estimarKilos(producto: Producto, conteo: number, cajas = 1, capas = 1): number {
-  return Math.round(conteo * capas * PESO_UNITARIO[producto] * cajas * 10) / 10;
+/**
+ * Peso de una caja llena, en kg. La foto solo ve la capa de arriba, así que los kilos salen de las
+ * cajas, no del conteo. [SUPUESTO] pesar una caja de cada producto el día del sprint.
+ */
+export const PESO_CAJA: Record<Producto, number> = {
+  banana: 18,
+  tomate: 20,
+  mandarina: 18,
+  papaya: 15,
+};
+
+/** Kilos del lote: el peso de la caja tipo por cada caja; si se ven más frutas de las que caben, por conteo. */
+export function estimarKilos(producto: Producto, conteo: number, cajas = 1): number {
+  const porConteo = conteo * PESO_UNITARIO[producto];
+  const porCaja = PESO_CAJA[producto];
+  return Math.round(Math.max(porConteo, porCaja) * cajas * 10) / 10;
 }
 
 export function vidaUtil(c: Record<Etapa, number>): VidaUtil {

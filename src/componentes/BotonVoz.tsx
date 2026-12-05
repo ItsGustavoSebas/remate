@@ -9,7 +9,7 @@ import { interpretar, type Orden } from '@/voz/ordenes';
  * Micrófono flotante. Muestra lo que entendió, para que la persona vea que la escuchamos bien.
  * `alOrdenar` devuelve true si la pantalla hizo algo con la orden.
  */
-export function BotonVoz({ alOrdenar }: { alOrdenar: (o: Orden) => boolean }) {
+export function BotonVoz({ alOrdenar, alto }: { alOrdenar: (o: Orden) => boolean; alto?: boolean }) {
   const { t, idioma } = useIdioma();
   const [oyendo, setOyendo] = useState(false);
   const [dicho, setDicho] = useState<string | null>(null);
@@ -44,7 +44,7 @@ export function BotonVoz({ alOrdenar }: { alOrdenar: (o: Orden) => boolean }) {
   };
 
   return (
-    <div className="fixed bottom-28 right-4 z-40 flex flex-col items-end gap-2 sm:right-[max(1rem,calc(50%-17rem))]">
+    <div className={cn('fixed right-4 z-40 flex flex-col items-end gap-2 sm:right-[max(1rem,calc(50%-17rem))]', alto ? 'bottom-48' : 'bottom-28')}>
       {(oyendo || dicho) && (
         <p className="max-w-64 rounded-2xl bg-tinta px-4 py-2 text-sm font-semibold text-white shadow-lg" aria-live="polite">
           {oyendo ? t.escuchando : dicho}
