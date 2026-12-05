@@ -1,0 +1,82 @@
+{
+ "n": 2199,
+ "fuentes": {
+  "agml": 474,
+  "agrifresh": 1059,
+  "potatocare": 546,
+  "verduras": 120
+ },
+ "etapa": {
+  "aciertos": 1958,
+  "ic": [
+   0.877,
+   0.903
+  ]
+ },
+ "etapa_base_mayoritaria": 966,
+ "producto": {
+  "aciertos": 1846,
+  "n": 1851,
+  "ic": [
+   0.994,
+   0.999
+  ]
+ },
+ "producto_por_clase": {
+  "banana": [
+   320,
+   321
+  ],
+  "tomate": [
+   285,
+   286
+  ],
+  "mandarina": [
+   320,
+   321
+  ],
+  "papaya": [
+   256,
+   257
+  ],
+  "papa": [
+   603,
+   604
+  ],
+  "cebolla": [
+   62,
+   62
+  ]
+ },
+ "defectos": {
+  "podredumbre": {
+   "reales": 883,
+   "ve": 863,
+   "recall_ic": [
+    0.965,
+    0.985
+   ],
+   "falsas_alarmas": 135,
+   "de_sanas": 846,
+   "umbral": 0.5
+  },
+  "golpe": {
+   "reales": 129,
+   "ve": 129,
+   "recall_ic": [
+    0.971,
+    1.0
+   ],
+   "falsas_alarmas": 4,
+   "de_sanas": 120,
+   "umbral": 0.5
+  }
+ },
+ "umbrales": {
+  "podredumbre": 0.5
+ },
+ "entrenados": [
+  "podredumbre",
+  "golpe"
+ ]
+}
