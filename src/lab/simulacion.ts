@@ -6,6 +6,7 @@
  *   - orden aprendido: el mismo, más la probabilidad que aprende de cada respuesta.
  */
 import type { Destino, Producto, Rasgos } from '../tipos.ts';
+import { sinDefectos } from '../tipos.ts';
 import { CONVENIOS, convenio } from '../destino/convenios.ts';
 import { entrenarOrdenador, opciones, rutaDe, vector, type Ejemplo, type Modelo } from '../destino/ordenador.ts';
 
@@ -39,13 +40,14 @@ export function lotesAlAzar(n: number, semilla = 7): { r: Rasgos; u: Record<stri
     // 45 % sana, 35 % madura con algo pasado, 12 % muy pasada, 8 % con moho.
     const etapas =
       tipo < 0.45
-        ? { verde: 3, punto: 10, madura: 3, pasada: 0, moho: 0 }
+        ? { verde: 3, punto: 10, madura: 3, pasada: 0 }
         : tipo < 0.8
-          ? { verde: 0, punto: 4, madura: 8, pasada: 3, moho: 0 }
+          ? { verde: 0, punto: 4, madura: 8, pasada: 3 }
           : tipo < 0.92
-            ? { verde: 0, punto: 0, madura: 4, pasada: 12, moho: 0 }
-            : { verde: 0, punto: 2, madura: 8, pasada: 4, moho: 2 };
-    const r: Rasgos = { producto, kilos: 18 * (1 + Math.floor(rnd() * 5)), etapas, dano: rnd() * 0.3, hora: 15 + rnd() * 4 };
+            ? { verde: 0, punto: 0, madura: 4, pasada: 12 }
+            : { verde: 0, punto: 2, madura: 8, pasada: 4 };
+    const defectos = { ...sinDefectos(), moho: tipo >= 0.92 ? 2 : 0 };
+    const r: Rasgos = { producto, kilos: 18 * (1 + Math.floor(rnd() * 5)), etapas, defectos, dano: rnd() * 0.3, hora: 15 + rnd() * 4 };
     const u: Record<string, number> = {};
     for (const c of CONVENIOS) u[c.id] = rnd();
     return { r, u };
@@ -64,7 +66,7 @@ export function simular(lotes: { r: Rasgos; u: Record<string, number> }[], apren
   const ejemplos: Ejemplo[] = [];
   let modelo: Modelo | null = null;
   let primero = 0, esperas = 0;
-  const kg: Record<Destino, number> = { personas: 0, animales: 0, compost: 0 };
+  const kg: Record<Destino, number> = { personas: 0, animales: 0, compost: 0, descarte: 0 };
   const tramos: number[] = [];
   let enTramo = 0;
   lotes.forEach(({ r, u }, i) => {

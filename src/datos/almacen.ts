@@ -264,7 +264,7 @@ function iniciar() {
   void supabase
     .from('lotes')
     .select(
-      'id, creado:datos->creado, producto:datos->producto, kilos:datos->kilos, etapas:datos->etapas, dano:datos->dano, hora:datos->hora, ruta:datos->ruta, respuestas:datos->respuestas, estado:datos->estado, aceptadoPor:datos->aceptadoPor',
+      'id, creado:datos->creado, producto:datos->producto, kilos:datos->kilos, etapas:datos->etapas, defectos:datos->defectos, afectado:datos->afectado, dano:datos->dano, hora:datos->hora, causaDescarte:datos->causaDescarte, ruta:datos->ruta, respuestas:datos->respuestas, estado:datos->estado, aceptadoPor:datos->aceptadoPor',
     )
     .gte('actualizado', mes)
     .limit(MAX_HISTORIAL)

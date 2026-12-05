@@ -531,3 +531,85 @@ La app casi no cuesta: el análisis corre en el teléfono. El negocio es **un pu
 4. **Punto de acopio:** proponerlo a Semilla Urbana o al piloto de CompostArte.
 5. **Ordenador:** exploración para no perder de vista a los convenios descartados.
 6. **Lo que no cambió el nombre:** el repositorio (`remate`), el proyecto de Vercel (`remate-abasto.vercel.app`), la tabla de Supabase y las claves internas `remate:*` del teléfono. Renombrarlos no aporta para la final.
+
+## 23. v0.3: análisis profundo y aptitud por destino (5-dic-2026)
+
+**Pedido del equipo:** que la IA vea el estado del producto a fondo (moho, golpes y otras imperfecciones) y que, con esos datos, un modelo decida a qué sector va y valide que sirve para ese sector.
+
+### 23.1 Qué cambió
+- **El moho pasa a ser un defecto, no una etapa.** Antes una fruta madura *con* moho no se podía representar. Ahora cada unidad tiene:
+  - la etapa: verde, en punto, madura o pasada;
+  - los **defectos** que tiene, varios a la vez: moho, podredumbre, golpe, herida, bichos, verdeo o brotes;
+  - la **superficie afectada en %**, medida por píxeles.
+- **Red con tres salidas** (etapa, defectos y producto) en el teléfono. Hay dos versiones:
+  - la red chica que se entrena en `#/lab`;
+  - una **MobileNetV2 con ajuste fino**, entrenada en Colab (`entrenamiento/remate.ipynb`) y publicada en `public/modelo/`. Cuenta para el bonus de técnica avanzada, si la mejora se mide.
+- **Validación por incertidumbre:** si la red duda de un defecto peligroso (moho, podredumbre o verdeo), la unidad queda «en duda». Mientras la casera no la revise, el lote no va a personas ni a animales. El umbral de duda se calibra para ver al menos el 95 % del moho real.
+- **Modelo de aptitud** (`src/destino/aptitud.ts`): regresión logística multinomial sobre lo que midió la IA. Da la probabilidad de cada destino: personas, animales, compost o relleno.
+  - Aprende del destino que eligió una persona con experiencia para cada caja, etiquetado en el Laboratorio.
+  - **Candado:** solo elige entre los destinos que permiten las reglas de seguridad. Nunca sube a un destino prohibido.
+  - Con menos de 30 cajas no opina, manda la jerarquía y la app lo dice.
+- **Papa y cebolla** como primeras verduras. Pesos por arroba [SUPUESTO].
+- **Destino «relleno»:** solo cuando la casera declara químicos o aceite, mezcla con plástico o vidrio, u otra causa. La cámara no ve químicos. Ese lote no se ofrece a ningún convenio.
+
+### 23.2 Qué es IA y qué no (actualiza 22.2)
+
+| Pieza | Cómo | Por qué así |
+|---|---|---|
+| Etapa, defectos y producto por unidad | Red convolucional de tres salidas en el teléfono. Si no hay modelo, la regla de color | La regla no distingue moho de cáscara verde ni golpe de pinta normal |
+| Cuánto ocupa el daño | Píxeles (clásico) | Explicable y sin datos |
+| Validación | Umbral de duda calibrado (recall de moho ≥ 95 %) + revisión de la casera | El error grave es el moho que no se ve |
+| Aptitud por destino | Regresión logística multinomial, entrenada con cajas etiquetadas | Aprende criterios que no son reglas (cuánto golpe acepta un comedor) y se explica con dos rasgos |
+| Qué puede ir a dónde | Reglas escritas, sin IA | Un error enferma a alguien; se citan y se revisan con un veterinario o con SENASAG |
+
+### 23.3 Cómo se mide (criterio B)
+- **Por unidad, en `#/lab` y en Colab:**
+  - etapa: red contra regla, con Wilson, F1 macro, McNemar y matriz de confusión;
+  - por defecto: cuánto del defecto real ve cada método, con su IC 95 %, y las falsas alarmas.
+- **Por caja:** acierto del destino con solo reglas contra modelo + reglas, frente a la etiqueta de la persona experta, y cuántas veces cada uno manda a personas o animales lo que era para compost o relleno.
+- **Lo honesto:**
+  - el umbral se calibra sobre las mismas fotos de prueba, así que el recall sale optimista; para el pitch se mide con un tercer grupo;
+  - los datos públicos solo preentrenan.
+
+### 23.4 Hecho el 5-dic-2026 (tarde)
+- **MCP de Colab** configurado (`.mcp.json`, local). Entrenamiento corrido en Colab con GPU T4 (`entrenamiento/entrenar_publicos.py`).
+- **Datos públicos, todos CC BY 4.0** (licencias confirmadas con la API pública de Mendeley y la ficha de Hugging Face): AgriFreshNET, Fresh and Rotten Fruits (AgML), PotatoCare y Verduras de Bangladés. Detalle en `docs/fuentes.md`.
+- **Qué aprendió la red y qué no:** etapa, producto, podredumbre y golpe (papa). **No hay moho etiquetado en los datos públicos**: la red no lo aprende, y `public/modelo/meta.json` lo dice. Para el moho, el verdeo y lo demás, la app sigue usando la regla de color.
+- **Rechazos «por el estado»** como etiqueta débil del modelo de aptitud: si un convenio de personas rechaza un lote por su estado, ese lote merecía como mucho animales (`ejemplosDeRechazos`).
+- **Reglas con fuente:** bichos → no a personas (Codex: «prácticamente libre de plagas»); papa a cerdos sí, mejor cocida (Feedipedia/FAO; AHDB), con advertencia al criadero.
+
+### 23.5 Resultado del entrenamiento (Colab, T4, 330 s)
+MobileNetV2 α 0,35 de 96 × 96 con ajuste fino, 1,7 MB (`public/modelo/`; métricas completas en `public/modelo/metricas.json`). Prueba: 2.199 imágenes públicas que la red no vio (15 % al azar), con IC 95 % de Wilson:
+
+| Salida | Resultado | Referencia sin IA |
+|---|---|---|
+| Etapa (4 clases) | 1.958/2.199 = 89 % (87,7 a 90,3 %) | La clase más frecuente: 966/2.199 = 44 % |
+| Producto (6) | 1.846/1.851 = 99,7 % (99,4 a 99,9 %); cebolla 62/62, papa 603/604 | — |
+| Podredumbre | ve 863 de 883 = 97,7 % (96,5 a 98,5 %); 135 falsas alarmas en 846 sanas (16 %) | — |
+| Golpe (papa) | ve 129 de 129 (97,1 a 100 %); 4 falsas alarmas en 120 | — |
+
+**Cómo leerlo:** son fotos públicas de frutas sueltas, no cajas del Abasto, y la separación es por imagen, así que las cifras son optimistas. La comparación contra la regla de color se hace en `#/lab` con fotos propias. Las falsas alarmas de podredumbre mandan fruta sana a compost: es el error seguro, pero cuesta comida, y hay que bajarlo con fotos propias.
+
+### 23.6 Corrección del 5-dic-2026 (noche): podredumbre falsa en cajas
+**Problema:** en la foto de ejemplo de tomates, la red marcaba podredumbre en 2 tomates sanos. Les daba 0,54 y 0,52, apenas sobre el corte, mientras los píxeles veían 2 % y 0 % de mancha. La red aprendió con fruta suelta sobre fondo limpio, y en una caja confunde sombras, tallos y etiquetas. Además falla el producto por recorte: a esos tomates los toma por banana o papa.
+
+**Corrección (`confirmarConPixeles` en `src/vision/analizar.ts`):** la red dice qué defecto es y los píxeles si hay algo.
+- Moho, podredumbre o golpe se marcan solo si al menos el 5 % de la superficie está manchada [SUPUESTO, calibrar].
+- Sin mancha, solo una red muy segura (≥ 0,85) deja el defecto peligroso «en duda», para que la casera mire.
+
+| Cajas de ejemplo (78 frutas sanas, fotos de Commons que la red no vio) | Marcadas con defecto |
+|---|---|
+| v1 sin confirmar con píxeles | 3 (2 tomates y 1 mandarina) |
+| **v1 con confirmación (publicada)** | **0** |
+| v2 (mosaicos + moho), sin confirmar | 78 |
+| v2, con confirmación | 21 |
+
+**Experimento v2:** se sumaron 184 fotos de moho en fruta de Wikimedia Commons (licencias por archivo en `entrenamiento/licencias-moho.json`) y recortes armados como los de una caja. Sobre la prueba pública ve el moho 29 de 30 veces (IC 83 a 99 %), con 1 falsa alarma en 849. Pero en cajas reales empeora: ve moho en bananas maduras con pintas y no reconoce el tomate. **No se publica.** El moho sigue a cargo de la regla de color, hasta tener fotos del Abasto.
+
+**Cajas de referencia para el modelo de aptitud:** 204 cajas armadas con fotos públicas de prueba (`entrenamiento/cajas_codex.json`), con el destino según las tolerancias Codex: nada podrido ni con moho para consumo (CXS 293-2008, formato CCFFV) y como mucho 10 % fuera de categoría. Resultado: solo reglas 31/54 y modelo + reglas 31/54, sin errores graves. El modelo no puede mejorar a las reglas, porque una sola falsa alarma de podredumbre por caja ya manda todo a compost, y eso es un candado. **No se publica:** las etiquetas no son de una persona experta y la app diría lo contrario. Lo que hay que mejorar primero son las falsas alarmas por fruta, no el modelo de destino.
+
+### 23.7 Pendiente
+1. Fotos de cajas del Abasto, sanas y con moho o podredumbre, para entrenar en el dominio real. Es lo que falló en la v2.
+2. Unas 30 cajas con destino etiquetado para entrenar el modelo de aptitud.
+3. Medir la red con fotos de cajas reales: las públicas son frutas sueltas sobre fondo limpio y la separación de prueba es por imagen (posible fuga en AgriFreshNET, que fotografía las mismas frutas varios días).
+4. Medir el tiempo por foto en un teléfono de gama baja.

@@ -11,6 +11,7 @@ const COLOR_ESTADO: Record<EstadoLote, string> = {
   aceptado: 'bg-ok-suave text-ok',
   entregado: 'bg-ok text-white',
   'sin-destino': 'bg-alerta-suave text-alerta',
+  descartado: 'bg-tinta/10 text-tinta',
 };
 
 export function EtiquetaEstado({ estado }: { estado: EstadoLote }) {

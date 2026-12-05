@@ -1,13 +1,14 @@
 // Pruebas de las reglas de seguridad, la cascada y el ordenador. Correr con: node --experimental-strip-types pruebas/ordenador.test.ts
 import assert from 'node:assert/strict';
 import type { Lote, Rasgos } from '../src/tipos.ts';
+import { sinDefectos } from '../src/tipos.ts';
 import { convenio } from '../src/destino/convenios.ts';
 import { impedimento } from '../src/destino/seguridad.ts';
 import { ejemplosDe, entrenarOrdenador, opciones, probabilidad, rutaDe, situacion, vector, type Ejemplo } from '../src/destino/ordenador.ts';
 
-const sano: Rasgos = { producto: 'banana', kilos: 36, etapas: { verde: 2, punto: 10, madura: 4, pasada: 0, moho: 0 }, dano: 0, hora: 17 };
-const conMoho: Rasgos = { ...sano, etapas: { ...sano.etapas, moho: 1 } };
-const pasado: Rasgos = { ...sano, etapas: { verde: 0, punto: 2, madura: 6, pasada: 8, moho: 0 } };
+const sano: Rasgos = { producto: 'banana', kilos: 36, etapas: { verde: 2, punto: 10, madura: 4, pasada: 0 }, defectos: sinDefectos(), dano: 0, hora: 17 };
+const conMoho: Rasgos = { ...sano, defectos: { ...sinDefectos(), moho: 1 } };
+const pasado: Rasgos = { ...sano, etapas: { verde: 0, punto: 2, madura: 6, pasada: 8 } };
 
 // Seguridad
 assert.equal(impedimento(sano, convenio('banco')!), null);
@@ -16,7 +17,19 @@ assert.equal(impedimento(conMoho, convenio('cerdos')!), 'moho');
 assert.equal(impedimento(conMoho, convenio('planta')!), null, 'el moho sí puede ir a compost');
 assert.equal(impedimento(pasado, convenio('banco')!), 'pasada');
 assert.equal(impedimento(pasado, convenio('cerdos')!), null, 'la fruta pasada sirve para animales');
-assert.equal(impedimento({ ...sano, producto: 'tomate', etapas: { verde: 8, punto: 2, madura: 0, pasada: 0, moho: 0 } }, convenio('cerdos')!), 'verde');
+assert.equal(impedimento({ ...sano, producto: 'tomate', etapas: { verde: 8, punto: 2, madura: 0, pasada: 0 } }, convenio('cerdos')!), 'verde');
+// Defectos nuevos
+assert.equal(impedimento({ ...sano, defectos: { ...sinDefectos(), podredumbre: 1 } }, convenio('cerdos')!), 'podredumbre');
+assert.equal(impedimento({ ...sano, dudas: 1 }, convenio('banco')!), 'revisar', 'la duda de la IA bloquea personas');
+assert.equal(impedimento({ ...sano, dudas: 1 }, convenio('planta')!), null, 'pero no compost');
+assert.equal(impedimento({ ...sano, producto: 'papa', defectos: { ...sinDefectos(), verdeo: 2 } }, convenio('cerdos')!), 'verdeo');
+assert.equal(impedimento({ ...sano, producto: 'cebolla' }, convenio('cerdos')!), 'producto');
+assert.equal(impedimento({ ...sano, producto: 'cebolla' }, convenio('banco')!), null);
+assert.equal(impedimento({ ...sano, defectos: { ...sinDefectos(), plaga: 1 } }, convenio('banco')!), 'plaga');
+assert.equal(impedimento({ ...sano, defectos: { ...sinDefectos(), plaga: 1 } }, convenio('cerdos')!), null);
+// Lote viejo, sin defectos guardados: sigue funcionando.
+assert.equal(impedimento({ ...sano, defectos: undefined }, convenio('banco')!), null);
+assert.equal(situacion({ ...sano, id: 'd', puesto: '1', cajas: 1, conteo: 1, vida: 'dias', creado: 0, foto: '', ruta: [], respuestas: [], estado: 'ofrecido', causaDescarte: 'quimico' }, 10, 100).estado, 'descartado');
 assert.equal(impedimento({ ...sano, producto: 'tomate' }, convenio('lecheria')!), 'producto');
 assert.equal(impedimento(sano, convenio('comedor')!, 50), 'lleno');
 
