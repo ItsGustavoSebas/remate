@@ -19,7 +19,7 @@ export function Escenario() {
   const url = `${location.origin}${location.pathname}#/pizarra`;
 
   useEffect(() => {
-    void QRCode.toDataURL(url, { margin: 1, width: 480, color: { dark: '#1f1a14', light: '#ffffff' } }).then(setQr);
+    void QRCode.toDataURL(url, { margin: 1, width: 480, color: { dark: '#2a1c12', light: '#ffffff' } }).then(setQr);
   }, [url]);
 
   const hoy = lotes.filter((l) => ahora - l.creado < 24 * 3600_000);
