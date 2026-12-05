@@ -96,3 +96,44 @@ export function comparar(clases: string[], reales: string[], red: string[], regl
     p: mcnemar(b, c),
   };
 }
+
+export interface MetricaDefecto {
+  /** Unidades que de verdad lo tienen. */
+  reales: number;
+  vp: number;
+  fp: number;
+  fn: number;
+  recall: number;
+  precision: number;
+  f1: number;
+  /** IC 95 % (Wilson) del recall: cuánto del defecto real se ve. */
+  icRecall: [number, number];
+}
+
+/** Métricas de un defecto (sí o no) por unidad. */
+export function metricaDefecto(reales: boolean[], predichas: boolean[]): MetricaDefecto {
+  let vp = 0, fp = 0, fn = 0;
+  reales.forEach((r, i) => {
+    if (r && predichas[i]) vp++;
+    else if (!r && predichas[i]) fp++;
+    else if (r && !predichas[i]) fn++;
+  });
+  const recall = vp + fn ? vp / (vp + fn) : 0;
+  const precision = vp + fp ? vp / (vp + fp) : 0;
+  return { reales: vp + fn, vp, fp, fn, recall, precision, f1: recall + precision ? (2 * recall * precision) / (recall + precision) : 0, icRecall: wilson(vp, vp + fn) };
+}
+
+/**
+ * El umbral más alto que todavía ve al menos `recallMin` del defecto (moho: 95 %). Más alto = menos falsas alarmas.
+ * Ojo: si se calibra y se mide sobre las mismas fotos, el recall sale optimista; se dice en la pantalla.
+ * Sin casos positivos devuelve null (no hay con qué calibrar).
+ */
+export function calibrarUmbral(probs: number[], reales: boolean[], recallMin = 0.95, candidatos = [0.5, 0.45, 0.4, 0.35, 0.3, 0.25, 0.2, 0.15, 0.1, 0.05]): number | null {
+  const pos = reales.filter(Boolean).length;
+  if (!pos) return null;
+  for (const u of candidatos) {
+    const vistos = probs.filter((p, i) => reales[i] && p >= u).length;
+    if (vistos / pos >= recallMin) return u;
+  }
+  return candidatos.at(-1)!;
+}
