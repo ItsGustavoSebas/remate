@@ -279,7 +279,7 @@ Se compara con la de publicación mediante puntos característicos (ORB) y coinc
 | Escenario | Jurado | La pizarra grande, el QR para reservar y el contador de impacto |
 | Convenios | Quien administra | Compradores por destino |
 
-La identidad visual está por decidir. Soyi y la paleta «Cosecha» son de GranoScan: no usarlos sin decidirlo.
+La identidad visual está en `DESIGN.md` (decidida el 5-dic-2026): «Cajón de madera» en la app y su versión en kraft en la portada, con lo dibujado a mano de la plantilla Margen. Soyi y la paleta «Cosecha» son de GranoScan y no se usan.
 
 ## 13. Demo (1 minuto)
 

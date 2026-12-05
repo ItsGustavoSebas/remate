@@ -24,14 +24,107 @@
 
   --font-titular: 'Archivo', system-ui, sans-serif;
   --font-texto: 'Geist', system-ui, sans-serif;
+  /* Kalam: solo las notas a mano al lado de un dibujo (DESIGN.md). Nunca un titular ni un botón. */
+  --font-mano: 'Kalam', 'Comic Sans MS', cursive;
+}
+
+/* Lo dibujado a mano (de la plantilla «Margen»), en la familia de la madera. `static`: se usa desde
+   `var()` en los dibujos, sin clase que lo nombre. */
+@theme static {
+  /* El acento de los dibujos de Open Doodles: madera clara. Nunca un fondo de bloque ni un texto. */
+  --color-pino: #e6c79c;
+}
+
+/* La portada (`src/portada/`): el kraft y los dos lados (casera y quien recibe). Fuera de `.margen` no se usan. */
+@theme {
+  --color-crema: #f3e8d6;
+  --color-boton-suave: #e8d9c2;
+  --color-casera: #f6d5b3;
+  --color-recibe: #d6e2bd;
 }
 
 @font-face { font-family: 'Archivo'; src: url('/fuentes/archivo-600-800.woff2') format('woff2'); font-weight: 600 800; font-display: swap; }
 @font-face { font-family: 'Geist'; src: url('/fuentes/geist-100-900.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+/* Kalam, OFL (`public/fuentes/OFL.txt`) */
+@font-face { font-family: 'Kalam'; src: url('/fuentes/kalam-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Kalam'; src: url('/fuentes/kalam-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 
 html, body { background: var(--color-papel); color: var(--color-tinta); }
 body { font-family: var(--font-texto); -webkit-tap-highlight-color: transparent; }
-h1, h2, h3 { font-family: var(--font-titular); letter-spacing: -0.02em; }
+@layer base {
+  /* En la capa base: así las clases de Tailwind (y `.titular` de la portada) pueden cambiarlo. */
+  h1, h2, h3 { font-family: var(--font-titular); letter-spacing: -0.02em; }
+}
+
+/* ---- La portada: Margen hecho de madera --------------------------------------------------
+   Lo dibujado a mano y el aire de la plantilla «Margen», sobre kraft y con la tinta y la hoja de
+   la app. Cada público tiene su color: mandarina suave la casera, verde hoja quien recibe. Todo
+   vive dentro de `.margen` (lo pone `Portada`). Contraste (tinta/70 como piso): 5,6:1 sobre
+   crema, 5,2:1 sobre casera, 5,3:1 sobre recibe. */
+.margen {
+  --crema: #f3e8d6;
+  --hoja: #fffcf6;
+  --tinta: #2a1c12;
+  --boton-suave: #e8d9c2;
+  --casera: #f6d5b3;
+  --recibe: #d6e2bd;
+  --pino: #e6c79c;
+  --resplandor-casera: rgb(246 196 150 / 0.34);
+  --resplandor-recibe: rgb(196 216 164 / 0.32);
+  --resplandor-pino: rgb(230 199 156 / 0.3);
+  --sombra-apoyada: 0 1px 2px rgb(42 28 18 / 0.07), 0 8px 24px -12px rgb(42 28 18 / 0.22);
+  --sombra-flotante: 0 2px 6px rgb(42 28 18 / 0.07), 0 18px 40px -18px rgb(42 28 18 / 0.32);
+  /* Lo que leen las clases de Tailwind (`bg-crema`, `bg-casera`…). */
+  --color-crema: var(--crema);
+  --color-boton-suave: var(--boton-suave);
+  --color-casera: var(--casera);
+  --color-recibe: var(--recibe);
+
+  background: var(--crema);
+  color: var(--tinta);
+  font-family: 'Geist', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  accent-color: var(--tinta);
+}
+
+@layer base {
+  .margen :where(h1, h2, h3) { font-family: inherit; letter-spacing: normal; }
+  .margen :where(a, button, input, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--tinta);
+    outline-offset: 3px;
+    border-radius: 9999px;
+  }
+  .margen .bg-tinta :where(a, button, input, summary, [tabindex]):focus-visible { outline-color: var(--crema); }
+  .margen ::selection { background: var(--casera); color: var(--tinta); }
+}
+
+@layer utilities {
+  /* Los titulares de la portada: grandes, de peso medio y juntos. */
+  .titular { font-weight: 500; letter-spacing: -0.04em; line-height: 1.02; }
+}
+
+/* El resplandor del héroe: tres manchas de color difuminado, sin filtros. La casera a la
+   izquierda, quien recibe a la derecha y la madera al medio. */
+.resplandor {
+  background:
+    radial-gradient(38% 46% at 50% 62%, var(--resplandor-pino), transparent 70%),
+    radial-gradient(30% 40% at 18% 78%, var(--resplandor-casera), transparent 70%),
+    radial-gradient(30% 40% at 84% 76%, var(--resplandor-recibe), transparent 70%);
+}
+
+/* El trazo a mano que se dibuja (con `pathLength={1}` y `stroke-dasharray: 1`).
+   Escondido al empezar: con la punta redonda, el trazo en cero deja un punto. */
+@keyframes trazar {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  1% { opacity: 1; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+
+/* Lo que entra al cambiar de pestaña: sube un poco y aparece. */
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
 
 @layer components {
   .boton {
