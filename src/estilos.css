@@ -138,3 +138,35 @@ body { font-family: var(--font-texto); -webkit-tap-highlight-color: transparent;
   .tarjeta { @apply rounded-3xl border border-regla bg-hoja; }
   .ceja { @apply text-xs font-bold uppercase tracking-[0.12em] text-tinta/70; }
 }
+
+/* Pin del mapa de recojo: gota con el número de puesto (la gota rota adentro; MapLibre mueve el contenedor). */
+.pin-recojo {
+  cursor: pointer;
+  padding-bottom: 4px;
+}
+.pin-recojo > div {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50% 50% 50% 0.2rem;
+  transform: rotate(-45deg);
+  background: var(--color-accion);
+  border: 2.5px solid var(--color-hoja);
+  box-shadow: 0 6px 14px rgb(42 28 18 / 0.35);
+}
+.pin-recojo span {
+  transform: rotate(45deg);
+  font-family: var(--font-titular);
+  font-weight: 800;
+  font-size: 0.85rem;
+  line-height: 1;
+  color: var(--color-hoja);
+}
+.pin-recojo[data-tipo='ofrecido'] > div {
+  background: var(--color-hoja);
+  border-color: var(--color-accion);
+}
+.pin-recojo[data-tipo='ofrecido'] span {
+  color: var(--color-accion);
+}
