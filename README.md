@@ -57,7 +57,7 @@ Sin servidor, todo queda en el equipo (localStorage) y entre pestañas del mismo
 1. Crear un proyecto en Supabase y ejecutar `supabase/esquema.sql`.
 2. Copiar `.env.example` a `.env.local` y poner la URL y la clave anónima.
 
-Lo publicado sin señal queda en cola y se sube cuando vuelve la conexión.
+Lo publicado sin señal queda en cola y se sube cuando vuelve la conexión. Cada lote lleva la ubicación del puesto (GPS del teléfono, si la casera da permiso) para el mapa 3D del recojo, hecho con MapLibre y los mapas libres de OpenFreeMap (OpenStreetMap, sin clave).
 
 Con servidor, los convenios entran solo con Google (Supabase Auth, flujo PKCE): no hay contraseñas que guardar ni correos que mandar. La casera no tiene cuenta. Las respuestas van a la tabla `respuestas`, donde solo escribe quien inició sesión y representa a ese convenio (tabla `miembros`; en la demo cada cuenta elige su convenio). Para activarlo en Supabase:
 

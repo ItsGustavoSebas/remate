@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Camera, Handshake, ListChecks, Monitor, Volume2, VolumeX, WifiOff } from 'lucide-react';
+import { Camera, Handshake, ListChecks, Map as IconoMapa, Monitor, Volume2, VolumeX, WifiOff } from 'lucide-react';
 import { useIdioma } from './i18n';
 import { cn } from './lib/utils';
 import { Casera } from './pantallas/Casera';
@@ -10,14 +10,15 @@ import { Prueba } from './pantallas/Prueba';
 import { Laboratorio } from './pantallas/Laboratorio';
 import { Economia } from './pantallas/Economia';
 import { cambiarVoz, vozActiva } from './voz/voz';
-import { pendientes } from './datos/almacen';
+import { conServidor, pendientes } from './datos/almacen';
+import { useSesion } from './datos/sesion';
 
-type Ruta = 'casera' | 'lotes' | 'convenio' | 'escenario' | 'prueba' | 'lab' | 'economia';
+type Ruta = 'casera' | 'lotes' | 'convenio' | 'recojo' | 'escenario' | 'prueba' | 'lab' | 'economia';
 
 function leerRuta(): Ruta {
   const h = location.hash.replace(/^#\/?/, '').split('?')[0];
   if (h === 'pizarra') return 'convenio'; // enlaces y QR viejos
-  if (h === 'lotes' || h === 'convenio' || h === 'escenario' || h === 'prueba' || h === 'lab' || h === 'economia') return h;
+  if (h === 'lotes' || h === 'convenio' || h === 'recojo' || h === 'escenario' || h === 'prueba' || h === 'lab' || h === 'economia') return h;
   return 'casera';
 }
 
@@ -27,6 +28,9 @@ export function App() {
   const [hash, setHash] = useState(location.hash);
   const [enLinea, setEnLinea] = useState(navigator.onLine);
   const [voz, setVoz] = useState(vozActiva());
+  // Quien inició sesión es un convenio: solo ve lo suyo (ofertas y recojo), no la cámara de la casera.
+  const { sesion } = useSesion();
+  const modoConvenio = conServidor && Boolean(sesion);
 
   useEffect(() => {
     const alCambiar = () => {
@@ -49,16 +53,23 @@ export function App() {
   if (ruta === 'lab') return <Laboratorio />;
   if (ruta === 'economia') return <Economia />;
 
-  const nav = [
-    { ruta: 'casera' as const, icono: Camera, texto: t.tomarFoto, href: '#/' },
-    { ruta: 'lotes' as const, icono: ListChecks, texto: t.misLotes, href: '#/lotes' },
-    { ruta: 'convenio' as const, icono: Handshake, texto: t.convenios, href: '#/convenio' },
-  ];
+  const nav = modoConvenio
+    ? [
+        { ruta: 'convenio' as const, icono: Handshake, texto: t.ofertas, href: '#/convenio' },
+        { ruta: 'recojo' as const, icono: IconoMapa, texto: t.recojo, href: '#/recojo' },
+      ]
+    : [
+        { ruta: 'casera' as const, icono: Camera, texto: t.tomarFoto, href: '#/' },
+        { ruta: 'lotes' as const, icono: ListChecks, texto: t.misLotes, href: '#/lotes' },
+        { ruta: 'convenio' as const, icono: Handshake, texto: t.convenios, href: '#/convenio' },
+      ];
+  // Sin sesión, «recojo» es parte de la vista del convenio; con sesión, la cámara y «mis lotes» llevan a las ofertas.
+  const vista: Ruta = modoConvenio ? (ruta === 'recojo' ? 'recojo' : 'convenio') : ruta === 'recojo' ? 'convenio' : ruta;
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col pb-28">
       <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-papel/95 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
-        <a href="#/" className="flex min-w-0 items-center gap-2">
+        <a href={modoConvenio ? '#/convenio' : '#/'} className="flex min-w-0 items-center gap-2">
           <img src="/icono.svg" width={32} height={32} alt="" className="size-8 shrink-0" />
           <span className="whitespace-nowrap font-titular text-base font-extrabold tracking-tight sm:text-lg">{t.app}</span>
         </a>
@@ -94,9 +105,10 @@ export function App() {
       )}
 
       <main className="flex-1 px-4">
-        {ruta === 'casera' && <Casera />}
-        {ruta === 'lotes' && <MisLotes />}
-        {ruta === 'convenio' && <Convenio key={hash} />}
+        {vista === 'casera' && <Casera />}
+        {vista === 'lotes' && <MisLotes />}
+        {vista === 'convenio' && <Convenio key={hash} seccion={modoConvenio ? 'ofertas' : 'todo'} />}
+        {vista === 'recojo' && <Convenio key={hash} seccion="recojo" />}
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-xl px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -105,10 +117,10 @@ export function App() {
             <a
               key={n.ruta}
               href={n.href}
-              aria-current={ruta === n.ruta ? 'page' : undefined}
+              aria-current={vista === n.ruta ? 'page' : undefined}
               className={cn(
                 'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold text-tinta/70',
-                ruta === n.ruta && 'bg-accion-suave text-accion',
+                vista === n.ruta && 'bg-accion-suave text-accion',
               )}
             >
               <n.icono className="size-6" aria-hidden />

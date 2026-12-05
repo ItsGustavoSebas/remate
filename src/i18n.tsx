@@ -143,6 +143,16 @@ const es = {
   entrasteComo: 'Entraste como',
   salir: 'Salir',
   cargando: 'Cargando…',
+  ofertas: 'Ofertas',
+  tituloRecojo: 'Para recoger.',
+  fraseRecojo: 'Los puestos con lo que aceptaste, en el mapa del mercado.',
+  recojo: 'Recojo',
+  mapaRecojo: 'Mapa de recojo',
+  porRecoger: 'Por recoger',
+  teOfrecen: 'Te ofrecen',
+  sinUbicacion: 'sin ubicación',
+  comoLlegar: 'Cómo llegar',
+  mapaSinConexion: 'No se pudo cargar el mapa. La lista de puestos sigue abajo.',
 };
 
 type Textos = typeof es;
@@ -283,6 +293,16 @@ const en: Textos = {
   entrasteComo: 'Signed in as',
   salir: 'Sign out',
   cargando: 'Loading…',
+  ofertas: 'Offers',
+  tituloRecojo: 'To pick up.',
+  fraseRecojo: 'The stalls with what you accepted, on the market map.',
+  recojo: 'Pickup',
+  mapaRecojo: 'Pickup map',
+  porRecoger: 'To pick up',
+  teOfrecen: 'Offered',
+  sinUbicacion: 'no location',
+  comoLlegar: 'Directions',
+  mapaSinConexion: 'The map could not load. The stall list is below.',
 };
 
 const TEXTOS: Record<Idioma, Textos> = { es, en };
