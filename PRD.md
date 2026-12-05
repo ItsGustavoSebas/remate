@@ -382,3 +382,17 @@ Un commit por cada mejora que ya se puede mostrar, durante todo el día.
   - No encontramos un producto digital para el excedente de los mercados mayoristas. Que no apareciera no prueba que no exista.
 
 Las fuentes, con enlace y estado de verificación, están en `docs/fuentes.md`.
+
+## 21. Estado del sprint: qué se construyó y qué cambió
+
+Cambios respecto a este documento, decididos durante el sprint:
+- **Kilos (RF7):** salen del peso de la caja tipo para los cuatro productos, no solo para la banana, porque la foto ve solo la capa de arriba. El conteo cuenta solo si da más que la caja. Pesos por caja en `src/reglas.ts`, **[SUPUESTO]** hasta pesarlos.
+- **Foto de entrega (10.4):** se compara con histograma de color (Bhattacharyya) y huella perceptual (dHash), sin ORB. Es más simple y corre en cualquier teléfono. Sigue sin ser antifraude.
+- **Red (10.2):** se entrena en la misma app, pantalla `#/lab`, con TensorFlow.js y recortes de 64 × 64 px. La comparación con la regla de color sale ahí mismo, con Wilson, F1 macro, matriz de confusión, error grave y McNemar exacto.
+- **Modo Demo:** la ventana del convenio dura 20 s, el precio baja cada 12 s y el remate cierra a los 4 min, para que el flujo completo quepa en el minuto de demo. El modo Real usa los tiempos del cierre.
+
+Todavía falta:
+- la red preentrenada con ajuste fino;
+- la comparación con una persona sin experiencia, que por ahora se anota a mano;
+- el error del conteo y el acierto del destino por caja;
+- el servidor: falta crear el proyecto de Supabase (`supabase/esquema.sql`).

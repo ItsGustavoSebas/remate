@@ -1,0 +1,111 @@
+import { useEffect, useRef } from 'react';
+import type { Etapa, Fruta } from '@/tipos';
+
+export const COLOR_ETAPA: Record<Etapa, string> = {
+  verde: '#4f7a12',
+  punto: '#d29a0b',
+  madura: '#d0571a',
+  pasada: '#5b4636',
+};
+
+interface Props {
+  foto: HTMLCanvasElement | string;
+  ancho: number;
+  alto: number;
+  frutas: Fruta[];
+  alTocar?: (indice: number) => void;
+  /** Muestra lo que dijo la regla de color en lugar de la etapa final. */
+  verRegla?: boolean;
+  seleccionada?: number | null;
+}
+
+/** La foto con un aro por fruta: color = etapa, línea cortada = para revisar, cruz = daño. */
+export function FotoMarcada({ foto, ancho, alto, frutas, alTocar, verRegla, seleccionada }: Props) {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const escala = 2;
+    c.width = ancho * escala;
+    c.height = alto * escala;
+    const ctx = c.getContext('2d')!;
+    const dibujar = (img: CanvasImageSource) => {
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      frutas.forEach((f, i) => {
+        const etapa = verRegla ? f.etapaRegla : f.etapa;
+        const x = f.x * escala, y = f.y * escala, r = f.r * escala;
+        ctx.save();
+        ctx.lineWidth = i === seleccionada ? 9 : 6;
+        ctx.strokeStyle = '#ffffff';
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        ctx.arc(x, y, r + 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = f.revisar && !f.corregida ? '#b42318' : COLOR_ETAPA[etapa];
+        ctx.lineWidth = i === seleccionada ? 7 : 4.5;
+        if (f.revisar && !f.corregida) ctx.setLineDash([10, 7]);
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        if (f.dano) {
+          const k = r * 0.28;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.moveTo(x - k, y - k); ctx.lineTo(x + k, y + k); ctx.moveTo(x + k, y - k); ctx.lineTo(x - k, y + k);
+          ctx.stroke();
+          ctx.strokeStyle = '#b42318';
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+        }
+        if (f.revisar && !f.corregida) {
+          ctx.fillStyle = '#b42318';
+          ctx.beginPath();
+          ctx.arc(x + r * 0.7, y - r * 0.7, 13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 18px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('?', x + r * 0.7, y - r * 0.7 + 1);
+        }
+        ctx.restore();
+      });
+    };
+    if (typeof foto === 'string') {
+      const img = new Image();
+      img.onload = () => dibujar(img);
+      img.src = foto;
+    } else dibujar(foto);
+  }, [foto, ancho, alto, frutas, verRegla, seleccionada]);
+
+  const tocar = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!alTocar) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * ancho;
+    const y = ((e.clientY - rect.top) / rect.height) * alto;
+    let mejor = -1, dist = Infinity;
+    frutas.forEach((f, i) => {
+      const d = Math.hypot(f.x - x, f.y - y);
+      if (d < f.r * 1.3 && d < dist) {
+        dist = d;
+        mejor = i;
+      }
+    });
+    if (mejor >= 0) alTocar(mejor);
+  };
+
+  return (
+    <canvas
+      ref={ref}
+      onPointerUp={tocar}
+      className="block h-auto w-full rounded-3xl bg-tinta/5"
+      style={{ aspectRatio: `${ancho} / ${alto}` }}
+      role="img"
+      aria-label="Foto de la caja con un aro por fruta"
+    />
+  );
+}

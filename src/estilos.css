@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+
+/* Identidad provisional (PRD §12: por decidir). Mercado al cierre: papel cálido,
+   tinta casi negra, mandarina para lo que se toca, rojo para lo que pide algo. */
+@theme {
+  --color-papel: #fbf6ec;
+  --color-hoja: #ffffff;
+  --color-tinta: #1f1a14;
+  --color-accion: #b84d0b;
+  --color-accion-suave: #fbe3cf;
+  --color-alerta: #b42318;
+  --color-alerta-suave: #fde4e1;
+  --color-ok: #2f6b1f;
+  --color-ok-suave: #e3f0dc;
+  --color-regla: #e6dccb;
+
+  /* Etapas de la fruta (solo dentro del análisis) */
+  --color-verde: #4f7a12;
+  --color-punto: #d29a0b;
+  --color-madura: #d0571a;
+  --color-pasada: #5b4636;
+
+  --font-titular: 'Archivo', system-ui, sans-serif;
+  --font-texto: 'Geist', system-ui, sans-serif;
+}
+
+@font-face { font-family: 'Archivo'; src: url('/fuentes/archivo-600-800.woff2') format('woff2'); font-weight: 600 800; font-display: swap; }
+@font-face { font-family: 'Geist'; src: url('/fuentes/geist-100-900.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+
+html, body { background: var(--color-papel); color: var(--color-tinta); }
+body { font-family: var(--font-texto); -webkit-tap-highlight-color: transparent; }
+h1, h2, h3 { font-family: var(--font-titular); letter-spacing: -0.02em; }
+
+@layer components {
+  .boton {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-accion px-5 text-base font-semibold text-white
+      shadow-sm transition active:scale-[0.98] disabled:opacity-50;
+  }
+  .boton-claro {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 border-tinta/15 bg-hoja px-5 text-base
+      font-semibold text-tinta transition active:scale-[0.98] disabled:opacity-50;
+  }
+  .tarjeta { @apply rounded-3xl border border-regla bg-hoja; }
+  .ceja { @apply text-xs font-bold uppercase tracking-[0.12em] text-tinta/70; }
+}

@@ -1,0 +1,465 @@
+/**
+ * Laboratorio (criterio B): etiquetar frutas de fotos propias, entrenar la red en el navegador y
+ * compararla con la regla de color sobre fotos que la red no vio.
+ */
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Download, FlaskConical, ImagePlus, Smartphone, Trash2, Upload } from 'lucide-react';
+import type { Analisis, Etapa, Fruta, Producto } from '@/tipos';
+import { ETAPAS, PRODUCTOS } from '@/tipos';
+import { analizar, cargarImagen } from '@/vision/analizar';
+import { olvidarModelo, recorte } from '@/vision/modelo';
+import { FotoMarcada, COLOR_ETAPA } from '@/componentes/FotoMarcada';
+import { NOMBRE_PRODUCTO } from '@/reglas';
+import { nuevoId } from '@/datos/almacen';
+import { borrarMuestras, exportar, guardarMuestras, importar, leerMuestras, type Muestra } from '@/lab/muestras';
+import { descargar, entrenar, ultimoResultado, usarEnTelefono, type Progreso, type Resultado } from '@/lab/entrenar';
+import type { Matriz } from '@/lab/metricas';
+import { cn } from '@/lib/utils';
+
+const NOMBRE_ETAPA: Record<Etapa, string> = { verde: 'Verde', punto: 'En punto', madura: 'Madura', pasada: 'Pasada' };
+const pct = (x: number) => `${Math.round(x * 100)} %`;
+
+type EnCurso = Analisis & { canvas: HTMLCanvasElement; etiquetas: (Etapa | null)[]; conjunto: Muestra['conjunto']; nombre: string; src: string };
+
+/** Una de cada cuatro fotos va a prueba: así la prueba son fotos enteras que la red nunca ve. */
+function siguienteConjunto(): Muestra['conjunto'] {
+  const n = Number(localStorage.getItem('remate:lab-fotos') || '0');
+  return n % 4 === 3 ? 'prueba' : 'entrenar';
+}
+
+export function Laboratorio() {
+  const [muestras, setMuestras] = useState<Muestra[]>([]);
+  const [foto, setFoto] = useState<EnCurso | null>(null);
+  const [pincel, setPincel] = useState<Etapa>('punto');
+  /** Producto elegido a mano; si no hay, la app lo adivina en cada foto. */
+  const [fijo, setFijo] = useState<Producto | null>(null);
+  const [quien, setQuien] = useState(() => localStorage.getItem('remate:lab-quien') || '');
+  const [ocupado, setOcupado] = useState('');
+  const [epocas, setEpocas] = useState(30);
+  const [progreso, setProgreso] = useState<Progreso | null>(null);
+  const [resultado, setResultado] = useState<Resultado | null>(ultimoResultado);
+  const [red, setRed] = useState<Awaited<ReturnType<typeof entrenar>>['red'] | null>(null);
+  const [aviso, setAviso] = useState('');
+  const entrada = useRef<HTMLInputElement>(null);
+  const entradaDatos = useRef<HTMLInputElement>(null);
+
+  const recargar = () => leerMuestras().then(setMuestras);
+  useEffect(() => {
+    void recargar();
+  }, []);
+
+  async function abrirFoto(src: string, nombre: string, p = fijo) {
+    setOcupado('Buscando las frutas…');
+    try {
+      const img = await cargarImagen(src);
+      const a = await analizar(img, p ?? undefined);
+      setFoto({ ...a, etiquetas: a.frutas.map(() => null), conjunto: siguienteConjunto(), nombre, src });
+    } finally {
+      setOcupado('');
+    }
+  }
+
+  async function guardarFoto() {
+    if (!foto) return;
+    const grupo = nuevoId();
+    const ms: Muestra[] = [];
+    foto.frutas.forEach((f, i) => {
+      const etapa = foto.etiquetas[i];
+      if (!etapa) return;
+      ms.push({
+        id: `${grupo}-${i}`,
+        grupo,
+        conjunto: foto.conjunto,
+        producto: foto.producto,
+        etapa,
+        etapaRegla: f.etapaRegla,
+        recorte: recorte(foto.canvas, f.x, f.y, f.r).toDataURL('image/jpeg', 0.9),
+        quien: quien.trim() || 'sin nombre',
+        creado: Date.now(),
+      });
+    });
+    if (!ms.length) return setAviso('Marca al menos una fruta antes de guardar.');
+    await guardarMuestras(ms);
+    localStorage.setItem('remate:lab-fotos', String(Number(localStorage.getItem('remate:lab-fotos') || '0') + 1));
+    localStorage.setItem('remate:lab-quien', quien.trim());
+    setAviso(`Guardadas ${ms.length} frutas (${foto.conjunto === 'prueba' ? 'para prueba' : 'para entrenar'}).`);
+    setFoto(null);
+    void recargar();
+  }
+
+  async function correrEntrenamiento() {
+    setAviso('');
+    setOcupado('Entrenando…');
+    try {
+      const r = await entrenar(muestras, epocas, setProgreso);
+      setRed(r.red);
+      if (r.resultado) setResultado(r.resultado);
+      else setAviso('Entrenada, pero no hay fotos de prueba: no se puede comparar todavía.');
+    } catch (e) {
+      setAviso(e instanceof Error ? e.message : 'No se pudo entrenar.');
+    } finally {
+      setOcupado('');
+    }
+  }
+
+  const cuenta = (c: Muestra['conjunto'], e: Etapa) => muestras.filter((m) => m.conjunto === c && m.etapa === e).length;
+  const fotosDe = (c: Muestra['conjunto']) => new Set(muestras.filter((m) => m.conjunto === c).map((m) => m.grupo)).size;
+  const marcadas = foto ? foto.etiquetas.filter(Boolean).length : 0;
+  const frutasVista: Fruta[] = foto
+    ? foto.frutas.map((f, i) => ({ ...f, etapa: foto.etiquetas[i] ?? f.etapa, revisar: !foto.etiquetas[i], dano: false }))
+    : [];
+
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-5 px-4 py-5">
+      <header className="flex items-center gap-3">
+        <a href="#/" className="grid size-12 place-items-center rounded-full active:bg-tinta/5" aria-label="Volver a la app">
+          <ArrowLeft className="size-6" />
+        </a>
+        <div>
+          <h1 className="flex items-center gap-2 font-titular text-2xl font-extrabold tracking-tight">
+            <FlaskConical className="size-6 text-accion" aria-hidden /> Laboratorio
+          </h1>
+          <p className="text-sm text-tinta/70">Etiqueta frutas de tus fotos, entrena la red aquí mismo y compárala con la regla de color.</p>
+        </div>
+      </header>
+
+      {aviso && (
+        <p role="status" className="rounded-2xl bg-accion-suave px-4 py-3 text-sm font-semibold text-accion">
+          {aviso}
+        </p>
+      )}
+
+      {/* 1. Etiquetar */}
+      <section className="tarjeta flex flex-col gap-4 p-4">
+        <h2 className="text-lg font-bold">1. Etiquetar</h2>
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-sm font-semibold">
+            Quién etiqueta
+            <input
+              value={quien}
+              onChange={(e) => setQuien(e.target.value)}
+              placeholder="Tu nombre"
+              className="h-12 rounded-xl border border-regla bg-hoja px-3 font-normal"
+            />
+          </label>
+          <div className="flex flex-col gap-1 text-sm font-semibold">
+            Producto {fijo ? '(fijo)' : '(lo adivina la app; toca para fijarlo)'}
+            <div className="flex flex-wrap gap-1.5">
+              {PRODUCTOS.map((p) => (
+                <button
+                  key={p}
+                  onClick={() => {
+                    setFijo(fijo === p ? null : p);
+                    // La regla de color depende del producto: se vuelve a analizar la foto.
+                    if (foto && foto.producto !== p) void abrirFoto(foto.src, foto.nombre, p);
+                  }}
+                  aria-pressed={(foto?.producto ?? fijo) === p}
+                  className={cn('h-12 rounded-xl border border-regla px-3 font-semibold', (foto?.producto ?? fijo) === p && 'border-accion bg-accion-suave text-accion')}
+                >
+                  {NOMBRE_PRODUCTO[p].varios}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <input
+          ref={entrada}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void abrirFoto(URL.createObjectURL(f), f.name);
+            e.target.value = '';
+          }}
+        />
+
+        {!foto ? (
+          <div className="flex flex-wrap gap-2">
+            <button className="boton" onClick={() => entrada.current?.click()} disabled={!!ocupado}>
+              <ImagePlus className="size-5" aria-hidden /> Agregar una foto
+            </button>
+            <button className="boton-claro" onClick={() => void abrirFoto('/ejemplos/bananas.jpg', 'bananas.jpg')} disabled={!!ocupado}>
+              Foto de ejemplo
+            </button>
+          </div>
+        ) : (
+          <>
+            <p className="text-sm text-tinta/70">
+              Elige una etapa y toca cada fruta. Las de línea cortada todavía no tienen etiqueta y no se guardan. Mira la fruta, no lo que diría la
+              regla.
+            </p>
+            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Etapa para marcar">
+              {ETAPAS.map((e) => (
+                <button
+                  key={e}
+                  role="radio"
+                  aria-checked={pincel === e}
+                  onClick={() => setPincel(e)}
+                  className={cn('flex h-12 items-center gap-2 rounded-xl border-2 px-3 font-semibold', pincel === e ? 'border-tinta' : 'border-regla')}
+                >
+                  <span className="size-4 rounded-full" style={{ background: COLOR_ETAPA[e] }} aria-hidden />
+                  {NOMBRE_ETAPA[e]}
+                </button>
+              ))}
+            </div>
+            <FotoMarcada
+              foto={foto.canvas}
+              ancho={foto.ancho}
+              alto={foto.alto}
+              frutas={frutasVista}
+              alTocar={(i) => {
+                const et = [...foto.etiquetas];
+                et[i] = et[i] === pincel ? null : pincel;
+                setFoto({ ...foto, etiquetas: et });
+              }}
+            />
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <button className="boton-claro" onClick={() => setFoto({ ...foto, etiquetas: foto.etiquetas.map((x) => x ?? pincel) })}>
+                Las que faltan, {NOMBRE_ETAPA[pincel].toLowerCase()}
+              </button>
+              <button
+                className="boton-claro"
+                onClick={() => setFoto({ ...foto, conjunto: foto.conjunto === 'prueba' ? 'entrenar' : 'prueba' })}
+                aria-label="Cambiar si la foto es para entrenar o para prueba"
+              >
+                Esta foto va a: <strong>{foto.conjunto === 'prueba' ? 'prueba' : 'entrenar'}</strong>
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button className="boton" onClick={() => void guardarFoto()} disabled={!marcadas}>
+                Guardar {marcadas} de {foto.frutas.length} frutas
+              </button>
+              <button className="boton-claro" onClick={() => setFoto(null)}>
+                Descartar
+              </button>
+            </div>
+          </>
+        )}
+        {ocupado && <p className="text-sm font-semibold text-tinta/70">{ocupado}</p>}
+      </section>
+
+      {/* 2. Datos */}
+      <section className="tarjeta flex flex-col gap-3 p-4">
+        <h2 className="text-lg font-bold">2. Datos guardados en este teléfono</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm tabular-nums">
+            <thead>
+              <tr className="text-left text-tinta/70">
+                <th className="py-1 pr-3 font-semibold">Conjunto</th>
+                {ETAPAS.map((e) => (
+                  <th key={e} className="py-1 pr-3 font-semibold">
+                    {NOMBRE_ETAPA[e]}
+                  </th>
+                ))}
+                <th className="py-1 font-semibold">Fotos</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(['entrenar', 'prueba'] as const).map((c) => (
+                <tr key={c} className="border-t border-regla">
+                  <td className="py-1.5 pr-3 font-semibold">{c === 'entrenar' ? 'Entrenar' : 'Prueba'}</td>
+                  {ETAPAS.map((e) => (
+                    <td key={e} className="py-1.5 pr-3">
+                      {cuenta(c, e)}
+                    </td>
+                  ))}
+                  <td className="py-1.5">{fotosDe(c)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <input
+          ref={entradaDatos}
+          type="file"
+          accept="application/json"
+          className="hidden"
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (!f) return;
+            const n = await importar(f);
+            setAviso(`Importadas ${n} frutas.`);
+            void recargar();
+          }}
+        />
+        <div className="flex flex-wrap gap-2">
+          <button className="boton-claro" onClick={() => exportar(muestras)} disabled={!muestras.length}>
+            <Download className="size-4" aria-hidden /> Exportar
+          </button>
+          <button className="boton-claro" onClick={() => entradaDatos.current?.click()}>
+            <Upload className="size-4" aria-hidden /> Importar de otro teléfono
+          </button>
+          <button
+            className="boton-claro text-alerta"
+            disabled={!muestras.length}
+            onClick={async () => {
+              if (!confirm(`¿Borrar las ${muestras.length} frutas etiquetadas de este teléfono?`)) return;
+              await borrarMuestras();
+              void recargar();
+            }}
+          >
+            <Trash2 className="size-4" aria-hidden /> Borrar todo
+          </button>
+        </div>
+      </section>
+
+      {/* 3. Entrenar */}
+      <section className="tarjeta flex flex-col gap-3 p-4">
+        <h2 className="text-lg font-bold">3. Entrenar la red</h2>
+        <p className="text-sm text-tinta/70">
+          Red convolucional pequeña sobre recortes de 64 × 64 px, con giros y cambios de brillo. Entrena solo con las fotos de «entrenar».
+        </p>
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-sm font-semibold">
+            Épocas
+            <input
+              type="number"
+              min={5}
+              max={200}
+              value={epocas}
+              onChange={(e) => setEpocas(Math.max(5, Math.min(200, Number(e.target.value) || 30)))}
+              className="h-12 w-24 rounded-xl border border-regla bg-hoja px-3 font-normal tabular-nums"
+            />
+          </label>
+          <button className="boton" onClick={() => void correrEntrenamiento()} disabled={!!ocupado || !muestras.length}>
+            Entrenar con {muestras.filter((m) => m.conjunto === 'entrenar').length} frutas
+          </button>
+        </div>
+        {progreso && (
+          <div className="flex flex-col gap-1.5">
+            <div className="h-3 overflow-hidden rounded-full bg-regla" role="progressbar" aria-valuenow={progreso.epoca} aria-valuemax={progreso.epocas}>
+              <div className="h-full bg-accion transition-[width]" style={{ width: pct(progreso.epoca / progreso.epocas) }} />
+            </div>
+            <p className="text-sm tabular-nums text-tinta/70">
+              Época {progreso.epoca} de {progreso.epocas} · pérdida {progreso.perdida.toFixed(3).replace('.', ',')} · aciertos al entrenar {pct(progreso.exactitud)}
+            </p>
+          </div>
+        )}
+        {red && (
+          <div className="flex flex-wrap gap-2">
+            <button
+              className="boton"
+              onClick={async () => {
+                await usarEnTelefono(red);
+                olvidarModelo();
+                setAviso('Listo: la app ya usa esta red en este teléfono.');
+              }}
+            >
+              <Smartphone className="size-5" aria-hidden /> Usar en este teléfono
+            </button>
+            <button className="boton-claro" onClick={() => void descargar(red)}>
+              <Download className="size-4" aria-hidden /> Descargar para publicarla
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* 4. Resultado */}
+      <section className="tarjeta flex flex-col gap-4 p-4">
+        <h2 className="text-lg font-bold">4. Red contra regla de color</h2>
+        {!resultado ? (
+          <p className="text-sm text-tinta/70">Todavía no hay resultado. Hace falta entrenar con al menos una foto marcada para prueba.</p>
+        ) : (
+          <ResultadoVista r={resultado} />
+        )}
+      </section>
+    </div>
+  );
+}
+
+function ResultadoVista({ r }: { r: Resultado }) {
+  const { comparacion: c } = r;
+  const filas = [
+    { nombre: 'Nuestra red', d: c.red, grave: r.graveRed },
+    { nombre: 'Regla de color', d: c.regla, grave: r.graveRegla },
+  ];
+  return (
+    <>
+      <p className="text-sm text-tinta/70">
+        {c.n} frutas de prueba, de fotos que la red no vio. Entrenada con {r.entrenadas} frutas ({new Date(r.fecha).toLocaleString('es-BO')}).
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm tabular-nums">
+          <thead>
+            <tr className="text-left text-tinta/70">
+              <th className="py-1 pr-3 font-semibold">Método</th>
+              <th className="py-1 pr-3 font-semibold">Aciertos</th>
+              <th className="py-1 pr-3 font-semibold">IC 95 % (Wilson)</th>
+              <th className="py-1 pr-3 font-semibold">F1 macro</th>
+              <th className="py-1 font-semibold">Pasada leída como verde o en punto</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filas.map((f) => (
+              <tr key={f.nombre} className="border-t border-regla">
+                <td className="py-1.5 pr-3 font-semibold">{f.nombre}</td>
+                <td className="py-1.5 pr-3">
+                  {f.d.aciertos}/{c.n} ({pct(f.d.aciertos / c.n)})
+                </td>
+                <td className="py-1.5 pr-3">
+                  {pct(f.d.ic[0])} a {pct(f.d.ic[1])}
+                </td>
+                <td className="py-1.5 pr-3">{f.d.f1.toFixed(2).replace('.', ',')}</td>
+                <td className="py-1.5">{f.grave}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-sm">
+        <strong>McNemar exacto:</strong> la red acierta y la regla falla en {c.b} frutas; al revés, en {c.c}. p = {c.p < 0.001 ? '< 0,001' : c.p.toFixed(3).replace('.', ',')}.{' '}
+        {c.p < 0.05
+            ? c.b > c.c
+              ? 'La red es mejor que la regla en esta prueba.'
+              : 'La regla es mejor que la red en esta prueba.'
+            : 'La diferencia no es significativa con estos datos.'}
+        {c.n < 30 && ' Con menos de 30 frutas de prueba, tómalo solo como indicio.'}
+      </p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Confusion titulo="Nuestra red" m={c.red.matriz} />
+        <Confusion titulo="Regla de color" m={c.regla.matriz} />
+      </div>
+    </>
+  );
+}
+
+function Confusion({ titulo, m }: { titulo: string; m: Matriz }) {
+  const max = Math.max(1, ...m.m.flat());
+  return (
+    <figure className="flex flex-col gap-1.5">
+      <figcaption className="text-sm font-semibold">{titulo}: real (filas) contra leída (columnas)</figcaption>
+      <table className="text-xs tabular-nums">
+        <thead>
+          <tr>
+            <th />
+            {m.clases.map((k) => (
+              <th key={k} className="px-1 py-1 font-semibold text-tinta/70">
+                {NOMBRE_ETAPA[k as Etapa]}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {m.m.map((fila, i) => (
+            <tr key={i}>
+              <th className="pr-2 text-left font-semibold text-tinta/70">{NOMBRE_ETAPA[m.clases[i] as Etapa]}</th>
+              {fila.map((v, j) => (
+                <td
+                  key={j}
+                  className={cn('h-9 min-w-12 text-center', i === j && 'font-bold')}
+                  style={{ background: v ? `color-mix(in oklab, ${i === j ? '#2f6b1f' : '#b42318'} ${Math.round((v / max) * 55) + 8}%, white)` : undefined }}
+                >
+                  {v}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </figure>
+  );
+}
