@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Remate del Abasto — Propuesta para la Final Nacional</title>
+<style>
+@font-face { font-family: 'Archivo'; src: url('fuentes-tipograficas/archivo-600-800.woff2') format('woff2'); font-weight: 600 800; }
+@font-face { font-family: 'Geist'; src: url('fuentes-tipograficas/geist-100-900.woff2') format('woff2'); font-weight: 100 900; }
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+:root { --tinta: #14231b; --gris: #3d4f45; --botella: #0f6b3f; --trigo: #f1e3b8; --teja: #a8492a; --suave: #e0eee5; --regla: #c9d6cd; --ambar: #c9771f; }
+* { box-sizing: border-box; }
+body { font-family: 'Geist', Arial, sans-serif; color: var(--tinta); font-size: 10.2pt; line-height: 1.45; margin: 0; }
+h1, h2, h3 { font-family: 'Archivo', Arial, sans-serif; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin: 0; }
+h2 { font-size: 17pt; margin: 22pt 0 8pt; padding-top: 10pt; border-top: 2px solid var(--tinta); break-after: avoid; }
+h2 .pts { float: right; font-size: 10pt; font-weight: 700; color: var(--gris); letter-spacing: 0; padding-top: 5pt; }
+h3 { font-size: 11.5pt; margin: 12pt 0 4pt; break-after: avoid; }
+p { margin: 0 0 7pt; }
+ul, ol { margin: 0 0 8pt; padding-left: 15pt; }
+li { margin-bottom: 3pt; }
+table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 9.2pt; }
+tr { break-inside: avoid; }
+thead { display: table-header-group; }
+h3 + table, h3 + .arq { break-before: avoid; }
+th { text-align: left; font-weight: 700; background: var(--suave); padding: 5pt 6pt; border-bottom: 1.5px solid var(--tinta); }
+td { padding: 5pt 6pt; border-bottom: 1px solid var(--regla); vertical-align: top; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ceja { font-size: 8.5pt; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ambar); }
+.portada { background: var(--tinta); color: #fcfdfb; border-radius: 10pt; padding: 14mm 11mm 11mm; }
+.portada h1 { font-size: 40pt; letter-spacing: -0.035em; margin-top: 8pt; }
+.portada .sub { font-size: 14pt; color: #cfdcd3; margin-top: 8pt; max-width: 150mm; }
+.portada .meta { margin-top: 18pt; font-size: 9.5pt; color: #9fb1a6; display: flex; gap: 18pt; flex-wrap: wrap; }
+.frase { background: var(--trigo); border-radius: 8pt; padding: 12pt 14pt; margin: 14pt 0 6pt; font-size: 12pt; line-height: 1.4; }
+.frase b { font-weight: 800; }
+.tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8pt; margin: 8pt 0 4pt; }
+.tres > div { border: 1.5px solid var(--regla); border-radius: 8pt; padding: 9pt 10pt; font-size: 9.3pt; }
+.tres h3 { margin: 0 0 4pt; font-size: 10.5pt; }
+.nota { font-size: 8.6pt; color: var(--gris); }
+.aviso { border-left: 4px solid var(--teja); background: #f6ece7; padding: 7pt 10pt; margin: 8pt 0 10pt; font-size: 9.2pt; break-inside: avoid; }
+.ok { border-left: 4px solid var(--botella); background: #e9f3ec; padding: 7pt 10pt; margin: 8pt 0 10pt; font-size: 9.2pt; break-inside: avoid; }
+.flujo { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5pt; margin: 8pt 0 10pt; }
+.flujo > div { background: var(--suave); border-radius: 6pt; padding: 7pt 6pt; font-size: 8.4pt; line-height: 1.3; }
+.flujo b { display: block; font-family: 'Archivo', Arial, sans-serif; font-size: 13pt; color: var(--botella); }
+.arq { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8pt; margin: 8pt 0 10pt; break-inside: avoid; }
+.arq > div { border: 1.5px solid var(--regla); border-radius: 8pt; padding: 8pt 10pt; font-size: 8.9pt; }
+.arq .tit { font-family: 'Archivo', Arial, sans-serif; font-weight: 800; font-size: 10pt; margin-bottom: 3pt; }
+.ia { color: var(--botella); font-weight: 700; }
+.noia { color: var(--gris); font-weight: 700; }
+.vacio { color: #9aa79f; }
+.chip { display: inline-block; border-radius: 99px; padding: 1pt 7pt; font-size: 8pt; font-weight: 700; }
+.chip.nv { background: #f6ece7; color: var(--teja); }
+.fuentes li { font-size: 8.3pt; margin-bottom: 2.5pt; word-break: break-word; }
+a { color: var(--botella); text-decoration: none; }
+.salto { break-before: page; }
+.pie { margin-top: 16pt; font-size: 8.3pt; color: var(--gris); border-top: 1px solid var(--regla); padding-top: 6pt; }
+</style>
+</head>
+<body>
+
+<section class="portada">
+  <div class="ceja" style="color:#f2b25c">National Tech Hackathon Bolivia 2026 · Final Nacional · Reto: De la basura al recurso</div>
+  <h1>Remate del Abasto</h1>
+  <div class="sub">Una foto de las cajas que sobran al cierre del mercado, y la fruta se vende antes de terminar en el contenedor.</div>
+  <div class="meta">
+    <span>Equipo de Santa Cruz · [Nombre del equipo]</span>
+    <span>Integrantes: [nombre 1], [nombre 2], [nombre 3]</span>
+    <span>Repositorio: [enlace]</span>
+    <span>Versión del 5 de diciembre de 2026</span>
+  </div>
+</section>
+
+<div class="frase">Ayudamos a <b>la comerciante de frutas y verduras del Mercado Mayorista Nuevo Abasto</b> a <b>decidir a qué precio y a quién rematar sus cajas de segunda antes del cierre</b> en <b>la fruta madura que hoy termina en el contenedor</b>, y lo comprobamos con <b>cajas reales clasificadas antes por una comerciante con experiencia, comparando nuestra red contra una regla de color sobre las mismas fotos</b>.</div>
+<p class="nota">Enfoque en una línea, con la fórmula que pide la rúbrica.</p>
+
+<div class="tres">
+  <div><h3>¿Para quién?</h3>La casera del sector frutas del Nuevo Abasto, en Santa Cruz de la Sierra, que al cierre tiene cajas maduras que mañana ya no venderá. Del otro lado, quien las compra barato: juguerías, pensiones y criadores.</div>
+  <div><h3>¿Qué decisión mejora?</h3>Hoy esa fruta se bota o se regala sin precio. Con una foto, la casera sabe en qué calidad está cada caja, recibe un precio sugerido y la publica en el remate; ella confirma el precio y a quién se la entrega.</div>
+  <div><h3>¿Cómo se sabe que funciona?</h3>Con fotos de cajas reales etiquetadas por una comerciante y apartadas antes de entrenar: acierto de nuestra red contra una regla de color, con su intervalo de confianza. En el escenario, un lote se publica y se reserva en vivo.</div>
+</div>
+
+<h2>1. El problema y su contexto <span class="pts">Criterio C · 20 pts</span></h2>
+
+<h3>Lo que pasa hoy</h3>
+<p>Al cierre del mercado mayorista sobra fruta madura que al día siguiente ya no se vende entera. La comerciante está atendiendo y cerrando el puesto: no tiene tiempo de buscar comprador ni de publicar nada. Quien compraría esa fruta para jugo, cocina o engorde no se entera de que existe. El resultado es que un insumo con valor termina mezclado con el resto de la basura y viaja al relleno sanitario.</p>
+
+<h3>Lo que dicen los datos</h3>
+<table>
+  <thead><tr><th style="width:55%">Dato</th><th>Fuente</th></tr></thead>
+  <tr><td>En Bolivia, el 59,5 % de los residuos es orgánico; en Santa Cruz de la Sierra, el 50,8 %.</td><td>Diagnóstico Nacional de la Gestión Integral de Residuos Sólidos, 2.ª ed. (dic-2025, datos de 2022)</td></tr>
+  <tr><td>De los orgánicos se aprovecha solo el <b>0,2 %</b>. El país genera unas 4.930 toneladas diarias de orgánicos.</td><td>Diagnóstico Nacional (2025)</td></tr>
+  <tr><td>Santa Cruz de la Sierra genera unas 1.889,5 toneladas diarias de residuos.</td><td>Diagnóstico Nacional (2025)</td></tr>
+  <tr><td>El Mercado Mayorista Nuevo Abasto genera más de 20 toneladas diarias de orgánicos. <span class="chip nv">abrir la fuente</span></td><td>Swisscontact, Ciudades Circulares (s/f; leído en el resumen del buscador)</td></tr>
+  <tr><td>La planta municipal de compostaje, inaugurada en abril de 2026, procesa hasta 7 toneladas diarias: menos de lo que genera el Abasto por sí solo.</td><td>Swisscontact (14-may-2026)</td></tr>
+  <tr><td>300 de los 343 municipios depositan en botaderos y solo 43 tienen relleno sanitario.</td><td>Inventario Nacional de Botaderos (nov-2025), citado por Correo del Sur (26-jul-2026)</td></tr>
+</table>
+<div class="aviso"><b>Sobre la cifra del enunciado.</b> El reto cita «52 % orgánico y 48 % seco» atribuido al Diagnóstico Nacional. En la edición que leímos (2.ª ed., dic-2025) los valores son 59,5 % orgánico, 20,6 % reciclable y 17,5 % no aprovechable. Usamos el desglose del Diagnóstico y lo citamos con su año; en cualquiera de las dos versiones, el orgánico es más de la mitad.</div>
+
+<h3>Por qué en el mercado mayorista</h3>
+<p>Es donde el orgánico se concentra, está limpio (todavía no se mezcló con lo seco) y tiene dueño identificable en cada puesto. Rescatarlo antes de que entre al contenedor es la forma más barata de que no llegue al botadero: no hay que separarlo después. Y a diferencia del compostaje, aquí el residuo todavía tiene valor de venta, así que alguien gana plata evitándolo.</p>
+
+<h3>Lo que existe y lo que no</h3>
+<p>Afuera, el rescate de excedentes con remate es un modelo probado: Too Good To Go reporta casi 157 millones de comidas salvadas en 2025; Flashfood, 32,9 millones de libras desviadas en 2025; Cirkula, en Perú, 45.000 kg rescatados a diciembre de 2024 (cifras de las empresas). OneThird (Países Bajos) levantó una Serie A de 3,5 millones de euros en enero de 2025 para estimar la frescura de frutas y verduras. En Bolivia encontramos proyectos de excedentes de restaurantes (Cubierto, Cooltiva, sin actividad verificada) y compostaje en el propio Abasto (Semilla Urbana, con siete composteras), pero <b>no encontramos un producto digital para rematar el excedente del mercado mayorista</b>. Que no apareciera en nuestras búsquedas no prueba que no exista.</p>
+
+<h3>Fuera de alcance</h3>
+<p class="nota">No tocamos cumplimiento de la ley de botaderos, tarifas de aseo, conflictos por rellenos, sanciones ni fiscalización. No usamos hardware: solo los teléfonos que la casera y el comprador ya tienen.</p>
+
+<h2>2. La solución y el prototipo <span class="pts">Criterio A · 25 pts</span></h2>
+
+<h3>El flujo completo que mostramos en vivo</h3>
+<div class="flujo">
+  <div><b>1</b>La casera fotografía una caja que le sobró.</div>
+  <div><b>2</b>En el teléfono, sin internet, la red reconoce el producto y el estado de la fruta.</div>
+  <div><b>3</b>Una regla propone la calidad de la caja y un precio.</div>
+  <div><b>4</b>Ella corrige si hace falta y confirma.</div>
+  <div><b>5</b>El lote entra en la pizarra del remate; un comprador lo reserva.</div>
+  <div><b>6</b>El precio baja solo hacia el cierre; lo que no se reserva se ofrece a compost.</div>
+</div>
+
+<h3>Las tres calidades</h3>
+<table>
+  <thead><tr><th style="width:22%">Calidad</th><th>Qué significa</th><th style="width:30%">Para quién</th></tr></thead>
+  <tr><td><b>Para mesa</b></td><td>Se vende entera, con descuento de cierre.</td><td>Pensiones, compradores al por menor</td></tr>
+  <tr><td><b>Para jugo o cocina</b></td><td>Madura o con manchas: sirve procesada.</td><td>Juguerías, pensiones, mermelada</td></tr>
+  <tr><td><b>Para animales</b></td><td>Pasada para consumo humano.</td><td>Criadores de cerdos; si nadie la reserva, compost</td></tr>
+</table>
+
+<h3>Arquitectura mínima</h3>
+<div class="arq">
+  <div><div class="tit">En el teléfono (sin conexión)</div>App web instalable (PWA) con Vite, React y TypeScript. La red de clasificación corre en el navegador (TensorFlow.js u ONNX Runtime Web), con el modelo guardado por el service worker. La foto, la propuesta y el borrador del lote quedan en IndexedDB si no hay señal.</div>
+  <div><div class="tit">En el servidor</div>Supabase (Postgres con políticas de acceso por fila y tiempo real) para la pizarra, los lotes y las reservas. Se publica cuando vuelve la señal. Despliegue en Vercel.</div>
+  <div><div class="tit">Opcional</div>Un modelo de lenguaje barato (Claude Haiku), detrás de una función del servidor, solo para entender una frase dictada como «tres cajas de banana para jugo». No está en el camino principal: el flujo funciona sin él.</div>
+</div>
+
+<h3>Cómo clasifica una caja</h3>
+<ol>
+  <li>La foto se toma desde arriba, con la caja centrada.</li>
+  <li>La imagen se divide en una cuadrícula de recortes (por ejemplo, 4 × 3). Así no hace falta separar cada fruta, que en una caja están pegadas.</li>
+  <li>La red clasifica cada recorte en <i>buena</i>, <i>madura</i> o <i>pasada</i>, y la imagen completa en producto (banana, tomate o mandarina en el prototipo).</li>
+  <li>Una regla escrita convierte las proporciones en la calidad de la caja (por ejemplo, más de 30 % de recortes pasados → para animales) y la calidad en precio, con una tabla que la casera puede editar.</li>
+</ol>
+
+<h3>Plan de las 12 horas</h3>
+<table>
+  <thead><tr><th style="width:13%">Hora</th><th>Aplicación</th><th>Modelo y evaluación</th><th>Datos, usuario y pitch</th></tr></thead>
+  <tr><td>0–2</td><td>Proyecto, cámara, cuadrícula, guardado local</td><td>Regla de color funcionando sobre la cuadrícula</td><td>Fotografiar cajas compradas en el mercado; apartar el conjunto de prueba</td></tr>
+  <tr><td>2–5</td><td>Calidad, precio sugerido, confirmación</td><td>Entrenar la red (ajuste fino de una red preentrenada); primera medición</td><td>Etiquetar recortes con la comerciante o con el criterio acordado</td></tr>
+  <tr><td>5–8</td><td>Pizarra en tiempo real, reservas, baja de precio</td><td>Congelar el modelo; exportarlo al navegador</td><td>Preparar los casos difíciles; contactar compradores de prueba</td></tr>
+  <tr><td>8–10</td><td>Español e inglés; prueba en modo avión</td><td>Evaluación final sobre lo apartado; tabla de resultados</td><td>Diapositivas con los números reales</td></tr>
+  <tr><td>10–11:45</td><td>Corregir fallos en el teléfono de la demo</td><td>Verificar que pantalla y tabla coincidan</td><td>Dos ensayos cronometrados</td></tr>
+  <tr><td>11:45</td><td colspan="3">Congelamiento de código. Commits continuos durante todo el día, uno por mejora que ya se puede mostrar.</td></tr>
+</table>
+
+<h2>3. La inteligencia artificial <span class="pts">Criterio B · 25 pts · primer criterio de desempate</span></h2>
+
+<h3>Qué módulos usan IA y cuáles no, y por qué</h3>
+<table>
+  <thead><tr><th style="width:30%">Módulo</th><th style="width:16%">¿IA?</th><th>Por qué</th></tr></thead>
+  <tr><td>Estado de la fruta en cada recorte</td><td class="ia">Sí · red propia en el teléfono</td><td>Las manchas, la textura y la madurez no se separan bien con umbrales de color: una banana con pintas puede estar perfecta para jugo, y un tomate rojo intenso puede estar blando. Es donde un modelo aprendido aporta.</td></tr>
+  <tr><td>Producto de la caja</td><td class="ia">Sí · la misma red</td><td>Ahorra un paso a quien está atendiendo. Si se equivoca, la casera lo cambia con un toque.</td></tr>
+  <tr><td>Calidad de la caja a partir de los recortes</td><td class="noia">No · regla escrita</td><td>Es una proporción con umbrales; tiene que ser explicable y editable.</td></tr>
+  <tr><td>Precio sugerido y baja hacia el cierre</td><td class="noia">No · tabla y fórmula</td><td>No hay historial de ventas para aprender precios. La casera manda.</td></tr>
+  <tr><td>Pizarra, reservas, avisos</td><td class="noia">No · software tradicional</td><td>Base de datos y tiempo real.</td></tr>
+  <tr><td>Frase dictada (opcional)</td><td class="ia">Sí · modelo de lenguaje barato</td><td>Entender texto libre es donde un modelo de lenguaje sí suma. Fuera del camino principal.</td></tr>
+</table>
+
+<h3>Comparación con una alternativa sin IA, sobre los mismos casos</h3>
+<p>La alternativa sin IA es la regla que escribiría cualquier programador: porcentaje de píxeles marrones o negros en cada recorte, con umbrales afinados sobre las mismas fotos de entrenamiento que usa la red (le damos su mejor versión). Las dos corren sobre <b>exactamente las mismas fotos de prueba</b>, que nadie mira hasta la evaluación final.</p>
+<ul>
+  <li><b>Conjunto de prueba:</b> unos 100 recortes y 15 a 20 cajas que no se usaron para entrenar ni para afinar umbrales, fotografiados por otra persona, con otra fruta y otra luz.</li>
+  <li><b>Etiqueta de referencia:</b> la pone una comerciante con experiencia. Si no la conseguimos, las etiquetas son del equipo y lo decimos.</li>
+  <li><b>Métricas:</b> exactitud y F1 promedio por clase; matriz de confusión; y el <b>error grave</b>: fruta pasada propuesta «para mesa», que es lo que haría perder un cliente.</li>
+  <li><b>Cómo decimos la confianza:</b> con conteos y su intervalo. Por ejemplo, 90 aciertos de 100 equivalen a un intervalo de Wilson al 95 % de 83 % a 94 %. Como la comparación es pareada, mostramos la tabla «acierta la red / acierta la regla» (prueba de McNemar si el jurado la pide).</li>
+  <li><b>Lo que esperamos con honestidad:</b> en frutas cuyo estado se nota por el color, la regla puede empatar. Si pasa, lo mostramos y decimos dónde gana cada una.</li>
+</ul>
+
+<h3>Evidencia (se completa durante la hackathon)</h3>
+<table>
+  <thead><tr><th>Método</th><th class="num">Aciertos / recortes</th><th class="num">F1 promedio</th><th class="num">Errores graves</th><th class="num">Calidad de caja correcta</th></tr></thead>
+  <tr><td>Regla de color</td><td class="num vacio">__ / __</td><td class="num vacio">__</td><td class="num vacio">__</td><td class="num vacio">__ / __</td></tr>
+  <tr><td>Red propia (desde cero)</td><td class="num vacio">__ / __</td><td class="num vacio">__</td><td class="num vacio">__</td><td class="num vacio">__ / __</td></tr>
+  <tr><td>Red preentrenada con ajuste fino</td><td class="num vacio">__ / __</td><td class="num vacio">__</td><td class="num vacio">__</td><td class="num vacio">__ / __</td></tr>
+</table>
+<p class="nota">No ponemos números antes de medir. La diapositiva final muestra esta tabla con los denominadores y una foto de un error real del modelo.</p>
+
+<h2>4. Demo en vivo y defensa <span class="pts">Criterio D · 10 pts</span></h2>
+<table>
+  <thead><tr><th style="width:14%">Segundo</th><th>Qué pasa</th></tr></thead>
+  <tr><td>0–10</td><td>Una caja real con bananas y tomates en distinto estado. El teléfono, en modo avión a la vista, toma la foto.</td></tr>
+  <tr><td>10–25</td><td>Aparecen el producto, el estado por zona, la calidad y el precio. Al lado, lo que dijo la regla de color sobre la misma foto.</td></tr>
+  <tr><td>25–35</td><td><b>Supervisión humana:</b> la casera cambia el precio y confirma. Nada se publica sin ese toque.</td></tr>
+  <tr><td>35–50</td><td>Con señal, el lote aparece en la pizarra. Alguien del jurado escanea un QR y lo reserva: la tarjeta pasa a «Reservado» y sube el contador de kilos rescatados.</td></tr>
+  <tr><td>50–60</td><td>Cambio a inglés y tabla de resultados del conjunto de prueba.</td></tr>
+</table>
+<p><b>Preguntas que esperamos.</b> «¿La casera no sabe ya en qué estado está su fruta?» Sí; la clasificación es para el comprador que no está presente, y a ella le ahorra escribir. «¿Y si no hay compradores?» Es nuestro mayor riesgo; por eso llegamos con compradores de prueba y lo que no se reserva va a compost. «¿Por qué IA y no la regla?» Mostramos la tabla sobre las mismas fotos.</p>
+
+<h2>5. Uso responsable de datos e IA <span class="pts">Criterio E · 10 pts</span></h2>
+<table>
+  <thead><tr><th style="width:24%">Punto de la lista</th><th>Cómo lo cumplimos</th></tr></thead>
+  <tr><td><b>Datos: fuentes transparentes y autorizadas</b></td><td>Las fotos de entrenamiento y prueba son nuestras, de fruta comprada en el mercado, o de puestos que dieron permiso. Si usamos un conjunto público para preentrenar, citamos su licencia. Las cifras del problema vienen de documentos públicos citados con fecha.</td></tr>
+  <tr><td><b>Privacidad</b></td><td>La cámara apunta a la caja, nunca a personas. No pedimos nombre ni carnet: cada puesto se identifica por su número. Al comprador solo se le muestra el puesto y la calidad; el teléfono de contacto queda oculto hasta que la casera acepta la reserva.</td></tr>
+  <tr><td><b>Sesgos y errores del modelo</b></td><td>El modelo se entrena con fruta de Santa Cruz y lo decimos: con otra fruta o con otra luz puede fallar. Mostramos la matriz de confusión y vigilamos el error grave (pasada → para mesa). Si la confianza es baja, la caja queda en «Revisar» y no se propone calidad.</td></tr>
+  <tr><td><b>Supervisión humana</b></td><td>La IA propone; la casera confirma calidad y precio antes de publicar. Toda propuesta se puede corregir con un toque, y la corrección queda registrada para mejorar el modelo.</td></tr>
+  <tr><td><b>Alucinaciones</b></td><td>El camino principal no usa modelos de lenguaje. La frase dictada opcional se convierte en campos que la persona revisa antes de guardar.</td></tr>
+</table>
+
+<h2>6. Viabilidad, costos e impacto <span class="pts">Criterio F · 10 pts · y Criterio C (impacto)</span></h2>
+
+<h3>Impacto, con supuestos explícitos</h3>
+<p>No hay cifras públicas de cuánto le sobra a cada puesto. Estos supuestos son nuestros, <span class="chip nv">NO VERIFICADOS</span>, y los vamos a medir en la visita al mercado. Lo que importa es la fórmula: cada valor se reemplaza por el medido.</p>
+<table>
+  <thead><tr><th>Supuesto (piloto en el sector frutas)</th><th class="num">Valor</th></tr></thead>
+  <tr><td>Puestos que usan el remate</td><td class="num">20</td></tr>
+  <tr><td>Kilos que le sobran a cada puesto al cierre</td><td class="num">15 kg/día</td></tr>
+  <tr><td>Parte de eso que se vende en el remate</td><td class="num">40 %</td></tr>
+  <tr><td>Precio promedio de remate</td><td class="num">Bs 2 por kg</td></tr>
+  <tr><td>Días de mercado al mes</td><td class="num">26</td></tr>
+  <tr><th>Resultado</th><th class="num"></th></tr>
+  <tr><td>Kilos que no van al relleno: 20 × 15 × 40 %</td><td class="num"><b>120 kg/día · 3.120 kg/mes</b></td></tr>
+  <tr><td>Ingreso que vuelve a las caseras: 120 kg × Bs 2</td><td class="num"><b>Bs 240/día · Bs 6.240/mes</b></td></tr>
+</table>
+<p class="nota">Si se vende la mitad de lo supuesto (20 %), todo se reduce a la mitad. Para dimensionar: si el Nuevo Abasto genera más de 20 t/día de orgánicos, rescatar el 5 % sería 1 t/día (cálculo propio sobre un dato que falta confirmar).</p>
+
+<h3>Costos y consumo de tokens</h3>
+<table>
+  <thead><tr><th>Rubro</th><th>Piloto</th><th>Al crecer</th></tr></thead>
+  <tr><td>Clasificación (modelo en el teléfono)</td><td>Bs 0: corre en el dispositivo</td><td>Bs 0 por foto, sin importar cuántas</td></tr>
+  <tr><td>Tokens de modelos de lenguaje</td><td>0 en el flujo principal</td><td>Frase dictada opcional: unos US$ 0,0001 por llamada con Claude Haiku (cálculo con precios de lista consultados el 5-dic-2026)</td></tr>
+  <tr><td>Base de datos y tiempo real (Supabase)</td><td>Plan gratuito</td><td>Plan de pago de Supabase <span class="chip nv">precio a confirmar</span></td></tr>
+  <tr><td>Alojamiento (Vercel)</td><td>Plan gratuito</td><td>Plan de pago de Vercel <span class="chip nv">precio a confirmar</span></td></tr>
+</table>
+
+<h3>Modelo de sostenibilidad</h3>
+<ul>
+  <li><b>Comisión sobre cada venta</b>, el modelo de Too Good To Go y Cheaf (no encontramos sus tarifas públicas). Con los supuestos de arriba, una comisión de 8 % da unos Bs 500 al mes en el piloto: cubre la infraestructura, no un equipo. Crece con la cantidad de puestos.</li>
+  <li><b>Suscripción para compradores frecuentes</b> (juguerías, pensiones) con acceso anticipado a los lotes. <span class="chip nv">supuesto</span></li>
+  <li><b>Alianza con programas que ya trabajan en el Abasto</b> (Ciudades Circulares de Swisscontact y Semilla Urbana), para quienes los kilos rescatados son un indicador. <span class="chip nv">supuesto, sin contacto aún</span></li>
+</ul>
+
+<h3>Adopción y mantenimiento</h3>
+<p>La usan la casera (publica) y el comprador (reserva), cada uno desde su teléfono, sin instalar nada: es una página web instalable. Después del evento, el equipo mantiene el código; el modelo se reentrena con las correcciones que hacen las caseras, que se guardan con su foto. Se escala por sectores del mercado y luego a otros mercados (La Ramada, Mutualista), agregando productos al modelo.</p>
+
+<h2>7. Bonus <span class="pts">hasta +5 pts</span></h2>
+<ul>
+  <li><b>Funcionamiento sin conexión:</b> la clasificación y el borrador del lote funcionan en modo avión; se publica al volver la señal.</li>
+  <li><b>Inglés:</b> toda la interfaz cambia entre español e inglés con un selector.</li>
+  <li><b>Técnica avanzada con mejora medida:</b> ajuste fino de una red preentrenada, comparado en la misma tabla contra una red pequeña entrenada desde cero y contra la regla de color.</li>
+</ul>
+
+<h2>8. Declaración transparente de IA</h2>
+<table>
+  <thead><tr><th style="width:34%">Qué</th><th>Detalle</th></tr></thead>
+  <tr><td>Herramientas de IA generativa usadas para programar</td><td>Claude Code (Anthropic). [Agregar cualquier otra que se use: Copilot, Cursor, etc.]</td></tr>
+  <tr><td>Uso en la investigación y el material</td><td>Claude se usó para investigar referentes y datos, y para generar el video conceptual (Remotion, voz con edge-tts). Las cifras se marcan con su fuente o como supuesto.</td></tr>
+  <tr><td>Decidido y diseñado por el equipo</td><td>[Completar] Por ejemplo: el problema y el usuario; las tres calidades y la regla de calidad por caja; la tabla de precios; la comparación contra la regla de color; el conjunto de prueba y su etiquetado; las decisiones de privacidad; la demo.</td></tr>
+  <tr><td>IA dentro del producto</td><td>Red de clasificación propia en el teléfono (entrenada durante la hackathon) y, opcionalmente, Claude Haiku para frases dictadas.</td></tr>
+</table>
+
+<h2>9. Pendiente antes del sprint</h2>
+<ol>
+  <li><b>Visitar el sector frutas del Nuevo Abasto</b> y preguntar a tres caseras: qué hacen con lo que no venden y a qué hora; si alguien se lo compra o lo recoge, y cuánto paga; qué tendría que pasar para no botarlo. Con eso se reemplazan los supuestos de impacto.</li>
+  <li><b>Conseguir dos o tres compradores de prueba</b> (una juguería, una pensión, un criador) dispuestos a reservar durante la demo.</li>
+  <li><b>Confirmar con la organización</b> si se pueden traer fotos tomadas antes del evento o si todo el conjunto de datos se arma durante las 12 horas.</li>
+  <li><b>Abrir las fuentes marcadas</b> como leídas en el resumen del buscador antes de citarlas en una diapositiva.</li>
+  <li>Completar los nombres del equipo, el enlace del repositorio y la declaración de IA.</li>
+</ol>
+
+<h2>Fuentes</h2>
+<p class="nota">Consultadas el 5 de diciembre de 2026. «Solo buscador»: el dato se tomó del resumen del buscador y la página no se abrió.</p>
+<ul class="fuentes">
+  <li>Diagnóstico Nacional de la Gestión Integral de Residuos Sólidos en Bolivia, 2.ª ed. (dic-2025; datos de 2022). <a href="https://www.helvetas.org/Publications-PDFs/Latin-America/Bolivia/basura_cero/Publicaciones%202026/08-07-26/Diagn%C3%B3stico%20Nacional%20de%20Residuos.pdf">helvetas.org</a></li>
+  <li>Inventario Nacional de Botaderos en Bolivia (nov-2025). <a href="https://www.helvetas.org/Publications-PDFs/Latin-America/Bolivia/basura_cero/Publicaciones%202026/0312inventario%20de%20Botaderos_web.pdf">helvetas.org</a></li>
+  <li>Correo del Sur, «300 municipios arrojan sus residuos en botaderos ilegales» (26-jul-2026). <a href="https://correodelsur.com/ecos/20260726/300-municipios-arrojan-sus-residuos-en-botaderos-ilegales.html">correodelsur.com</a></li>
+  <li>Swisscontact, planta de compostaje de Santa Cruz (14-may-2026). <a href="https://www.swisscontact.org/es/noticias/un-nuevo-rumbo-para-los-residuos-organicos-santa-cruz-inaugura-su-planta-de-compostaje">swisscontact.org</a></li>
+  <li>Swisscontact, orgánicos del Nuevo Abasto y Semilla Urbana (s/f; solo buscador). <a href="https://www.swisscontact.org/es/noticias/nace-una-alternativa-sostenible-para-la-gestion-y-aprovechamiento-de-los-residuos-organicos">swisscontact.org</a></li>
+  <li>Too Good To Go, balance 2025. <a href="https://www.toogoodtogo.com/nl/press/too-good-to-go-redt-in-2025-meer-dan-157-miljoen-maaltijden-van-verspilling">toogoodtogo.com</a></li>
+  <li>Flashfood, informe de impacto 2025. <a href="https://flashfood.com/en/press/flashfood-releases-2025-impact-report-the-future-of-food-is-abundant">flashfood.com</a></li>
+  <li>ProInnóvate, Cirkula (2025; solo buscador). <a href="https://www.gob.pe/institucion/proinnovate/noticias/1255994-cirkula-startup-peruana-que-reduce-el-desperdicio-de-alimentos-y-expande-operaciones-a-ecuador">gob.pe</a></li>
+  <li>El Cronista, Cheaf (16-jun-2026). <a href="https://www.cronista.com/mexico/finanzas-economia/el-plan-de-cheaf-para-dominar-el-rescate-de-alimentos-en-mexico-supermercados-y-el-reto-de-la-oferta-finita/">cronista.com</a></li>
+  <li>Tech.eu, Serie A de OneThird (30-ene-2025). <a href="https://tech.eu/2025/01/30/onethird-raises-3-5m-series-a-to-reduce-waste-with-freshness-scanner/">tech.eu</a></li>
+  <li>Aspire Institute, Global AI Hackathon 2026 (FreshSaver, primer lugar; solo buscador). <a href="https://www.aspireleaders.org/2026/02/aspire-cayu-global-ai-hackathon-2026/">aspireleaders.org</a></li>
+  <li>Unifranz, Cubierto (c. 2023; solo buscador). <a href="https://unifranz.edu.bo/blog/nace-cubierto-la-app-que-combate-el-desperdicio-de-alimentos/">unifranz.edu.bo</a></li>
+  <li>CAINCO, Cooltiva (s/f; solo buscador). <a href="https://www.cainco.org.bo/cooltiva-eficiencia-con-raices-rurales-y-vision-urbana/">cainco.org.bo</a></li>
+  <li>Anthropic, precios de la API (consultado el 5-dic-2026). <a href="https://platform.claude.com/docs/en/about-claude/pricing">platform.claude.com</a></li>
+</ul>
+
+<div class="pie">Remate del Abasto · Propuesta para la Final Nacional del National Tech Hackathon Bolivia 2026. Las cifras sin fuente son supuestos del equipo y están marcadas como tales.</div>
+
+</body>
+</html>
