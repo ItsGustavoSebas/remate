@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Laboratorio de la mascota</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #f6efe3;
+        font-family: system-ui, sans-serif;
+        color: #2a1c12;
+      }
+      main {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+        display: grid;
+        gap: 20px;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0;
+      }
+      .ayuda {
+        margin: 0;
+        font-size: 14px;
+        color: rgb(42 28 18 / 0.75);
+        max-width: 60ch;
+      }
+      .escena {
+        display: grid;
+        place-items: center;
+        min-height: 420px;
+      }
+      h2 {
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgb(42 28 18 / 0.7);
+        margin: 0 0 8px;
+      }
+      .grilla {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+        gap: 8px;
+      }
+      button {
+        min-height: 44px;
+        border: 2px solid rgb(42 28 18 / 0.15);
+        background: #fffcf6;
+        color: #2a1c12;
+        border-radius: 16px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: #2a1c12;
+      }
+      button[aria-pressed="true"] {
+        background: #5a3a22;
+        border-color: #5a3a22;
+        color: #fffcf6;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 800;
+        font-size: 22px;
+        letter-spacing: -0.02em;
+      }
+      .creditos {
+        font-size: 12px;
+        color: rgb(42 28 18 / 0.7);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>La mascota de Remate con el motor de BoopFace</h1>
+      <p class="ayuda">
+        Mueve el mouse y te sigue. Mantén apretado al centro y se aplasta. Arrástrala y
+        suéltala: la hoja se atrasa, se mece y salta. Frótale la frente y cierra los ojos.
+        Usa el motor de verdad (<code>src/componentes/mascota/motor.ts</code>): lo que se ve
+        acá es lo que va a la app.
+      </p>
+      <div class="escena" id="escena"></div>
+
+      <section>
+        <h2>Expresiones</h2>
+        <div class="grilla" id="acciones"></div>
+      </section>
+      <section>
+        <h2>Como logo</h2>
+        <span class="logo"><span id="logo"></span>Remate del Abasto</span>
+      </section>
+      <p class="creditos">
+        Motor: BoopFace 0.9.0 (MIT, © 2026 CX ART Lab). Se abre con <code>npm run dev</code> y
+        <code>/docs/mascota/laboratorio.html</code>.
+      </p>
+    </main>
+
+    <script type="module">
+      import { EXPRESIONES, crearMascotaViva } from "/src/componentes/mascota/motor.ts"
+
+      const grande = await crearMascotaViva(document.getElementById("escena"), { lado: 320 })
+      await crearMascotaViva(document.getElementById("logo"), { lado: 40, gestos: false })
+
+      const acciones = document.getElementById("acciones")
+      for (const [clave, { nombre, uso }] of Object.entries(EXPRESIONES)) {
+        const b = document.createElement("button")
+        b.textContent = nombre
+        b.title = uso
+        b.setAttribute("aria-pressed", String(clave === "quieto"))
+        b.dataset.clave = clave
+        b.onclick = () => grande.pedir(clave)
+        acciones.append(b)
+      }
+      const soltar = document.createElement("button")
+      soltar.textContent = "Soltar la hoja"
+      soltar.onclick = () => grande.soltarAccesorio()
+      acciones.append(soltar)
+
+      // El botón marcado sigue a la expresión, también cuando termina sola.
+      grande.alCambiar((clave) =>
+        acciones.querySelectorAll("button").forEach((o) => o.setAttribute("aria-pressed", String(o.dataset.clave === clave))),
+      )
+    </script>
+  </body>
+</html>

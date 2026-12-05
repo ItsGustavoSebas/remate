@@ -49,7 +49,7 @@ La casera corrige con un toque o con la voz, confirma y la app le lee el resumen
   - La nota no da cifras.
 
 ### Lo que se dice pero no está comprobado
-- El Nuevo Abasto genera más de 20 t/día de orgánicos (Swisscontact) **[SOLO BUSCADOR]**.
+- El Nuevo Abasto genera más de 20 t/día de orgánicos (Swisscontact, 28-abr-2026). **Verificada el 5-dic-2026** (ver `docs/investigacion/notas/economia.md`).
 - La caja de tomate costaba Bs 51 entre producción y traslado y se vendía a Bs 25–30; las pérdidas eran de Bs 500.000 por día (El Diario, 6-jun-2026) **[SOLO BUSCADOR]**.
 - El diésel pasó de Bs 9,80 a 17,95 por litro (D.S. 5716, 19-sep-2026) **[SOLO BUSCADOR]**.
 - Las frutas y verduras pierden el 24 % a escala mundial (FAO, 2019) **[SOLO BUSCADOR]**.
@@ -279,7 +279,7 @@ Se compara con la de publicación mediante puntos característicos (ORB) y coinc
 | Escenario | Jurado | La pizarra grande, el QR para reservar y el contador de impacto |
 | Convenios | Quien administra | Compradores por destino |
 
-La identidad visual está por decidir. Soyi y la paleta «Cosecha» son de GranoScan: no usarlos sin decidirlo.
+La identidad visual está en `DESIGN.md` (decidida el 5-dic-2026): «Cajón de madera» en la app y su versión en kraft en la portada, con lo dibujado a mano de la plantilla Margen. Soyi y la paleta «Cosecha» son de GranoScan y no se usan.
 
 ## 13. Demo (1 minuto)
 
@@ -483,7 +483,45 @@ Puntaje de cada convenio = utilidad del destino (personas 1, animales 0,6, compo
 
 Prueba el mecanismo, no el resultado en el mercado. **Costo a la vista:** al dejar de ofrecer a quien casi nunca acepta, se ahorra espera pero algo más termina en compost.
 
-### 22.6 Pendiente
+### 22.6 Viabilidad económica (criterio F)
+La app casi no cuesta: el análisis corre en el teléfono. El negocio es **un punto de acopio** que le ahorra a la alcaldía recoger y enterrar fruta. Calculadora en `#/economia` (botón en el escenario), con el estado de cada supuesto. Modelo en `src/economia.ts`. Fuentes en `docs/investigacion/notas/economia.md`.
+
+**Supuestos de partida:**
+
+| Supuesto | Valor | Estado |
+|---|---|---|
+| Orgánicos del Nuevo Abasto | 20 t/día | Verificada (Swisscontact, 28-abr-2026) |
+| Parte desviada del relleno | 15 % = 3 t/día | [SUPUESTO] |
+| Reparto de lo desviado | 20 % personas, 40 % animales, 40 % compost | [SUPUESTO] |
+| Costo de la alcaldía | Bs 329 por tonelada: Bs 219,8 por recoger y transportar + Bs 109 por enterrar | Verificada, precios de 2022 (Diagnóstico Nacional, tablas 24 y 25). Hoy probablemente es más |
+| Cobro del acopio a la alcaldía | Bs 230 por tonelada desviada | [SUPUESTO] |
+| Flete | camión de 3 a 5 t: Bs 310 por viaje a 15 km, Bs 450 a 30 km | [SUPUESTO] con el diésel a Bs 18,86 (Verificada, 1-dic-2026) |
+| Persona del acopio | Bs 4.170 por mes | Salario mínimo de Bs 3.300 verificado (D.S. 5516); aportes y aguinaldo [SUPUESTO] |
+| Servidor | US$ 45 por mes | Vercel Pro y Supabase Pro, Verificada. El plan gratuito de Vercel no permite uso comercial |
+| Maíz | Bs 2,83 por kilo | [SUPUESTO], con base en un precio de nov-2025 |
+| Materia seca | banana 21,9 %, cítricos 15,8 %, papaya 8,2 %, tomate 7,3 %, maíz 86,7 % | Verificada (Feedipedia) |
+
+**Resultado con esos valores** (por día):
+- **El acopio:** ingresa Bs 690 y gasta Bs 491 (un viaje, la persona y el servidor). Margen de **Bs 199**, unos Bs 5.200 por mes.
+- **Punto de equilibrio:** cierra desde **1,1 t desviadas por día**, apenas un 5 % del orgánico del Abasto.
+- **La alcaldía:** ahorra unos Bs 300 por día.
+- **Las caseras:** reciben unos Bs 240 por día entre todas, por lo que va a animales.
+
+**Dónde no cierra:**
+- **Si se desvía solo el 5 % (1 t/día):** pierde Bs 261 por día, porque un viaje casi vacío cuesta lo mismo. Por eso el mínimo por viaje.
+- **Si la alcaldía paga Bs 150 por tonelada:** pierde Bs 41 por día y el equilibrio sube a 2,1 t/día.
+- **Para el criador:** la banana y los cítricos le convienen frente al maíz, por kilo de materia seca. **La papaya y el tomate no, porque son casi agua: mejor van a compost.**
+
+**Otro dato:**
+- **Cobro de basura en el Abasto:** en 2019 se le cobraban Bs 7 por día a cada puesto mayorista (Verificada para 2019). Si sigue vigente, es otra vía para financiar el acopio.
+
+**Qué falta confirmar:**
+- el precio del maíz de 2026;
+- tres cotizaciones de flete;
+- el costo actual por tonelada de la alcaldía, con su contrato;
+- los cobros vigentes del Abasto.
+
+### 22.7 Pendiente
 1. **Fotos con moho:** conseguir en el Abasto fruta con moho que se iba a botar y etiquetar al menos 40 frutas en `#/lab`. Sin eso, la red no ve el moho y la comparación del criterio B no se puede hacer.
 2. **Veterinario o SENASAG:** límites por especie, si la fruta pasada sirve para animales y si la norma de residuos alcanza a lo vegetal de mercado.
 3. **Convenios:** hablar con al menos uno por destino. Hasta entonces, todos son «de ejemplo, sin contacto».

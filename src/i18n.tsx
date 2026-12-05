@@ -104,7 +104,7 @@ const es = {
   valeViaje: 'Ya vale el viaje',
   cupo: 'Cupo de hoy',
   advertencias: {
-    'revisar-personas': 'La app revisa solo por el aspecto: mira la fruta antes de repartirla.',
+    'revisar-personas': 'Revisamos solo por el aspecto: mira la fruta antes de repartirla.',
     'acta-donacion': 'En Bolivia no encontramos una ley de donación de alimentos: la entrega va con acta del convenio.',
     'bovinos-azucar': 'Vacas: como suplemento con forraje, de a poco y nunca a libre acceso (acidosis).',
     'bovinos-citricos': 'Vacas: los cítricos, cortados; enteros se atoran.',
@@ -261,7 +261,7 @@ const en: Textos = {
   valeViaje: 'The trip pays off',
   cupo: "Today's capacity",
   advertencias: {
-    'revisar-personas': 'The app judges by appearance only: check the fruit before handing it out.',
+    'revisar-personas': 'We judge by appearance only: check the fruit before handing it out.',
     'acta-donacion': 'We found no food donation law in Bolivia: each delivery goes with a signed record.',
     'bovinos-azucar': 'Cattle: as a supplement with forage, little by little, never free access (acidosis).',
     'bovinos-citricos': 'Cattle: cut citrus; whole fruit can choke them.',

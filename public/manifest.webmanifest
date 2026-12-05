@@ -2,7 +2,7 @@
   "name": "Rescate del Abasto",
   "short_name": "Rescate",
   "lang": "es",
-  "start_url": "/",
+  "start_url": "/#/",
   "display": "standalone",
   "background_color": "#f6efe3",
   "theme_color": "#2a1c12",

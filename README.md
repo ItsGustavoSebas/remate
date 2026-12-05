@@ -26,12 +26,14 @@ La cámara del teléfono solo abre con HTTPS o en `localhost`. En la red local, 
 
 | Ruta | Para quién | Qué hace |
 |---|---|---|
+| `/` (sin nada) | Quien llega | La portada: cuenta en paralelo la historia de la casera y la de quien recibe. «Probar la app» lleva a `#/`. |
 | `#/` | Casera | Foto de la caja, conteo y estado por fruta (moho incluido), vida útil y a qué convenio mandarla, con su porqué. Corrige con un toque o con la voz. |
 | `#/lotes` | Casera | Sus lotes del día: a quién se ofreció cada uno y en qué quedó. Entrega con foto y constancia. |
 | `#/convenio?id=<id>` | Convenio | Lotes que le ofrecen ahora (acepta o rechaza con motivo), advertencias de seguridad y lista de recojo con el mínimo por viaje. `#/pizarra` lleva aquí. |
 | `#/escenario` | Jurado y público | Lotes en vivo, QR para responder como convenio, kilos que no van al relleno, lo aprendido y modo Demo (25 s por convenio) o Real (15 min). |
 | `#/lab` | Equipo | Etiquetar frutas (con moho incluido), entrenar la red en el navegador, compararla con la regla de color y simular el ordenador (criterio B). |
 | `#/prueba` | Equipo | Banco de prueba del análisis con las fotos de ejemplo y la máscara. |
+| `#/economia` | Equipo y jurado | Calculadora de viabilidad: el acopio, la alcaldía, las caseras y el criador, con cada supuesto a la vista. |
 
 ## Cómo decide
 
@@ -62,6 +64,9 @@ Lo publicado sin señal queda en cola y se sube cuando vuelve la conexión. Para
 ## Documentos
 
 - [PRD](PRD.md)
+- [Diseño](DESIGN.md): la identidad, los dos mundos (portada y app) y cómo se arma una pantalla ([regla](.agents/rules/ui-styling.md))
+- [Producto](PRODUCT.md): usuarios y principios, para diseñar
+- [Dibujos](recursos/doodles/): catálogo, los que faltan y cómo generarlos
 - [Rúbrica de la final](docs/rubrica.md)
 - [Fuentes](docs/fuentes.md)
 - [Primera propuesta (PDF)](docs/propuesta-v1.pdf)
