@@ -7,6 +7,7 @@ import { ETAPAS, PRODUCTOS } from '@/tipos';
 import { analizar, cargarImagen, miniatura } from '@/vision/analizar';
 import { contarEtapas, estimarKilos, fraccionDano, vidaUtil } from '@/reglas';
 import { guardarLote, nuevoId, useLotes, useOrdenador } from '@/datos/almacen';
+import { actualizarUbicacion, ubicacionGuardada } from '@/datos/ubicacion';
 import { cuenta, useAhora, ventana } from '@/datos/tiempo';
 import { convenio } from '@/destino/convenios';
 import { opciones, rutaDe } from '@/destino/ordenador';
@@ -37,6 +38,11 @@ export function Casera() {
   const [publicado, setPublicado] = useState<Lote | null>(null);
   const fuenteRef = useRef<CanvasImageSource | null>(null);
   const camaraRef = useRef<{ capturar: () => HTMLCanvasElement | null } | null>(null);
+  // La ubicación del puesto se pide al abrir y con cada foto, para que esté lista al publicar (sin esperar al GPS).
+  const conFoto = paso === 'resultado';
+  useEffect(() => {
+    if (puesto) void actualizarUbicacion();
+  }, [puesto, conFoto]);
 
   // Cálculos a partir de las frutas (con las correcciones de la casera).
   const etapas = useMemo(() => contarEtapas(frutas), [frutas]);
@@ -107,6 +113,7 @@ export function Casera() {
   const publicar = async () => {
     if (!res) return;
     if (!ruta.length) return;
+    const u = ubicacionGuardada();
     const lote: Lote = {
       ...rasgos,
       id: nuevoId(),
@@ -119,6 +126,7 @@ export function Casera() {
       ruta,
       respuestas: [],
       estado: 'ofrecido',
+      ...(u ? { ubicacion: { lat: u.lat, lng: u.lng, precision: u.precision } } : {}),
     };
     await guardarLote(lote);
     localStorage.setItem('remate:producto', producto);

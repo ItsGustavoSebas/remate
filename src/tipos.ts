@@ -82,4 +82,6 @@ export interface Lote extends Rasgos {
   pago?: number;
   /** Parecido entre la foto del recojo y la de publicación (0 a 1). */
   entregadoCon?: number;
+  /** Dónde está el puesto (GPS del teléfono de la casera), para el mapa del convenio. */
+  ubicacion?: { lat: number; lng: number; precision: number };
 }

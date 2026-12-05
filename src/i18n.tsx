@@ -128,6 +128,31 @@ const es = {
   leerAnalisis: (conteo: number, p: string, vida: string, convenio: string, pago: string) =>
     `Encontramos ${conteo} ${p}. ${vida}. Te recomendamos ${convenio}, ${pago}. Di confirmar o elige otro.`,
   leerAvisado: (convenio: string) => `Listo. Avisamos a ${convenio}.`,
+  entrarTitulo: 'Entra como convenio',
+  entrarFrase: 'La casera no necesita cuenta. Quien responde por un convenio entra con su cuenta de Google, para que nadie más acepte o rechace en su nombre.',
+  conGoogle: 'Entrar con Google',
+  volver: 'Volver',
+  errorCuenta: (codigo: string) =>
+    ({
+      '42501': 'No representas a ese convenio.',
+      'sin-conexion': 'Sin conexión: tu respuesta no se mandó.',
+    })[codigo] ?? 'No se pudo. Intenta de nuevo.',
+  quienRepresentas: '¿A qué convenio representas?',
+  unirmeFrase: 'Para la demo eliges tú. En el mercado lo aprobaría quien administra los convenios.',
+  otroConvenio: 'Representar otro convenio',
+  entrasteComo: 'Entraste como',
+  salir: 'Salir',
+  cargando: 'Cargando…',
+  ofertas: 'Ofertas',
+  tituloRecojo: 'Para recoger.',
+  fraseRecojo: 'Los puestos con lo que aceptaste, en el mapa del mercado.',
+  recojo: 'Recojo',
+  mapaRecojo: 'Mapa de recojo',
+  porRecoger: 'Por recoger',
+  teOfrecen: 'Te ofrecen',
+  sinUbicacion: 'sin ubicación',
+  comoLlegar: 'Cómo llegar',
+  mapaSinConexion: 'No se pudo cargar el mapa. La lista de puestos sigue abajo.',
 };
 
 type Textos = typeof es;
@@ -253,6 +278,31 @@ const en: Textos = {
   producto: (p, n = 2) => (n === 1 ? NOMBRE_PRODUCTO[p].en.replace(/e?s$/, '') : NOMBRE_PRODUCTO[p].en),
   leerAnalisis: (conteo, p, vida, convenio, pago) => `We found ${conteo} ${p}. ${vida}. We recommend ${convenio}, ${pago}. Say confirm or pick another.`,
   leerAvisado: (convenio) => `Done. We notified ${convenio}.`,
+  entrarTitulo: 'Sign in as a partner',
+  entrarFrase: 'Vendors need no account. Whoever answers for a partner signs in with Google, so nobody else can accept or decline on its behalf.',
+  conGoogle: 'Continue with Google',
+  volver: 'Back',
+  errorCuenta: (codigo) =>
+    ({
+      '42501': 'You do not represent that partner.',
+      'sin-conexion': 'Offline: your answer was not sent.',
+    })[codigo] ?? 'Something went wrong. Try again.',
+  quienRepresentas: 'Which partner do you represent?',
+  unirmeFrase: 'For the demo you choose. At the market, an administrator would approve it.',
+  otroConvenio: 'Represent another partner',
+  entrasteComo: 'Signed in as',
+  salir: 'Sign out',
+  cargando: 'Loading…',
+  ofertas: 'Offers',
+  tituloRecojo: 'To pick up.',
+  fraseRecojo: 'The stalls with what you accepted, on the market map.',
+  recojo: 'Pickup',
+  mapaRecojo: 'Pickup map',
+  porRecoger: 'To pick up',
+  teOfrecen: 'Offered',
+  sinUbicacion: 'no location',
+  comoLlegar: 'Directions',
+  mapaSinConexion: 'The map could not load. The stall list is below.',
 };
 
 const TEXTOS: Record<Idioma, Textos> = { es, en };
