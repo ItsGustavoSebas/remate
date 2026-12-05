@@ -9,3 +9,8 @@ dist
 *.tsbuildinfo
 capturas/
 .vite/
+
+# Configuración local de Claude Code (rutas de esta máquina)
+.mcp.json
+.claude/settings.local.json
+.claude/launch.json

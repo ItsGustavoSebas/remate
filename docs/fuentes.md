@@ -40,3 +40,23 @@ Estado: **Verificada** = se abrió la página y se leyó el dato. **Solo buscado
 | Cooltiva (Santa Cruz) | [CAINCO](https://www.cainco.org.bo/cooltiva-eficiencia-con-raices-rurales-y-vision-urbana/) | Solo buscador |
 
 No se encontró la comisión que cobran Too Good To Go, Cheaf ni Cirkula. Más fuentes en `docs/investigacion/`.
+
+## Datos y referencias para la IA (v0.3)
+| Dato | Fuente | Estado |
+|---|---|---|
+| FruitNet: unas 14.700 fotos de 6 frutas, calidad buena, mala o mixta (no usada: 3,2 GB en .rar) | [Mendeley Data, doi 10.17632/b6fftwbr2v](https://data.mendeley.com/datasets/b6fftwbr2v) | Verificada. CC BY 4.0 (API pública de Mendeley) |
+| AgriFreshNET: 590 fotos por clase; banana, tomate, naranja y papaya frescas, a medio pasar y podridas (**usada**) | [Mendeley Data](https://data.mendeley.com/datasets/42m5tb7yv9/1) | Verificada. CC BY 4.0 |
+| Fresh and Rotten Fruits (8 frutas, 3.200 fotos crudas), copia de AgML (**usada**) | [Hugging Face, Project-AgML](https://huggingface.co/datasets/Project-AgML/fresh_rotten_fruit_classification); original [Mendeley bdd69gyhv8](https://data.mendeley.com/datasets/bdd69gyhv8) | Verificada. CC BY 4.0 |
+| PotatoCare: papa sana, podredumbres y golpes (**usada**) | [Mendeley Data 7vm7xskfg4](https://data.mendeley.com/datasets/7vm7xskfg4) | Verificada. CC BY 4.0 |
+| Verduras de Bangladés, con cebolla y papa sin defectos (**usada**, solo para reconocer el producto) | [Mendeley Data b9rvg4f2st](https://data.mendeley.com/datasets/b9rvg4f2st) | Verificada. CC BY 4.0 |
+| Diamant Potato: defectos de papa con verdeo (no usada: 3,9 GB y segmentación) | [Mendeley Data 4vty9rz7zw](https://data.mendeley.com/datasets/4vty9rz7zw) | Verificada. CC BY 4.0 |
+| Papa y cebolla, frescas y podridas | Roboflow Universe: [kkh](https://universe.roboflow.com/kkh/fresh-vegetables-classifier-kv6ik), [kella](https://universe.roboflow.com/kella/fresh-and-rottten-vegetable-dt85j) | Solo buscador. CC BY 4.0 según la página |
+| Moho y golpes etiquetados (bayas) | [Roboflow, Berry Defect Detection 2](https://universe.roboflow.com/aizels-workspace/berry-defect-detection-2) | Solo buscador. CC BY 4.0 según la página |
+| MobileNet con transferencia le gana a una red propia para clasificar compost, reciclable y relleno | [CompostNet (GitHub)](https://github.com/CreativeCodingLab/CompostNet) | Solo buscador |
+| Separar por fruta y no por imagen, para no filtrar datos entre entrenamiento y prueba | [Vida útil de la palta, arXiv 2610.09726](https://arxiv.org/pdf/2610.09726) | Solo buscador |
+| Exportar YOLO a TF.js quedó como legado (ahora LiteRT) | [Ultralytics, docs](https://docs.ultralytics.com/integrations/tfjs) | Solo buscador |
+| Cebolla: anemia hemolítica con cuerpos de Heinz; bovinos y cerdos, los más sensibles | [Merck Veterinary Manual](https://www.merckvetmanual.com/toxicology/food-hazards/garlic-and-onion-allium-spp-toxicosis-in-animals) | Verificada (F9 en destinos-seguros) |
+| Solanina: más concentrada en brotes y cáscara verde de la papa | [Cornell, Poisonous Plants](https://poisonousplants.ansci.cornell.edu/toxicagents/steroid.html) | Solo buscador |
+| Codex: frutas y hortalizas frescas «prácticamente libres de plagas» y de daño por plagas, como requisito mínimo | [FAO/OMS, Codex: Frutas y hortalizas frescas](https://www.fao.org/4/a1389e/a1389e00.htm); [Codex CCFFV, formato de normas](https://fao.org/fileadmin/user_upload/codexalimentarius/committee/docs/INF_CCFFV_7e.pdf) | Solo buscador |
+| Papa para cerdos: puede darse cruda, pero es mejor cocida | [Feedipedia (FAO), papa](https://feedipedia.review.fao.org/node/547) | Solo buscador |
+| La papa cruda tiene inhibidores de proteasas que la cocción elimina | [AHDB, *Alternative diets for pigs*](https://ahdb.org.uk/knowledge-library/alternative-diets-for-pigs); [SRUC, *Nutritive value of raw potato for pigs*](https://pure.sruc.ac.uk/en/publications/nutritive-value-of-raw-potato-for-pigs/) | Solo buscador |
