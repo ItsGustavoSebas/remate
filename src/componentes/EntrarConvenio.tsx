@@ -1,8 +1,7 @@
-import { useState, type FormEvent } from 'react';
-import { LogIn, MailCheck } from 'lucide-react';
+import { useState } from 'react';
 import { useIdioma } from '@/i18n';
 import { CONVENIOS } from '@/destino/convenios';
-import { entrarConCorreo, entrarConGoogle, registrarse, unirme } from '@/datos/sesion';
+import { entrarConGoogle, unirme } from '@/datos/sesion';
 
 /** Logo de Google para el botón de entrar (colores oficiales). */
 function LogoGoogle() {
@@ -16,44 +15,21 @@ function LogoGoogle() {
   );
 }
 
-const campo = 'mt-1 h-12 w-full rounded-2xl border-2 border-regla bg-papel px-3 text-base focus:border-accion focus:outline-none';
-
-/** Entrada de quien responde por un convenio: Google o correo y contraseña. */
+/** Entrada de quien responde por un convenio: solo con Google. */
 export function EntrarConvenio() {
   const { t } = useIdioma();
-  const [nueva, setNueva] = useState(false);
-  const [correo, setCorreo] = useState('');
-  const [clave, setClave] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [enviado, setEnviado] = useState(false);
   const [ocupado, setOcupado] = useState(false);
-
-  const enviar = async (e: FormEvent) => {
-    e.preventDefault();
-    setOcupado(true);
-    setError(null);
-    const r = nueva ? await registrarse(correo, clave) : await entrarConCorreo(correo, clave);
-    setOcupado(false);
-    if (r === 'confirmar') setEnviado(true);
-    else if (r) setError(r);
-  };
 
   const google = async () => {
     setError(null);
+    setOcupado(true);
     const r = await entrarConGoogle();
-    if (r) setError(r);
+    if (r) {
+      setError(r);
+      setOcupado(false);
+    }
   };
-
-  if (enviado)
-    return (
-      <section className="tarjeta space-y-3 p-5 text-center">
-        <MailCheck className="mx-auto size-10 text-accion" aria-hidden />
-        <p className="text-lg font-bold">{t.revisaCorreo(correo.trim())}</p>
-        <button className="boton-claro w-full" onClick={() => setEnviado(false)}>
-          {t.volver}
-        </button>
-      </section>
-    );
 
   return (
     <section className="tarjeta space-y-4 p-5">
@@ -61,49 +37,15 @@ export function EntrarConvenio() {
         <h2 className="text-xl font-extrabold">{t.entrarTitulo}</h2>
         <p className="mt-1 text-sm text-tinta/70">{t.entrarFrase}</p>
       </div>
-
-      <button className="boton-claro w-full" onClick={() => void google()}>
+      <button className="boton-claro w-full" disabled={ocupado} onClick={() => void google()}>
         <LogoGoogle />
         {t.conGoogle}
       </button>
-
-      <div className="flex items-center gap-3 text-xs text-tinta/60">
-        <span className="h-px flex-1 bg-regla" />
-        {t.oCorreo}
-        <span className="h-px flex-1 bg-regla" />
-      </div>
-
-      <form className="space-y-3" onSubmit={(e) => void enviar(e)}>
-        <label className="block">
-          <span className="text-sm font-semibold text-tinta/75">{t.correo}</span>
-          <input className={campo} type="email" autoComplete="email" required value={correo} onChange={(e) => setCorreo(e.target.value)} />
-        </label>
-        <label className="block">
-          <span className="text-sm font-semibold text-tinta/75">{t.clave}</span>
-          <input
-            className={campo}
-            type="password"
-            autoComplete={nueva ? 'new-password' : 'current-password'}
-            minLength={6}
-            required
-            value={clave}
-            onChange={(e) => setClave(e.target.value)}
-          />
-        </label>
-        {error && (
-          <p role="alert" className="text-sm font-semibold text-alerta">
-            {t.errorCuenta(error)}
-          </p>
-        )}
-        <button className="boton w-full" disabled={ocupado}>
-          <LogIn className="size-5" aria-hidden />
-          {nueva ? t.crearCuenta : t.entrar}
-        </button>
-      </form>
-
-      <button className="w-full text-sm font-semibold text-accion underline-offset-4 hover:underline" onClick={() => (setNueva(!nueva), setError(null))}>
-        {nueva ? t.yaTengo : t.noTengo}
-      </button>
+      {error && (
+        <p role="alert" className="text-sm font-semibold text-alerta">
+          {t.errorCuenta(error)}
+        </p>
+      )}
     </section>
   );
 }

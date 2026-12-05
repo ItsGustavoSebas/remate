@@ -59,11 +59,11 @@ Sin servidor, todo queda en el equipo (localStorage) y entre pestañas del mismo
 
 Lo publicado sin señal queda en cola y se sube cuando vuelve la conexión.
 
-Con servidor, los convenios entran con correo y contraseña o con Google (Supabase Auth, flujo PKCE). La casera no tiene cuenta. Las respuestas van a la tabla `respuestas`, donde solo escribe quien inició sesión y representa a ese convenio (tabla `miembros`; en la demo cada cuenta elige su convenio). Para activarlo en Supabase:
+Con servidor, los convenios entran solo con Google (Supabase Auth, flujo PKCE): no hay contraseñas que guardar ni correos que mandar. La casera no tiene cuenta. Las respuestas van a la tabla `respuestas`, donde solo escribe quien inició sesión y representa a ese convenio (tabla `miembros`; en la demo cada cuenta elige su convenio). Para activarlo en Supabase:
 
 1. Authentication → URL Configuration: *Site URL* con el dominio de la app y, en *Redirect URLs*, el dominio y `http://localhost:5181`.
 2. Authentication → Providers → Google: el *Client ID* y el *Client secret* de un cliente OAuth de Google Cloud (tipo «Aplicación web»), con `https://<proyecto>.supabase.co/auth/v1/callback` como URI de redirección autorizada.
-3. Opcional para la demo: desactivar «Confirm email», porque el correo de Supabase sin SMTP propio manda muy pocos por hora.
+3. Authentication → Providers → Email: desactivarlo, para que nadie cree cuentas con correo por la API.
 
 ## Documentos
 

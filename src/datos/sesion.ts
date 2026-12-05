@@ -1,12 +1,12 @@
 /**
- * Cuentas de los convenios (correo y contraseña, o Google), con Supabase Auth.
+ * Cuentas de los convenios: solo con Google (Supabase Auth). Sin contraseñas que guardar ni correos que mandar.
  * La casera no tiene cuenta. Sin servidor (modo local) no hay sesión y la vista del convenio queda abierta.
  */
 import { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './almacen';
 
-/** A qué pantalla volver después de ir a Google o al correo (la vuelta llega a la raíz, sin #). */
+/** A qué pantalla volver después de ir a Google (la vuelta llega a la raíz, sin #). */
 const VOLVER = 'remate:volver';
 
 let sesion: Session | null = null;
@@ -74,21 +74,6 @@ export async function entrarConGoogle(): Promise<Resultado> {
   localStorage.setItem(VOLVER, location.hash || '#/convenio');
   const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: vuelta() } });
   return codigo(error);
-}
-
-export async function entrarConCorreo(correo: string, clave: string): Promise<Resultado> {
-  if (!supabase) return 'sin-servidor';
-  const { error } = await supabase.auth.signInWithPassword({ email: correo.trim(), password: clave });
-  return codigo(error);
-}
-
-/** 'confirmar' si la cuenta queda esperando el enlace del correo. */
-export async function registrarse(correo: string, clave: string): Promise<Resultado | 'confirmar'> {
-  if (!supabase) return 'sin-servidor';
-  localStorage.setItem(VOLVER, location.hash || '#/convenio');
-  const { data, error } = await supabase.auth.signUp({ email: correo.trim(), password: clave, options: { emailRedirectTo: vuelta() } });
-  if (error) return codigo(error);
-  return data.session ? null : 'confirmar';
 }
 
 export async function salir() {

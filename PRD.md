@@ -471,7 +471,7 @@ Puntaje de cada convenio = utilidad del destino (personas 1, animales 0,6, compo
 | Seguridad sanitaria de personas y animales | Reglas duras (22.3), advertencias al convenio y la opción de separar el moho y tomar otra foto |
 | El ordenador solo aprende de lo que ofrece (sesgo de selección): si descarta a un convenio, no se entera de que cambió | Pendiente: ofrecerle de vez en cuando aunque esté por debajo del umbral. Se dice en las preguntas |
 | Fotos de los lotes llenando el teléfono | Miniatura de 360 px. Para aprender se guarda un historial sin fotos (30 días, hasta 1.500 lotes) |
-| Con la clave anónima, cualquiera podía aceptar o rechazar en nombre de un convenio | Los convenios entran con correo o Google. Sus respuestas van a una tabla aparte que solo acepta a quien inició sesión y representa a ese convenio (seguridad a nivel de fila en Supabase). La casera sigue sin cuenta. En la demo cada cuenta elige su convenio; en el mercado lo aprobaría quien administra |
+| Con la clave anónima, cualquiera podía aceptar o rechazar en nombre de un convenio | Los convenios entran con Google. Sus respuestas van a una tabla aparte que solo acepta a quien inició sesión y representa a ese convenio (seguridad a nivel de fila en Supabase). La casera sigue sin cuenta. En la demo cada cuenta elige su convenio; en el mercado lo aprobaría quien administra |
 | La demo perdió la reserva del jurado | El QR abre la vista del convenio: el jurado acepta o rechaza, y en la pantalla grande se ve la cascada y lo que aprende |
 
 ### 22.5 Simulación del ordenador
