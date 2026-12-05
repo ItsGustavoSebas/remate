@@ -30,6 +30,7 @@ Decisiones del 5-dic-2026:
 - `docs/mascota/laboratorio.html`: la mascota con todas sus expresiones (`npm run dev` y `/docs/mascota/laboratorio.html`).
 - `docs/investigacion/notas/destinos-seguros.md`: qué fruta puede ir a qué animal o persona, con fuentes; base de `src/destino/seguridad.ts`.
 - `docs/informe-datos-bolivia.md`: informe de datos de Fernando sobre residuos orgánicos en Bolivia y Santa Cruz.
+- `docs/entrenamiento-ia/`: qué se entrenó de la IA, con qué datos y resultados (`README.md`), y las celdas de Colab explicadas (`celdas-colab.md`).
 - `docs/rubrica.md`: resumen de la rúbrica oficial de la final, con criterios, reglas y desempate.
 - `docs/fuentes.md`: cada cifra con su enlace y si está verificada o es «solo buscador».
 - `docs/propuesta-v1.pdf` (y su `.html`): primera propuesta en el formato de la rúbrica, anterior a las mejoras de voz, vida útil y convenios.

@@ -8,6 +8,7 @@
  * - Hoy: 10 lotes de la última hora, entregados, por recoger y uno que fue a la planta, con ubicación y foto.
  */
 import type { Lote, MotivoRechazo, Producto, Rasgos } from '../tipos.ts';
+import { sinDefectos } from '../tipos.ts';
 import { convenio } from '../destino/convenios.ts';
 import { entrenarOrdenador, opciones, rutaDe, vector, type Ejemplo, type Modelo } from '../destino/ordenador.ts';
 import { vidaUtil } from '../reglas.ts';
@@ -16,21 +17,24 @@ import { GUSTOS, lotesAlAzar } from './simulacion.ts';
 
 const DIAS = 21;
 const POR_DIA = 14;
-const SANA = { verde: 2, punto: 12, madura: 2, pasada: 0, moho: 0 };
-const MADURA = { verde: 0, punto: 3, madura: 11, pasada: 2, moho: 0 };
-const PASADA = { verde: 0, punto: 0, madura: 4, pasada: 12, moho: 0 };
-const MOHO = { verde: 0, punto: 2, madura: 7, pasada: 4, moho: 3 };
+const SANA = { verde: 2, punto: 12, madura: 2, pasada: 0 };
+const MADURA = { verde: 0, punto: 3, madura: 11, pasada: 2 };
+const PASADA = { verde: 0, punto: 0, madura: 4, pasada: 12 };
+// El moho es un defecto aparte, no una etapa: 3 de las 16 frutas lo tienen.
+const CON_MOHO = { verde: 0, punto: 2, madura: 9, pasada: 5 };
+const sanos = sinDefectos();
+const MOHO = { ...sinDefectos(), moho: 3 };
 const HOY_LOTES: Omit<Rasgos, 'hora'>[] = [
-  { producto: 'tomate', kilos: 36, etapas: SANA, dano: 0.05 },
-  { producto: 'banana', kilos: 54, etapas: PASADA, dano: 0.15 },
-  { producto: 'mandarina', kilos: 36, etapas: SANA, dano: 0.04 },
-  { producto: 'banana', kilos: 18, etapas: MADURA, dano: 0.08 },
-  { producto: 'tomate', kilos: 18, etapas: MOHO, dano: 0.25 },
-  { producto: 'mandarina', kilos: 54, etapas: SANA, dano: 0.06 },
-  { producto: 'banana', kilos: 36, etapas: PASADA, dano: 0.18 },
-  { producto: 'tomate', kilos: 54, etapas: MADURA, dano: 0.1 },
-  { producto: 'banana', kilos: 72, etapas: PASADA, dano: 0.2 },
-  { producto: 'tomate', kilos: 36, etapas: SANA, dano: 0.05 },
+  { producto: 'tomate', kilos: 36, etapas: SANA, defectos: sanos, dano: 0.05 },
+  { producto: 'banana', kilos: 54, etapas: PASADA, defectos: sanos, dano: 0.15 },
+  { producto: 'mandarina', kilos: 36, etapas: SANA, defectos: sanos, dano: 0.04 },
+  { producto: 'banana', kilos: 18, etapas: MADURA, defectos: sanos, dano: 0.08 },
+  { producto: 'tomate', kilos: 18, etapas: CON_MOHO, defectos: MOHO, dano: 0.25 },
+  { producto: 'mandarina', kilos: 54, etapas: SANA, defectos: sanos, dano: 0.06 },
+  { producto: 'banana', kilos: 36, etapas: PASADA, defectos: sanos, dano: 0.18 },
+  { producto: 'tomate', kilos: 54, etapas: MADURA, defectos: sanos, dano: 0.1 },
+  { producto: 'banana', kilos: 72, etapas: PASADA, defectos: sanos, dano: 0.2 },
+  { producto: 'tomate', kilos: 36, etapas: SANA, defectos: sanos, dano: 0.05 },
 ];
 const HOY = HOY_LOTES.length;
 const FOTOS: Partial<Record<Producto, string>> = { banana: '/ejemplos/bananas.jpg', tomate: '/ejemplos/tomates.jpg', mandarina: '/ejemplos/mandarinas.jpg' };
@@ -140,7 +144,7 @@ export function generarDemo(ahora = Date.now(), semilla = 2026): Lote[] {
       puesto: lugar.puesto,
       cajas: Math.max(1, Math.round(r.kilos / 18)),
       conteo,
-      vida: vidaUtil(r.etapas),
+      vida: vidaUtil(r.etapas, r.defectos),
       creado,
       foto: hoy ? FOTOS[r.producto]! : '',
       ruta,

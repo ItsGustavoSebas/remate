@@ -1,6 +1,7 @@
 /** Frutas etiquetadas por una persona, guardadas en el teléfono (IndexedDB). */
-import type { Etapa, Producto } from '@/tipos';
+import type { Defecto, Etapa, Producto } from '@/tipos';
 
+/** Versión 2: etapa y defectos por separado. Las de la versión 1 se migran al leer (ver `migrar`). */
 export interface Muestra {
   id: string;
   /** Foto de la que sale: las de una misma foto van todas a entrenar o todas a prueba. */
@@ -9,7 +10,9 @@ export interface Muestra {
   producto: Producto;
   etapa: Etapa;
   etapaRegla: Etapa;
-  /** Recorte de 64 × 64 en JPEG. */
+  defectos: Defecto[];
+  defectosRegla: Defecto[];
+  /** Recorte de 96 × 96 en JPEG (los de la versión 1, de 64 × 64: se reescalan al entrenar). */
   recorte: string;
   quien: string;
   creado: number;
@@ -41,9 +44,28 @@ export async function leerMuestras(): Promise<Muestra[]> {
   const db = await abrir();
   return new Promise((ok, mal) => {
     const r = db.transaction(TABLA).objectStore(TABLA).getAll();
-    r.onsuccess = () => ok(r.result as Muestra[]);
+    r.onsuccess = () => ok((r.result as unknown[]).map(migrar));
     r.onerror = () => mal(r.error);
   });
+}
+
+/** Versión 1 → 2: «moho» era una etapa; ahora es un defecto de una fruta pasada. */
+export function migrar(x: unknown): Muestra {
+  const m = x as Omit<Muestra, 'etapa' | 'etapaRegla' | 'defectos' | 'defectosRegla'> & {
+    etapa: Etapa | 'moho';
+    etapaRegla: Etapa | 'moho';
+    defectos?: Defecto[];
+    defectosRegla?: Defecto[];
+  };
+  const defectos = m.defectos ?? (m.etapa === 'moho' ? ['moho' as const] : []);
+  const defectosRegla = m.defectosRegla ?? (m.etapaRegla === 'moho' ? ['moho' as const] : []);
+  return {
+    ...m,
+    etapa: m.etapa === 'moho' ? 'pasada' : m.etapa,
+    etapaRegla: m.etapaRegla === 'moho' ? 'pasada' : m.etapaRegla,
+    defectos,
+    defectosRegla,
+  };
 }
 
 export async function borrarMuestras() {
@@ -56,7 +78,7 @@ export async function borrarMuestras() {
 }
 
 export function exportar(ms: Muestra[]) {
-  const blob = new Blob([JSON.stringify({ version: 1, muestras: ms })], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ version: 2, muestras: ms })], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `muestras-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`;
@@ -64,7 +86,7 @@ export function exportar(ms: Muestra[]) {
 }
 
 export async function importar(archivo: File): Promise<number> {
-  const datos = JSON.parse(await archivo.text()) as { muestras: Muestra[] };
-  await guardarMuestras(datos.muestras);
+  const datos = JSON.parse(await archivo.text()) as { muestras: unknown[] };
+  await guardarMuestras(datos.muestras.map(migrar));
   return datos.muestras.length;
 }

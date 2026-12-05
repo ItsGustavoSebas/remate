@@ -374,13 +374,16 @@ const Etiqueta = ({ children, ok = false }: { children: ReactNode; ok?: boolean 
   <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold', ok ? 'bg-ok-suave text-ok' : 'bg-accion-suave text-accion')}>{children}</span>
 );
 
-/** El conteo de la caja de ejemplo: 30 mandarinas. Los colores de las etapas solo viven acá, en el análisis. */
+/**
+ * El conteo de la caja de ejemplo: 30 mandarinas. Los colores de las etapas solo viven acá, en el análisis.
+ * Como en la app, el moho no es una etapa sino un defecto: va aparte, en una etiqueta.
+ */
 const CONTEO = [
   { n: 4, nombre: 'Verde', color: 'bg-verde' },
   { n: 18, nombre: 'En punto', color: 'bg-punto' },
-  { n: 6, nombre: 'Madura', color: 'bg-madura' },
-  { n: 2, nombre: 'Con moho', color: 'bg-moho' },
+  { n: 8, nombre: 'Madura', color: 'bg-madura' },
 ];
+const DEFECTOS_CAJA = [{ n: 2, nombre: 'Moho' }];
 
 /**
  * Las pantallas de muestra, en el orden de MOMENTOS: la de la casera y la de quien recibe.
@@ -400,8 +403,15 @@ const PANTALLAS: { casera: () => ReactNode; recibe: () => ReactNode; barraCasera
           ))}
         </div>
         <p className="mt-1.5 text-[11px] text-tinta/70">{CONTEO.map((c) => `${c.n} ${c.nombre}`).join(' · ')}</p>
+        <div className="mt-1.5 flex flex-wrap gap-1">
+          {DEFECTOS_CAJA.map((d) => (
+            <span key={d.nombre} className="rounded-full bg-alerta-suave px-2 py-0.5 text-[11px] font-semibold text-alerta">
+              {d.nombre} · {d.n}
+            </span>
+          ))}
+        </div>
         <div className="mt-3 rounded-xl bg-alerta-suave p-2.5 text-[12px] text-tinta">
-          2 frutas tienen moho. Sácalas de la caja y toma otra foto: así lo demás puede ir a personas o a animales.
+          2 unidades tienen moho. Sácalas de la caja y toma otra foto: así lo demás puede ir a personas o a animales.
         </div>
         <p className="mt-2 text-[12px] text-tinta/70">1 caja · 18 kg · Aguanta unos días</p>
       </>

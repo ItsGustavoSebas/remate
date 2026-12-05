@@ -33,7 +33,7 @@ for (const l of [...lotes].sort((a, b) => a.creado - b.creado)) {
 // La demo cuenta la jerarquía: hoy hay donación a personas, animales y compost, y el moho va a compost.
 const destinos = new Set(hoy.map((l) => convenio(l.aceptadoPor)!.destino));
 assert.deepEqual([...destinos].sort(), ['animales', 'compost', 'personas'], `destinos de hoy: ${[...destinos]}`);
-assert.ok(hoy.filter((l) => l.etapas.moho > 0).every((l) => convenio(l.aceptadoPor)!.destino === 'compost'), 'el moho, a compost');
+assert.ok(hoy.filter((l) => (l.defectos?.moho ?? 0) > 0).every((l) => convenio(l.aceptadoPor)!.destino === 'compost'), 'el moho, a compost');
 
 const ejemplos = ejemplosDe(lotes, ahora, v);
 assert.ok(ejemplos.length > 300, `pocas respuestas para aprender: ${ejemplos.length}`);

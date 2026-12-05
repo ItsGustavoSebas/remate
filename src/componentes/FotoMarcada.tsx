@@ -6,8 +6,9 @@ export const COLOR_ETAPA: Record<Etapa, string> = {
   punto: '#c48600',
   madura: '#a84e05',
   pasada: '#4a2c55',
-  moho: '#56656d',
 };
+/** Moho y podredumbre: aro doble con puntos de este color, para que no dependa solo del color. */
+export const COLOR_MOHO = '#56656d';
 
 /** El mismo rojo de alerta de estilos.css. «Revisar» lleva además línea cortada y «?», no solo color. */
 const ALERTA = '#b3261e';
@@ -23,7 +24,7 @@ interface Props {
   seleccionada?: number | null;
 }
 
-/** La foto con un aro por fruta: color = estado, aro doble = moho, línea cortada = para revisar, cruz = daño. */
+/** La foto con un aro por fruta: color = estado, aro doble = moho o podredumbre, línea cortada = para revisar, cruz = daño, % = superficie manchada. */
 export function FotoMarcada({ foto, ancho, alto, frutas, alTocar, verRegla, seleccionada }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -38,6 +39,8 @@ export function FotoMarcada({ foto, ancho, alto, frutas, alTocar, verRegla, sele
       ctx.drawImage(img, 0, 0, c.width, c.height);
       frutas.forEach((f, i) => {
         const etapa = verRegla ? f.etapaRegla : f.etapa;
+        const defectos = verRegla ? f.defectosRegla : f.defectos;
+        const podrida = defectos.includes('moho') || defectos.includes('podredumbre');
         const x = f.x * escala, y = f.y * escala, r = f.r * escala;
         ctx.save();
         ctx.lineWidth = i === seleccionada ? 9 : 6;
@@ -55,7 +58,8 @@ export function FotoMarcada({ foto, ancho, alto, frutas, alTocar, verRegla, sele
         ctx.stroke();
         ctx.setLineDash([]);
         // Moho: aro doble con puntos, para que no dependa solo del color.
-        if (etapa === 'moho' && !(f.revisar && !f.corregida)) {
+        if (podrida && !(f.revisar && !f.corregida)) {
+          ctx.strokeStyle = COLOR_MOHO;
           ctx.lineWidth = 3;
           ctx.setLineDash([3, 6]);
           ctx.beginPath();
@@ -73,6 +77,18 @@ export function FotoMarcada({ foto, ancho, alto, frutas, alTocar, verRegla, sele
           ctx.strokeStyle = ALERTA;
           ctx.lineWidth = 3.5;
           ctx.stroke();
+        }
+        // Superficie manchada, medida por píxeles: el «cuánto» que acompaña al «qué» de la red.
+        if (f.afectado >= 0.1) {
+          const texto = `${Math.round(f.afectado * 100)}%`;
+          ctx.font = 'bold 20px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#ffffff';
+          ctx.strokeText(texto, x, y + r * 0.62);
+          ctx.fillStyle = '#2a1c12';
+          ctx.fillText(texto, x, y + r * 0.62);
         }
         if (f.revisar && !f.corregida) {
           ctx.fillStyle = ALERTA;

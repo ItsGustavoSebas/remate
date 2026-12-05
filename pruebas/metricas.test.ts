@@ -27,3 +27,22 @@ const c = comparar(clases, reales, pred, ['verde', 'verde', 'madura', 'pasada', 
 assert.equal(c.b, 1); // la red acierta "punto", la regla no
 assert.equal(c.c, 1); // la regla acierta la última "pasada", la red no
 console.log('métricas: todo bien');
+
+// Defectos y calibración
+import { calibrarUmbral, metricaDefecto } from '../src/lab/metricas.ts';
+{
+  const m = metricaDefecto([true, true, false, false], [true, false, true, false]);
+  assert.equal(m.vp, 1);
+  assert.equal(m.fn, 1);
+  assert.equal(m.recall, 0.5);
+  assert.equal(calibrarUmbral([0.9, 0.3, 0.1], [true, true, false]), 0.3, 'baja el umbral hasta ver todo el moho');
+  assert.equal(calibrarUmbral([0.9, 0.6], [true, true]), 0.5);
+  assert.equal(calibrarUmbral([0.2], [false]), null);
+  // Migración de una muestra v1 con moho
+  const { migrar } = await import('../src/lab/muestras.ts');
+  const v2 = migrar({ id: 'a', grupo: 'g', conjunto: 'entrenar', producto: 'mandarina', etapa: 'moho', etapaRegla: 'verde', recorte: '', quien: 'x', creado: 0 });
+  assert.equal(v2.etapa, 'pasada');
+  assert.deepEqual(v2.defectos, ['moho']);
+  assert.deepEqual(v2.defectosRegla, []);
+  console.log('métricas de defectos: todo bien');
+}

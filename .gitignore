@@ -10,6 +10,11 @@ dist
 capturas/
 .vite/
 
+# Configuración local de Claude Code (rutas de esta máquina)
+.mcp.json
+.claude/settings.local.json
+.claude/launch.json
+
 # binarios de skills de terceros: son por plataforma. Cada persona los baja con `npx impeccable install`.
 **/skills/*/scripts/bin/
 # capturas de Playwright de cada revisión
