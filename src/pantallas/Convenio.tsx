@@ -3,7 +3,7 @@ import { Check, Info, LogOut, MapPin, Navigation, Truck, X } from 'lucide-react'
 import { useIdioma } from '@/i18n';
 import { cn, kg } from '@/lib/utils';
 import type { Lote, MotivoRechazo } from '@/tipos';
-import { CONVENIOS, convenio } from '@/destino/convenios';
+import { CONVENIOS, convenio, pagoLote } from '@/destino/convenios';
 import { advertencias } from '@/destino/seguridad';
 import { situacion } from '@/destino/ordenador';
 import { conServidor, guardarLote, registrarRespuesta, useLotes, useOrdenador } from '@/datos/almacen';
@@ -106,7 +106,7 @@ export function Convenio({ seccion = 'todo' }: { seccion?: 'ofertas' | 'recojo' 
       const en = Date.now();
       const respuestas = [...l.respuestas.filter((r) => r.convenio !== actual), { convenio: actual, acepta, en, ...(motivo ? { motivo } : {}) }];
       await guardarLote(
-        acepta ? { ...l, respuestas, estado: 'aceptado', aceptadoPor: actual, aceptadoEn: en, pago: Math.round(l.kilos * yo.precioKg) } : { ...l, respuestas },
+        acepta ? { ...l, respuestas, estado: 'aceptado', aceptadoPor: actual, aceptadoEn: en, pago: pagoLote(yo, l.producto, l.kilos).total } : { ...l, respuestas },
       );
     }
     setRechazando(null);

@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { CausaDescarte, Defecto, Destino, Etapa, EstadoLote, MotivoRechazo, Producto, VidaUtil } from './tipos';
 import { PRODUCTOS } from './tipos';
-import type { RasgoAptitud } from './destino/aptitud';
 import { NOMBRE_PRODUCTO } from './reglas';
+import { bs } from './lib/utils';
 import type { Advertencia, Motivo } from './destino/seguridad';
 import type { NombreRasgo } from './destino/ordenador';
 
@@ -50,9 +50,14 @@ const es = {
     lleno: 'ya llenó su cupo de hoy',
   } satisfies Record<Motivo, string>,
   descartado: 'casi nunca acepta lotes así: no se le ofrece',
-  pago: (bs: number) => (bs > 0 ? `te paga Bs ${bs}` : 'sin pago'),
-  acepta: (p: number) => `acepta ${p} %`,
-  aprendio: (n: number) => (n ? `según ${n === 1 ? '1 respuesta' : `${n} respuestas`}` : 'sin respuestas todavía'),
+  teDeja: (total: number) => `Te deja ${bs(total)}`,
+  desglose: (criador: number, bono: number) =>
+    [criador > 0 ? `${bs(criador)} del convenio` : null, bono > 0 ? `${bs(bono)} de descuento en tu tasa de aseo` : null, criador > 0 ? null : 'constancia de entrega']
+      .filter(Boolean)
+      .join(' + '),
+  recoge: (hora: string) => `Recoge: ${hora}`,
+  siLoBotas: 'Si lo botas: Bs 0',
+  soloSiNo: 'Solo si personas no lo recibe',
   razon: (r: NombreRasgo, signo: 1 | -1, producto: (p: Producto) => string) => {
     if (PRODUCTOS.includes(r as Producto)) return signo > 0 ? `suele aceptar ${producto(r as Producto)}` : `suele rechazar ${producto(r as Producto)}`;
     const textos: Partial<Record<NombreRasgo, [string, string]>> = {
@@ -69,7 +74,7 @@ const es = {
   },
   porQue: 'Por qué este orden',
   explicacion:
-    'Primero las personas, después los animales y al final el compost. Dentro de eso, va primero quien más probablemente acepte un lote así: lo aprende de cada sí, no o silencio.',
+    'Lo que sirve para comer va primero a personas, después a animales y al final al compost. Por cada kilo que no va a la basura, la alcaldía te descuenta de la tasa de aseo, y más si es para personas. Dentro de cada grupo va primero quien más seguro acepta un lote así.',
   pasadaAviso: (n: number) => `${n === 1 ? '1 fruta está pasada' : `${n} frutas están pasadas`}. Si las separas y tomas otra foto, lo demás puede donarse.`,
   confirmar: 'Confirmar y avisar',
   otraFoto: 'Otra foto',
@@ -142,19 +147,6 @@ const es = {
   causas: { quimico: 'Tiene químicos o aceite', 'no-organico': 'Está mezclada con plástico o vidrio', otro: 'Otro motivo' } satisfies Record<CausaDescarte, string>,
   avisoDescarte: 'La cámara no ve químicos: esto lo decides tú. El lote no se ofrece a ningún convenio.',
   descartadoListo: 'Anotado: va al relleno.',
-  aptitudTitulo: 'Lo que dice el modelo',
-  aptitudFrase: (n: number) => `Aprendido de ${n} cajas etiquetadas por personas con experiencia. Las reglas de seguridad mandan sobre el modelo.`,
-  aptitudSugiereDescarte: 'El modelo cree que esto no sirve ni para compost. Si tiene químicos o basura, márcalo abajo.',
-  rasgoAptitud: (r: RasgoAptitud, signo: 1 | -1, valor: number) => {
-    const pct = Math.round(valor * 100);
-    const nombres: Partial<Record<RasgoAptitud, string>> = {
-      verde: 'verde', punto: 'en punto', madura: 'madura', pasada: 'pasada', moho: 'con moho', podredumbre: 'con podredumbre', golpe: 'con golpes',
-      herida: 'con heridas', plaga: 'con bichos', verdeo: 'verdeada', brote: 'brotada', afectado: 'de superficie manchada', dano: 'dañada',
-    };
-    const n = nombres[r];
-    if (!n) return '';
-    return `${pct} % ${n} ${signo > 0 ? '↑' : '↓'}`;
-  },
   vidas: { dias: 'Aguanta unos días', hoy: 'Para hoy', 'no-personas': 'Ya no es para personas' } satisfies Record<VidaUtil, string>,
   producto: (p: Producto, n = 2) => (n === 1 ? NOMBRE_PRODUCTO[p].uno : NOMBRE_PRODUCTO[p].varios),
   leerAnalisis: (conteo: number, p: string, vida: string, convenio: string, pago: string) =>
@@ -235,9 +227,14 @@ const en: Textos = {
     lleno: 'already full for today',
   },
   descartado: 'almost never accepts lots like this: skipped',
-  pago: (bs) => (bs > 0 ? `pays you Bs ${bs}` : 'no payment'),
-  acepta: (p) => `accepts ${p} %`,
-  aprendio: (n) => (n ? `based on ${n === 1 ? '1 answer' : `${n} answers`}` : 'no answers yet'),
+  teDeja: (total) => `You get ${bs(total)}`,
+  desglose: (criador, bono) =>
+    [criador > 0 ? `${bs(criador)} from the partner` : null, bono > 0 ? `${bs(bono)} off your cleaning fee` : null, criador > 0 ? null : 'delivery receipt']
+      .filter(Boolean)
+      .join(' + '),
+  recoge: (hora) => `Pick-up: ${hora}`,
+  siLoBotas: 'If you throw it away: Bs 0',
+  soloSiNo: 'Only if people do not take it',
   razon: (r, signo, producto) => {
     if (PRODUCTOS.includes(r as Producto)) return signo > 0 ? `usually takes ${producto(r as Producto)}` : `usually turns down ${producto(r as Producto)}`;
     const textos: Partial<Record<NombreRasgo, [string, string]>> = {
@@ -254,7 +251,7 @@ const en: Textos = {
   },
   porQue: 'Why this order',
   explicacion:
-    'People first, then animals, compost last. Within that, whoever is most likely to accept a lot like this goes first: it learns from every yes, no or silence.',
+    'Food fit to eat goes to people first, then animals, compost last. For every kilo kept out of the landfill, the city takes it off your cleaning fee, more if it goes to people. Within each group, whoever is most likely to accept a lot like this goes first.',
   pasadaAviso: (n) => `${n === 1 ? '1 fruit is' : `${n} fruits are`} overripe. Set them apart and retake the photo, so the rest can be donated.`,
   confirmar: 'Confirm and notify',
   otraFoto: 'New photo',
@@ -326,19 +323,6 @@ const en: Textos = {
   causas: { quimico: 'It has chemicals or oil', 'no-organico': 'Mixed with plastic or glass', otro: 'Other reason' },
   avisoDescarte: 'The camera cannot see chemicals: you decide this. The lot is not offered to any partner.',
   descartadoListo: 'Noted: it goes to the landfill.',
-  aptitudTitulo: 'What the model says',
-  aptitudFrase: (n) => `Learned from ${n} boxes labeled by experienced people. Safety rules override the model.`,
-  aptitudSugiereDescarte: 'The model thinks this is not even good for compost. If it has chemicals or trash, mark it below.',
-  rasgoAptitud: (r, signo, valor) => {
-    const pct = Math.round(valor * 100);
-    const nombres: Partial<Record<RasgoAptitud, string>> = {
-      verde: 'unripe', punto: 'ripe', madura: 'very ripe', pasada: 'overripe', moho: 'moldy', podredumbre: 'rotten', golpe: 'bruised',
-      herida: 'cut', plaga: 'with bugs', verdeo: 'greened', brote: 'sprouted', afectado: 'spotted surface', dano: 'damaged',
-    };
-    const n = nombres[r];
-    if (!n) return '';
-    return `${pct} % ${n} ${signo > 0 ? '↑' : '↓'}`;
-  },
   vidas: { dias: 'Lasts a few days', hoy: 'Use today', 'no-personas': 'Not for people anymore' },
   producto: (p, n = 2) => (n === 1 ? NOMBRE_PRODUCTO[p].en.replace(/e?s$/, '') : NOMBRE_PRODUCTO[p].en),
   leerAnalisis: (conteo, p, vida, convenio, pago) => `We found ${conteo} ${p}. ${vida}. We recommend ${convenio}, ${pago}. Say confirm or pick another.`,
