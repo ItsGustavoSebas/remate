@@ -587,4 +587,9 @@ export const ay: Textos = {
     n === 1
       ? 'Mä puestox janiw mapankiti: caserax janiw ubicacionap churkiti. «Viaje» listankiwa.'
       : `${n} puesto janiw mapankiti: caseranakax janiw ubicacionap churapkiti. «Viaje» listankiwa.`,
+  hayParaOtros: 'Jichhax utjiwa lotenakax yaqha convenionakataki, jupanak layku jaysta:',
+  aceptadoALas: (h) => `${h} horan katuqata`,
+  sinUbicacionPuesto: "Caserax janiw puestopax kawkinkis uk yatiykiti: qhatun puesto jakhup jiskt'am.",
+  teOfrecenAhora: 'Jichhaw churapxtam: janïraw apañatakïkiti.',
+  verOfertaBoton: 'Lote uñjaña',
 };

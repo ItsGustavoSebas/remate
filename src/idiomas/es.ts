@@ -391,6 +391,11 @@ export const es = {
     n === 1
       ? 'Un puesto no está en el mapa: la casera no compartió su ubicación. Está en la lista de «El viaje».'
       : `${n} puestos no están en el mapa: las caseras no compartieron su ubicación. Están en la lista de «El viaje».`,
+  hayParaOtros: 'Ahora sí hay lotes para otros convenios que representas:',
+  aceptadoALas: (h: string) => `aceptado a las ${h}`,
+  sinUbicacionPuesto: 'La casera no compartió dónde está su puesto: pregunta por el número en el mercado.',
+  teOfrecenAhora: 'Te lo están ofreciendo ahora: todavía no es para recoger.',
+  verOfertaBoton: 'Ver la oferta',
   modoPruebaAviso: 'Modo prueba: lo que aceptes o rechaces queda en este teléfono. A la casera no le llega.',
   volver: 'Volver',
   errorCuenta: (codigo: string) =>

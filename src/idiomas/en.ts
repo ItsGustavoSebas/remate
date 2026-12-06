@@ -381,6 +381,11 @@ export const en: Textos = {
     n === 1
       ? 'One stall is not on the map: the vendor did not share their location. It is in the «The trip» list.'
       : `${n} stalls are not on the map: the vendors did not share their location. They are in the «The trip» list.`,
+  hayParaOtros: 'There are lots right now for other partners you represent:',
+  aceptadoALas: (h) => `accepted at ${h}`,
+  sinUbicacionPuesto: 'The vendor did not share where the stall is: ask for the number at the market.',
+  teOfrecenAhora: 'It is being offered to you now: not for pickup yet.',
+  verOfertaBoton: 'See the offer',
   modoPruebaAviso: 'Test mode: what you accept or decline stays on this phone. The vendor does not get it.',
   volver: 'Back',
   errorCuenta: (codigo) =>

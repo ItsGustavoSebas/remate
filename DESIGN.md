@@ -598,7 +598,13 @@ la cuenta con «Salir» y la pantalla del escenario. El convenio elegido vive en
 
 **Recojo:** en la PC, el mapa grande a la izquierda (esquinas de 28 px, sombra flotante) y a la derecha **«El viaje»**
 (madera tostada): los kilos juntados en grande con su barra hasta el mínimo («Ya vale el viaje»), los puestos con sus
-kilos y «Cómo llegar», el horario de recojo, el cupo y lo aprendido. En el celular, el mapa y debajo «El viaje».
+kilos, el horario de recojo, el cupo y lo aprendido. En el celular, el mapa y debajo «El viaje».
+**Tocar un punto del mapa** (o la fila del puesto) despliega ese puesto en «El viaje»: sus lotes (foto, qué y cuánto,
+cajas y a qué hora se aceptó) y «Cómo llegar» (si la casera compartió su ubicación; si no, qué hacer). El punto elegido
+se resalta y el mapa va hacia él. Un punto de «Te ofrecen» lleva a la oferta. Debajo del mapa, cuántos puestos no
+están en él (sin ubicación). Lo aceptado entra aunque el lote sea de ayer (48 h); el cupo de hoy cuenta por la hora
+en que se aceptó.
+- Sin ofertas, si otros convenios que representa sí tienen, lo dice y se cambia con un toque.
 
 **Resumen («Tu _semana_.»):** en la PC, dos columnas. A la izquierda, los kilos recibidos en grande (y lo que dejó a
 las caseras, si paga) con tres notas (cuántos aceptó, a qué hora llegan las ofertas, cuántos se le pasaron) y los

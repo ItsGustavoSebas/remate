@@ -310,6 +310,19 @@ html { scrollbar-gutter: stable; }
 .pin-recojo[data-tipo='ofrecido'] span {
   color: var(--color-accion);
 }
+/* El puesto elegido (en el mapa o en «El viaje»): más grande y con un borde en tinta. */
+.pin-recojo[data-elegido='true'] > div {
+  transform: rotate(-45deg) scale(1.2);
+  outline: 3px solid var(--color-tinta);
+  outline-offset: 2px;
+}
+.pin-recojo:focus-visible {
+  outline: none;
+}
+.pin-recojo:focus-visible > div {
+  outline: 3px solid var(--color-tinta);
+  outline-offset: 2px;
+}
 .pin-recojo[data-tipo='entregado'] > div {
   background: var(--color-ok);
 }

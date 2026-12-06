@@ -581,4 +581,9 @@ export const gn: Textos = {
     n === 1
       ? 'Peteï puesto mbaeti oï mapa pe: casera mbaeti ohechauka kiape oï. Oï «Viaje» lista pe.'
       : `${n} puesto mbaeti oï mapa pe: casera reta mbaeti ohechauka kiape oï. Oï «Viaje» lista pe.`,
+  hayParaOtros: 'Kuae ramo oï lote ambue convenio reta peguarä, nde reïvae irere:',
+  aceptadoALas: (h) => `reipota ${h} pe`,
+  sinUbicacionPuesto: 'Casera mbaeti ohechauka kiape oï ipuesto: eporandu puesto número mercado pe.',
+  teOfrecenAhora: 'Omee ndeve kuae ramo: mbaeti gueteri reeka vaerä.',
+  verOfertaBoton: 'Emaë lote',
 };

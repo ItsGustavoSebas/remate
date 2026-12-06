@@ -583,4 +583,9 @@ export const qu: Textos = {
     n === 1
       ? 'Huk puesto mana mapapi kanchu: caseraqa mana maypichus kasqanta willarqachu. «Puriy» nisqaq listanpi kashan.'
       : `${n} puesto mana mapapi kanchu: caserakunaqa mana maypichus kasqankuta willarqankuchu. «Puriy» nisqaq listanpi kashanku.`,
+  hayParaOtros: 'Kunanqa rantisqayki huk conveniokunapaq lotekuna kanña:',
+  aceptadoALas: (h) => `${h}pi chaskisqa`,
+  sinUbicacionPuesto: 'Caseraqa mana puestonpa maypichus kasqanta willarqachu: mercadopi numeronmanta tapukuy.',
+  teOfrecenAhora: 'Kunan quykushasunki: manaraq apanapaqchu.',
+  verOfertaBoton: 'Quykusqata qhaway',
 };

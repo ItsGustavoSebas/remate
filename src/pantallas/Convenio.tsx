@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ChevronDown, ChevronRight } from 'lucide-react';
 import { DoodleIcon } from '@oreo-design/doodle-icons';
 import { useIdioma } from '@/i18n';
 import { bs, cn, kg } from '@/lib/utils';
@@ -48,7 +48,16 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
   const [abierta, setAbierta] = useState(false);
   const [hecho, setHecho] = useState<{ acepta: boolean; puesto: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // El puesto elegido en el recojo (tocando su punto en el mapa o su fila en «El viaje»).
+  const [puestoSel, setPuestoSel] = useState<string | null>(null);
   const esPC = usePC();
+  // Elegido desde el mapa: que su fila se vea (en el celular, «El viaje» queda debajo del mapa).
+  useEffect(() => {
+    if (!puestoSel) return;
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // En la PC «El viaje» está al lado del mapa; en el celular, debajo: ahí la fila sube hasta arriba.
+    document.getElementById(`puesto-${puestoSel}`)?.scrollIntoView({ block: matchMedia('(min-width: 1024px)').matches ? 'nearest' : 'start', behavior: quieto ? 'auto' : 'smooth' });
+  }, [puestoSel]);
   const v = ventana();
   // En el celular, la oferta abierta lleva su propia barra de acción: la cápsula se esconde.
   useModoTarea(abierta && !esPC && seccion === 'ofertas');
@@ -159,10 +168,10 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
   // Por recoger: lo aceptado y todavía no entregado, de las últimas 48 horas.
   const porRecoger = aceptados.filter(({ l, s }) => s.estado === 'aceptado' && ahora - aceptadoEn(l, s) < 48 * 3600_000);
   const kgPorRecoger = porRecoger.reduce((a, { l }) => a + l.kilos, 0);
-  const porPuesto = new Map<string, { kilos: number; lugar?: Lote['ubicacion'] }>();
-  for (const { l } of porRecoger) {
-    const previo = porPuesto.get(l.puesto);
-    porPuesto.set(l.puesto, { kilos: (previo?.kilos ?? 0) + l.kilos, lugar: previo?.lugar ?? l.ubicacion });
+  const porPuesto = new Map<string, { kilos: number; lugar?: Lote['ubicacion']; lotes: { l: Lote; s: Situacion }[] }>();
+  for (const x of porRecoger) {
+    const previo = porPuesto.get(x.l.puesto);
+    porPuesto.set(x.l.puesto, { kilos: (previo?.kilos ?? 0) + x.l.kilos, lugar: previo?.lugar ?? x.l.ubicacion, lotes: [...(previo?.lotes ?? []), x] });
   }
   const puntos: Punto[] = [...porRecoger.map(({ l }) => ({ lote: l, tipo: 'recoger' as const })), ...ofrecidos.map(({ l }) => ({ lote: l, tipo: 'ofrecido' as const }))];
 
@@ -227,7 +236,7 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
         <Titular partes={t.titularRecojo} bajada={t.fraseRecojo} />
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-10">
           <div>
-            <MapaPuntos puntos={puntos} />
+            <MapaPuntos puntos={puntos} elegido={puestoSel} alElegir={(p) => setPuestoSel(p)} />
             {/* El mapa solo muestra los puestos con la ubicación del teléfono de la casera: los demás, en la lista. */}
             {[...porPuesto.values()].some((p) => !p.lugar) && (
               <p className="mt-3 flex items-start gap-2 text-[15px] text-tinta/80">
@@ -254,32 +263,48 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
               <ul className="border-t border-tinta/10">
                 {[...porPuesto.entries()]
                   .sort((a, b) => a[0].localeCompare(b[0], 'es', { numeric: true }))
-                  .map(([puesto, { kilos, lugar }]) => (
-                    <li key={puesto} className="flex min-h-16 items-center justify-between gap-3 border-b border-tinta/10 py-2 last:border-b-0">
-                      <span className="flex min-w-0 items-center gap-2">
-                        <DoodleIcon name="map-pin" size={22} className="shrink-0" />
-                        <span className="min-w-0">
-                          <span className="block text-[17px] font-semibold">
-                            {t.puesto} {puesto}
-                          </span>
-                          <span className="block text-[15px] text-tinta/70 tabular-nums">
-                            {kg(kilos)}
-                            {!lugar && ` · ${t.sinUbicacion}`}
-                          </span>
-                        </span>
-                      </span>
-                      {lugar && (
-                        <a
-                          className="boton-vivo boton-secundario min-h-12 shrink-0 px-4 text-[15px]"
-                          href={`https://www.google.com/maps/dir/?api=1&destination=${lugar.lat},${lugar.lng}&travelmode=driving`}
-                          target="_blank"
-                          rel="noreferrer"
+                  .map(([puesto, { kilos, lugar, lotes }]) => {
+                    const abierto = puestoSel === puesto;
+                    return (
+                      <li
+                        key={puesto}
+                        id={`puesto-${puesto}`}
+                        className={cn('scroll-mt-24 border-b border-tinta/10 last:border-b-0', abierto && '-mx-3 rounded-2xl border-b-0 bg-hoja/60 px-3 ring-1 ring-tinta/15')}
+                      >
+                        <button
+                          aria-expanded={abierto}
+                          onClick={() => setPuestoSel(abierto ? null : puesto)}
+                          className="flex min-h-16 w-full items-center gap-2 py-2 text-left"
                         >
-                          {t.comoLlegar}
-                        </a>
-                      )}
-                    </li>
-                  ))}
+                          <DoodleIcon name="map-pin" size={22} className="shrink-0" />
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[17px] font-semibold">
+                              {t.puesto} {puesto}
+                            </span>
+                            <span className="block text-[15px] text-tinta/70 tabular-nums">
+                              {kg(kilos)}
+                              {!lugar && ` · ${t.sinUbicacion}`}
+                            </span>
+                          </span>
+                          <ChevronDown className={cn('size-5 shrink-0 text-tinta/70 transition-transform motion-reduce:transition-none', abierto && 'rotate-180')} aria-hidden />
+                        </button>
+                        {abierto && <DetallePuesto lotes={lotes} lugar={lugar} actual={actual} />}
+                      </li>
+                    );
+                  })}
+                {/* Un punto de «Te ofrecen» elegido en el mapa: no está para recoger, pero se puede ir a la oferta. */}
+                {puestoSel && !porPuesto.has(puestoSel) && ofrecidos.some(({ l }) => l.puesto === puestoSel) && (
+                  <li id={`puesto-${puestoSel}`} className="-mx-3 mt-2 scroll-mt-24 rounded-2xl bg-hoja/60 px-3 py-3 ring-1 ring-tinta/15">
+                    <p className="flex items-center gap-2 text-[17px] font-semibold">
+                      <DoodleIcon name="map-pin" size={22} className="shrink-0" />
+                      {t.puesto} {puestoSel}
+                    </p>
+                    <p className="mt-1 pl-8 text-[15px] text-tinta/80">{t.teOfrecenAhora}</p>
+                    <a href="#/convenio" className="boton-vivo boton-principal mt-3 ml-8 min-h-12 px-5 text-[15px]">
+                      {t.verOfertaBoton}
+                    </a>
+                  </li>
+                )}
               </ul>
             )}
             <div className="mt-2 space-y-1 border-t border-tinta/25 pt-3 text-[15px] text-tinta/80">
@@ -348,6 +373,11 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
     </p>
   );
 
+  const otrosConOfertas = disponibles
+    .filter((c) => c.id !== actual)
+    .map((c) => ({ c, n: conSit.filter(({ s }) => s.estado === 'ofrecido' && s.convenio === c.id).length }))
+    .filter(({ n }) => n > 0);
+
   // Sin ofertas: una sola columna centrada (el titular, la confirmación si recién respondió, el dibujo y qué va a
   // pasar). Nada a la izquierda mezclado con algo centrado.
   if (ofrecidos.length === 0)
@@ -357,6 +387,19 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
         <Titular partes={t.titularOfertas} bajada={t.fraseConvenio} centrado />
         {(errorCuenta || confirmacion) && <div className="mt-6 w-full space-y-3">{errorCuenta}{confirmacion}</div>}
         <Vacio />
+        {/* Una oferta le aparece solo al convenio al que le toca. Si representa a otros que sí tienen, se lo decimos. */}
+        {otrosConOfertas.length > 0 && (
+          <div className="mt-8 w-full border-t border-tinta/10 pt-6">
+            <p className="text-[17px] text-tinta/80">{t.hayParaOtros}</p>
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              {otrosConOfertas.map(({ c, n }) => (
+                <button key={c.id} onClick={() => elegirConvenio(c.id)} className="boton-vivo boton-secundario min-h-12 px-5 text-[15px]">
+                  {c.nombre} · {t.ofertasN(n)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
     );
 
@@ -614,8 +657,51 @@ function Detalle({
   );
 }
 
+/**
+ * Un puesto desplegado en «El viaje»: sus lotes (foto, qué y cuánto, cajas y a qué hora se aceptó) y «Cómo llegar»
+ * (si la casera compartió su ubicación; si no, qué hacer).
+ */
+function DetallePuesto({ lotes, lugar, actual }: { lotes: { l: Lote; s: Situacion }[]; lugar?: Lote['ubicacion']; actual: string }) {
+  const { t } = useIdioma();
+  return (
+    <div className="space-y-3 pb-4 pl-8">
+      <ul className="space-y-2.5">
+        {lotes.map(({ l, s }) => {
+          const en = s.pasos.find((p) => p.convenio === actual && p.acepta)?.en ?? l.aceptadoEn ?? l.creado;
+          return (
+            <li key={l.id} className="flex items-center gap-3">
+              <img src={l.foto} alt="" width={48} height={48} loading="lazy" decoding="async" className="size-12 shrink-0 rounded-xl object-cover ring-1 ring-tinta/10" />
+              <span className="min-w-0">
+                <span className="block text-[17px] font-semibold">
+                  <span className="capitalize">{t.producto(l.producto, l.conteo)}</span> · <span className="tabular-nums">{kg(l.kilos)}</span>
+                </span>
+                <span className="block text-[15px] text-tinta/70">
+                  {t.cajas(l.cajas)} · <span className="whitespace-nowrap tabular-nums">{t.aceptadoALas(hora(en))}</span>
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {lugar ? (
+        <a
+          className="boton-vivo boton-principal min-h-12 w-full px-5 text-[15px]"
+          href={`https://www.google.com/maps/dir/?api=1&destination=${lugar.lat},${lugar.lng}&travelmode=driving`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {t.comoLlegar}
+          <ArrowUpRight className="size-5" aria-hidden />
+        </a>
+      ) : (
+        <p className="text-[15px] text-tinta/80">{t.sinUbicacionPuesto}</p>
+      )}
+    </div>
+  );
+}
+
 /** El mapa no se rehace en cada tic del reloj: solo cuando cambian los lotes o su tipo. */
-function MapaPuntos({ puntos }: { puntos: Punto[] }) {
+function MapaPuntos({ puntos, elegido, alElegir }: { puntos: Punto[]; elegido: string | null; alElegir: (puesto: string) => void }) {
   const clave = puntos.map((p) => `${p.lote.id}:${p.tipo}`).join(',');
   const estables = useMemo(() => puntos, [clave]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
@@ -623,6 +709,8 @@ function MapaPuntos({ puntos }: { puntos: Punto[] }) {
       puntos={estables}
       alto="h-72 sm:h-96 lg:h-[560px]"
       className="rounded-[28px] border-0 shadow-[var(--sombra-flotante)] ring-1 ring-tinta/10"
+      elegido={elegido}
+      alElegir={alElegir}
     />
   );
 }
