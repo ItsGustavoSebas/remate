@@ -1,6 +1,6 @@
 ---
 name: Cajón de madera, con lo dibujado a mano de Margen
-description: App de trabajo para el cierre del Abasto. Fondo de pino, botones color nogal y tinta de madera oscura; lo único de color es el análisis de la fruta. Encima, lo dibujado a mano de la plantilla Margen (dibujos de Open Doodles y propios del equipo, íconos a lápiz, el subrayado y las notas a mano) en tonos de madera, y una mascota mandarina que acompaña los estados.
+description: App de trabajo para el cierre del Abasto. Fondo de pino, botones color nogal y tinta de madera oscura; lo único de color es el análisis de la fruta. Encima, lo dibujado a mano de la plantilla Margen (dibujos de Open Doodles y propios del equipo, íconos a lápiz, el subrayado y las notas a mano) en tonos de madera. Sin mascota: se ilustra con dibujos propios del equipo.
 colors:
   papel: "#f6efe3"
   hoja: "#fffcf6"
@@ -67,14 +67,22 @@ components:
 > que el equipo preparó para la hackathon: los dibujos de Open Doodles, los íconos a lápiz,
 > el subrayado y las notas a mano, pintados con los tonos de la madera. La paleta original de
 > Margen (crema y amarillo) **no se usa**: la portada lleva su propia versión en madera (kraft,
-> ver «La portada»). La mascota usa **el motor de Soyi** (GranoScan) con otro personaje, una
-> mandarina; por ahora no está en ninguna pantalla. Soyi y la paleta «Cosecha» no se usan.
+> ver «La portada»). **No hay mascota:** la mandarina con el motor de Soyi se descartó el 6-dic-2026;
+> donde iba, va un dibujo propio o nada. Soyi y la paleta «Cosecha» no se usan.
 
-**Dos mundos, un mismo material.** La **portada** (`src/portada/`, dentro de `.margen`) es para
-mirar: kraft, titulares grandes en Geist, dibujos y aire. **La app** (todo lo demás) es para
-trabajar: «Cajón de madera», Archivo, letra grande y un botón nogal. Comparten la tinta, la hoja
-y lo dibujado a mano. Una pantalla nueva de la app **no** toma los colores ni las piezas grandes
-de la portada.
+**Un mundo para lo que ve la casera (cambiado el 6-dic-2026).** La **portada**, la vista **«Entrar»** y
+**toda la app de la casera** van en el mundo de la portada (`.margen`): kraft, titulares en Geist con una
+palabra subrayada a mano, la trama en movimiento detrás del titular, los botones vivos (`.boton-principal`
+y `.boton-secundario` con `.boton-vivo`), los íconos a mano (`DoodleIcon`) y los dibujos propios. Así lo
+pidió el equipo: la app tiene que sentirse la misma que la landing.
+
+Antes, esta sección separaba «dos mundos» y decía que una pantalla de la app no tomaba las piezas de la
+portada. **Esa regla fue el error:** con ella, el primer rediseño de la casera salió en «Cajón de madera»
+(Archivo, botón nogal, sin subrayado, sin trama, sin el hover) y se sintió de otro producto.
+
+**Siguen en «Cajón de madera», hasta que se pasen:** el convenio, el escenario, la economía y el
+laboratorio. Lo que no cambia en ningún mundo: los colores de las etapas solo dentro del análisis,
+`alerta` y `ok` para los estados, 48 px y el texto con su palabra.
 
 ## Overview
 
@@ -83,9 +91,8 @@ de la portada.
 Una herramienta de trabajo para el cierre del mercado, que la casera usa de pie, con una mano
 y con poca luz o al sol. Se ve como el cajón de madera donde viaja la fruta: fondo de pino,
 botones color nogal y letras grandes. Lo único que tiene color es lo que la app vio en la
-fruta. En los márgenes, alguien dejó un dibujo o una nota a lápiz. Y, cuando se sume, una
-mandarina con cara acompaña lo que está pasando: revisa la caja, se pone feliz cuando un
-convenio acepta y se duerme cuando no hay nada.
+fruta. En los márgenes (la primera vez, una pantalla vacía, el aviso de que salió), alguien dejó un
+dibujo a lápiz.
 
 **Key Characteristics:**
 
@@ -98,7 +105,6 @@ convenio acepta y se duerme cuando no hay nada.
   suben desde abajo (`Hoja`).
 - **Lo dibujado a mano va al margen.** Un dibujo o una nota por pantalla como mucho, nunca
   encima de un dato.
-- **La mascota acompaña estados**, no decora (ver «La mascota»).
 
 ## Colors
 
@@ -137,7 +143,8 @@ pantalla.
   `h1`, `h2` y `h3`).
 - **Texto:** Geist (`font-texto`), 16 px como mínimo. Las cifras que se comparan llevan
   `tabular-nums`.
-- **Ceja:** la etiqueta chica en mayúsculas encima de un bloque (`.ceja`).
+- **Ceja:** la etiqueta chica en mayúsculas (`.ceja`). **No va encima de un titular** (`impeccable` lo prohíbe: el
+  titular se sostiene solo); en la casera, el puesto que iba ahí pasó a la cabecera.
 - **A mano:** Kalam (`font-mano`), solo para una nota corta al lado de un dibujo, con su
   flechita (`NotaAMano`). Nunca va en un titular, un botón ni un dato.
 
@@ -145,9 +152,9 @@ Las fuentes viven en `public/fuentes/`. Kalam tiene licencia OFL (`public/fuente
 
 ### Named Rules
 
-**La regla del subrayado.** Un titular grande, como el del escenario o el de una pantalla
-vacía, puede llevar **una** palabra subrayada a mano (`Subrayado`): la que dice lo que importa.
-Nunca va en el cuerpo, en un botón ni en una pantalla de trabajo llena de datos.
+**La regla del subrayado.** El titular de cada pantalla de la casera (y de la portada) lleva **una**
+palabra subrayada a mano (`Subrayado`): la que dice lo que importa («Toma la _foto_ de tu caja»). Nunca va
+en el cuerpo, en un botón ni encima de un dato.
 
 ## Lo dibujado a mano
 
@@ -199,45 +206,24 @@ siguen en `lucide-react`.
 **La regla del margen.** Un dibujo vive al margen de lo que se lee. Nunca tapa un dato, un
 aro de la foto ni un botón.
 
-**Uno por pantalla.** Cada pantalla lleva como mucho un dibujo **o** la mascota, nunca los dos.
+**Uno por pantalla.** Cada pantalla lleva como mucho un dibujo.
 
-**Dónde sí:** el escenario, las pantallas vacías («todavía no hay lotes») y el cierre del día.
+**Dónde sí:** el escenario, la primera vez (el puesto), las pantallas vacías («todavía no hay lotes»),
+la cámara cuando no abre y el aviso de que el lote salió.
 **Dónde no:** la cámara, el resultado del análisis, las tarjetas de lote, los formularios y
 el laboratorio.
 
 **El dibujo mira a la acción.** Si se mueve hacia un lado, ese lado es el del botón (se da
 vuelta con `-scale-x-100`).
 
-## La mascota
+## Sin mascota
 
-Es una mandarina con su cabito y una hoja, con dos ojos y sin boca. Se mueve con el motor de
-Soyi (BoopFace). **Las reglas completas están en `.agents/rules/mascota.md`.** El nombre está
-por elegir (`NOMBRE_DE_LA_MASCOTA` en `src/lib/mascota.ts`).
-
-```tsx
-import { MascotaViva } from '@/componentes/mascota/MascotaViva';
-
-<MascotaViva lado={140} alListo={(m) => m.pedir('lupa', { sinFin: true })} />
-```
-
-**Cuándo aparece (propuesta, todavía no está en las pantallas):**
-
-| Momento                                       | Expresión            |
-| --------------------------------------------- | -------------------- |
-| Corre el análisis de la foto                  | `lupa`, sin fin      |
-| La foto no sirve (poca luz, movida)           | `triste`, con el aviso |
-| El lote se confirmó o un convenio lo aceptó   | `feliz`, una vez     |
-| Un lote espera respuesta del convenio         | `atento`, sin fin    |
-| Llegó un lote nuevo (pantalla del convenio)   | `sorpresa`           |
-| Mis lotes vacío                               | `dormido`, sin fin   |
-| La tocan                                      | `boop` (lo pone el motor) |
-| Cierre del pitch en el escenario              | `corazon` (solo ahí) |
-
-En la portada no se usa: cada escena lleva un dibujo, casi todos propios del equipo.
-
-**La regla de la fruta de verdad.** Cuando los aros del análisis están a la vista, la mascota
-se va. Su naranja no compite con los colores de las etapas: la mascota revisa la caja
-**antes** del resultado, no al lado.
+La mandarina con el motor de Soyi se **descartó el 6-dic-2026**. Ninguna pantalla la lleva. Donde una
+pantalla necesita compañía (la primera vez, un vacío, «Avisamos a…»), va un dibujo propio del equipo
+(`DibujoAbierto`) o nada. Si el dibujo no existe, se escribe su prompt (como los de
+`recursos/doodles/FALTAN.md`), el equipo lo genera y se vectoriza con `vectorizar.mjs`; mientras tanto se
+reusa uno de los propios. El código de la mascota (`src/componentes/mascota/`, `src/lib/mascota.ts`,
+`docs/mascota/`) queda sin uso.
 
 ## La portada
 
@@ -253,18 +239,19 @@ madera**: kraft de fondo y la tinta y la hoja de la app. Sus colores viven en `.
 
 - `crema` `#f3e8d6` (kraft), `boton-suave` `#e8d9c2` y las franjas en `tinta`.
 - **Cada público tiene su tono, de la misma madera y distinto por la luz:** `casera` `#f1dfb6`
-  (paja clara) y `recibe` `#dfc596` (madera tostada). Pintan sus bloques, sus puertas, sus rayitas
+  (paja clara) y `recibe` `#dfc596` (madera tostada). Pintan sus bloques, sus tarjetas de «Entrar», sus rayitas
   y el acento de los dibujos. Con `tinta/70` como piso pasan AA (5,3:1 y 4,7:1). No usar dos
   tonos opuestos (durazno y verde): se leen como semáforo y no combinan con el kraft.
 - Los colores de las etapas solo aparecen dentro de la pantalla de muestra del análisis.
 - **Titulares en Geist 500 muy juntos** (`.titular`, tracking `-0.04em`), no en Archivo: la portada
   es la parte que se mira. Una palabra subrayada a mano por titular.
-- **Sin mascota por ahora**: cada escena lleva un dibujo.
-- **Los botones** (`.boton-vivo` en `estilos.css`): al pasar el mouse suben 3 px y, mientras siguen en el
-  aire, su fondo tiembla con el mismo filtro que los dibujos (`temblor`), como trazado a mano; el texto
+- **Sin mascota**: cada escena lleva un dibujo.
+- **Los botones** (`.boton-vivo` en `estilos.css`): al pasar el mouse suben 2 px y, mientras siguen en el
+  aire, su fondo tiembla como trazado a mano, con `temblor-suave` (la mitad de intenso y más lento que el `temblor` de
+  los dibujos: es un gesto que se repite en cada hover); el texto
   queda quieto (el fondo va en una capa propia, `::before`, y solo ella lleva el filtro). Al sacar el mouse bajan y quedan quietos; en el celular, lo mismo mientras el dedo está
   apoyado. Se probaron una sombra, un contorno a lápiz, un temblor de una vez y un vaivén: no
-  convencieron. Lo llevan las puertas, la cápsula, los de «Las dos historias», los del cierre y el ▶.
+  convencieron. Lo llevan los «Entrar», las tarjetas de la vista «Entrar», los de «Las dos historias» y el ▶.
 - **Los dibujos caen a su lugar** la primera vez que se ven (`entrada` en `DibujoAbierto`, la animación
   `caer`): bajan 90 px inclinados, se pasan apenas y se asientan con un solo rebote suave, en 0,9 s. En la entrada, quien
   recibe cae 150 ms después de la casera. Al bajar, cada uno cae cuando ya está bien adentro de la
@@ -276,18 +263,19 @@ madera**: kraft de fondo y la tinta y la hoja de la app. Sus colores viven en `.
   movimiento» y parada fuera de la vista.
 - **Texto:** lo secundario va en `tinta/80` (en la app el piso es `/70`) y nada que se lea baja de
   15 px, salvo dentro de los celulares de muestra.
-- **Las piezas de cada lado** (las puertas, los bloques de «Las dos historias», el fondo del
+- **Las piezas de cada lado** (las tarjetas de «Entrar», los bloques de «Las dos historias», el fondo del
   recorrido) llevan un borde fino (`ring-1 ring-tinta/10`): la paja sola casi no se separa del kraft.
-- **Cada lado lleva su color en su botón**, en toda la página: las puertas, «Las dos historias» y el
+- **Cada lado lleva su color en su botón**, en toda la página: las tarjetas de «Entrar», «Las dos historias» y el
   cierre.
 - **El logo** (`Logo` y `Simbolo` en `Cabecera.tsx`): el garabato de la plantilla Margen con el nombre
   en texto vivo. Se probaron un cajón con fruta dibujado a mano (`recursos/doodles/logo-remate.*`,
   guardado sin uso) y el nombre con un trazo a mano que temblaba debajo (robaba la atención); se
   volvió al garabato (también se probó convertirlo en una «R»). La pestaña del navegador lleva el mismo garabato (`public/marca/favicon.svg`, en tinta y en crema si la
   pestaña está en modo oscuro). La app instalada sigue con su ícono (`public/icono.svg`, en el manifiesto).
-- **La cabecera** tiene «Entrar» como enlace, igual que las secciones: lleva a la entrada de los
-  convenios con Google (`#/convenio`) y, con la sesión iniciada, dice «Mis ofertas». «Probar la app»
-  va en `boton-suave`: ninguno de los dos compite con las dos puertas.
+- **Un solo «Entrar»** en toda la portada, y siempre lleva a la vista «Entrar» (`#/entrar`, abajo), donde
+  se elige el lado: en la cabecera (en `boton-suave`), en la entrada y en el cierre (`BotonEntrar`, en
+  tinta y con el borde de abajo de las puertas; sobre la franja oscura, en crema). Antes había una
+  puerta por lado en la entrada y dos mitades en el cierre: con el selector, eran el mismo paso repetido.
   Sus enlaces: «La demo» (el video del funcionamiento), «El recorrido» (cómo funciona), «A dónde
   va» y «Preguntas». Cuando flota, la cápsula es del ancho de su contenido (nombre completo desde 1024 px, enlaces y
   botón, sin huecos).
@@ -296,8 +284,8 @@ madera**: kraft de fondo y la tinta y la hoja de la app. Sus colores viven en `.
 
 Secciones, en orden:
 
-1. **Entrada, centrada:** el titular, la bajada y dos **puertas** del mismo peso («Vendo en el
-   mercado» a `#/` y «Quiero recibir fruta» al formulario). A los costados, un dibujo por lado:
+1. **Entrada, centrada:** el titular, la bajada (un renglón para cada lado) y un solo **«Entrar»**
+   (`BotonEntrar`, al selector). A los costados, un dibujo por lado:
    `casera-puesto` (la casera) y `recibe-cajas` (quien recibe, espejado para que camine hacia el
    centro). Nada de texto a un lado e imagen al otro.
 2. **La demo** (`#video`): el video del funcionamiento, `VIDEO` en `Portada.tsx`. Mientras sea
@@ -314,10 +302,19 @@ Secciones, en orden:
    si paga, «Recibe» y «Nunca», en dos renglones; el resto de las reglas va en «Ver reglas», que se
    abre en su columna. Los textos salen de `seguridad.ts`, `i18n.tsx` y el PRD §22.3.
 6. **Preguntas** en dos grupos: «Si vendes» y «Si recibes», con el dibujo de los dos conversando.
-7. **Cierre:** centrado y sin dibujo. El titular y dos mitades con la misma forma (título, una
-   frase y una sola acción): «Probar la app» para quien vende y **«Entrar con Google»** para
-   quien recibe (`EntradaRecibe`; con la sesión iniciada, «Ver mis ofertas», y sin servidor, «Ver las
-   ofertas»). Debajo, «Convenios de ejemplo, sin contacto».
+7. **Cierre:** centrado y sin dibujo, en la franja oscura. El titular, un renglón para cada lado y el
+   mismo «Entrar», en crema. Debajo, «Convenios de ejemplo, sin contacto».
+
+**«Entrar»** (`src/portada/Entrar.tsx`, `#/entrar`): la puerta entre la portada y la app, en el mundo
+de la portada porque todavía no se eligió lado. El titular «¿Cómo entras?» y dos tarjetas del mismo
+peso, cada una con su dibujo (`casera-puesto`, `recibe-cajas` espejado: los dos miran al centro), su
+color (55 % con `hoja`, como «Las dos historias»), un título, un renglón y una sola acción en una
+píldora clara. Toda la tarjeta es el botón (`.boton-vivo`) y lleva directo al lado que corresponde:
+- **«Entrar como casera»** → la cámara (`#/`), «Entrar sin cuenta»: solo pide el número de puesto.
+- **«Entrar como convenio»** → «Entrar con Google» y de vuelta a sus ofertas. Con la sesión iniciada,
+  «Ver mis ofertas» y con qué correo entró; sin servidor, «Ver las ofertas».
+
+Se usan las palabras de toda la página: «casera» y «convenio» (no «comerciante» ni «comprador»).
 
 **La portada no lleva fotos reales:** todo es dibujado. «Preguntas» lleva a la casera y quien
 recibe conversando (`conversan`), con el acento partido: el delantal en `casera` y el chaleco en
@@ -346,8 +343,8 @@ de trabajo. Cambia el material (kraft en la portada, «Cajón de madera» en la 
 5. **Una acción por bloque.** Cada bloque termina en un solo botón, y cada lado lleva el suyo. En la
    app, eso es un botón nogal por pantalla.
 6. **El movimiento pasa una vez y es sutil.** Un dibujo cae una vez, un subrayado se traza una vez y
-   una línea que avanza no retrocede. Nada se repite sin fin cerca de lo que se lee, salvo la mascota
-   mientras espera (`lupa`, `atento`), y todo queda quieto con «Reducir movimiento».
+   una línea que avanza no retrocede. Nada se repite sin fin cerca de lo que se lee (salvo el indicador de
+   «Revisando la caja…» mientras dura), y todo queda quieto con «Reducir movimiento».
 7. **Nada que robe la atención.** Se descartaron un logo con un trazo que temblaba, un contorno a
    lápiz alrededor de cada botón y las sombras al pasar el mouse. Lo que se mueve tiene que decir algo.
 8. **Lo que responde, responde con el material.** El temblor de los dibujos o la tabla que se hunde,
@@ -357,15 +354,15 @@ de trabajo. Cambia el material (kraft en la portada, «Cajón de madera» en la 
 
 ## Lo que viene: el login y las pantallas de la app
 
-Las pantallas nuevas van en el mundo de **la app** («Cajón de madera»), no en el de la portada,
-aunque se llegue a ellas desde una de sus puertas. Antes de diseñar una, seguir los pasos de
+Las pantallas de la casera van en el mundo de la portada (ver «Un mundo para lo que ve la casera»). Las del
+convenio, por ahora, en «Cajón de madera». Antes de diseñar una, seguir los pasos de
 `.agents/rules/ui-styling.md` (o pedírsela al agente `disenador`).
 
 **La entrada.** Lo que ya está decidido:
 - **La casera no inicia sesión.** La app le pide el número de puesto una sola vez
   (`ElegirPuesto` en `Casera.tsx`, PRD §4: «sin registrarse»).
 - **Quien recibe** entra con Google (`EntrarConvenio` en `src/componentes/`, sesión en
-  `src/datos/sesion.ts`), desde «Entrar» de la cabecera o desde el cierre de la portada. La pantalla
+  `src/datos/sesion.ts`), desde la vista «Entrar» (`#/entrar`), a la que llevan todos los «Entrar» de la portada. La pantalla
   de entrar es la puerta de una herramienta: tarjeta en `hoja` sobre `papel`, un solo botón y, como
   mucho, un dibujo al margen.
 
@@ -380,22 +377,214 @@ aunque se llegue a ellas desde una de sus puertas. Antes de diseñar una, seguir
 | `Economia` | `#/economia` | La calculadora de viabilidad |
 | `Laboratorio`, `Prueba` | `#/lab`, `#/prueba` | El equipo: entrenar y probar la red |
 
+## La app de la casera
+
+Va en el mundo de la portada (`.margen`), con su propio marco (`MarcoCasera`). Se rehace pantalla por
+pantalla; **ya están todas:** la cámara, «revisando → el resultado», «Avisamos a…» y «Mis lotes» (con sus PDF).
+
+**El marco (`MarcoCasera`), sin barra lateral (son dos lugares):**
+- **En la PC, una cabecera con todo a la vista:** el logo (garabato y nombre), «Tomar foto» y «Mis lotes»,
+  el puesto (un toque lo vuelve un campo: Enter guarda, Esc deja como estaba), ES/EN, «Escenario» y la voz.
+  En la PC no se esconde nada detrás de un menú.
+- **En el celular, la cabecera compacta:** el garabato, «Puesto 112» (abre la hoja `AjustesCasera`: el
+  puesto, el idioma, «Entrar como convenio» y el escenario) y la voz. Abajo, **la cápsula flotante de la
+  landing** con «Tomar foto» y «Mis lotes» (íconos a mano; la sección actual en tinta).
+- **Modo tarea** (`useModoTarea`): mientras analiza y en el resultado, la cápsula se esconde y la pantalla
+  lleva su barra de acción. Nada flota encima de lo que se lee.
+
+**Revisando → el resultado: una sola pantalla que se transforma en el lugar** (no dos pantallas con la misma
+foto, que repetían). La foto queda en el mismo marco (`MarcoFoto`, a la derecha y fija al bajar en la PC,
+arriba en el celular): los aros crema de lo encontrado **toman el color de cada estado**. El titular pasa de
+«Estamos _revisando_ tu caja.» a «38 _tomates_.», y donde estaban los pasos entra (una vez, `entrar`) el
+resultado:
+**El resultado es una ficha de análisis, no tarjetas.** Es la pantalla que ve el jurado: registro técnico y
+serio, sin perder la claridad para la casera. (Se pasó por dos intentos: dos tarjetas blancas con sombra, que se
+veían «de IA», y un cuaderno con rayas a mano y una nota en Kalam, que quedaba informal.)
+- **Rayas finas y precisas** (`border-tinta/25` bajo cada título, `/10` entre renglones), números en columnas
+  (`tabular-nums`) y un dato al costado de cada título («38 frutas», la hora). **La única marca a mano es el
+  subrayado del titular.** Sin nota manuscrita.
+- «Aguanta unos días» debajo del titular y, **primero, los avisos de seguridad** (moho, dudas, para revisar).
+- **«Estado de la caja»** (`EstadoCaja`): una tabla de distribución. Cada etapa con su barra, cuántas frutas y
+  qué parte del total (las que están en cero también, más claras); debajo, los defectos.
+- **«Ficha del lote»** (`FichaLote`): el peso estimado con las cajas (− y +) y, en dos columnas, lo medido:
+  frutas detectadas, superficie manchada en promedio, confianza media, tiempo de análisis sin internet, método
+  (red propia o regla de color, con «Ver con la regla de color») y cuánto coincide con la regla de color. Todo
+  sale del análisis; antes estaba escondido en «Cómo lo vimos».
+- **Bajo la foto, la leyenda de los aros** (`LeyendaAros`: color = estado, aro doble = moho, línea cortada =
+  revisar, cruz = daño) y «Otra foto».
+- **«¿A quién le sirve?»** (`Recomendacion`), con la jerarquía al costado (personas → animales → compost): el
+  primero con su ícono a mano y, en dos columnas, te deja (y de dónde sale), recoge, criterio y si lo botas. La
+  cascada es una **tabla** (#, convenio, te deja, recoge; en el celular, los datos bajo el nombre), con «Poner
+  primero» debajo del convenio donde se puede. Después, **«Reglas de seguridad»**: a quién no se ofrece y por qué
+  (lo de seguridad, en rojo), con la nota «reglas escritas con su fuente… no las decide la IA».
+- **Cada sección en su panel**, como los bloques de «Las dos historias» de la portada: tintado con el tono de
+  cada lado, un borde fino (`ring-1 ring-tinta/10`) y la sombra flotante de la cápsula (`--sombra-flotante`): hojas
+  sobre el kraft, no tarjetas blancas (planos se veían sin vida). «Estado de la
+  caja» y «Ficha del lote», en paja (lo que vimos en la caja de la casera); «¿A quién le sirve?», en madera
+  tostada (quien recibe). Entre paneles, 24–32 px.
+- **La leyenda de los aros**, en cuatro columnas iguales en el celular (un solo renglón) y «Otra foto» debajo.
+- **La trama más suave** en la casera (`--trama-suave`: 22 % de la trama de la portada, casi del color del kraft): acompaña sin distraer.
+- **«Confirmar y avisar»** en `.boton-principal`, con «Hablar» al lado: en la PC, debajo de lo que se decide;
+  en el celular, en una barra flotante abajo con el estilo de la cápsula de la landing.
+- Debajo de la foto: el chip del producto va encima (los seis, en una hoja), «Cómo lo vimos» (la red o la
+  regla de color, para la demo) y «Otra foto».
+- `FotoMarcada` dibuja sobre la foto original (no la de 480 px del análisis), para que no pierda nitidez al
+  terminar. El lugar de la barra de desplazamiento queda reservado (`scrollbar-gutter`): la foto no se corre.
+
+**«Avisamos a…» (después de confirmar): lo que se mandó y en qué va, en vivo.**
+- **En la PC entra en una pantalla, en dos columnas:** a la izquierda el titular y el «Resumen del lote»; a la derecha
+  el dibujo `recibe-cajas` (caminando hacia el texto, cae a su lugar una vez), **debajo de él «En qué va»** (quien
+  recibe y lo que pasa con el lote, juntos) y debajo los dos botones, mitad y mitad, del ancho del panel. En el celular:
+  dibujo, titular, «En qué va», el resumen y, al final, los botones (con `order`, sin duplicarlos). Con la trama suave.
+- El titular «_Avisamos_ a Comedor popular.» (el subrayado en «Avisamos»: un nombre largo de convenio no puede
+  ir subrayado, porque no se parte) y qué se mandó: cajas, producto y kilos.
+- **«En qué va»** (`EnQueVa`, panel paja con la sombra flotante y «● en vivo»): la línea Avisado → Aceptado →
+  Recogido (`PasosLote`, ahora en tinta) y quién lo tiene, **con la cuenta regresiva** del plazo y a quién pasa
+  si no responde. Mira el lote en el almacén cada segundo: si el convenio no responde, la pantalla muestra «X no
+  respondió a tiempo» y el siguiente; si acepta, «X aceptó tu caja» y la hora de recojo. Para el jurado, ver
+  avanzar la cascada sola es de lo más fuerte.
+- **«Resumen del lote»** (`ResumenLote`, panel madera tostada): la foto (en el celular arriba, a lo ancho), el
+  producto, el peso, el destino, lo que deja, el recojo y la hora del aviso.
+- «Otra foto» (`.boton-principal`) y «Ver mis lotes» (`.boton-secundario`), con íconos a mano.
+- Si fue al relleno: «Anotado: va al relleno.», sin dibujo ni «En qué va».
+
+**«Mis lotes»: lo de hoy, con respaldo (no solo un historial).**
+- Titular «Tus _lotes_ de hoy.». En la PC, dos columnas: a la izquierda (fija al bajar) el **«Resumen del día»**
+  (rescatados, lo que te dejan y cuántos lotes, en grande; los kilos por destino y lo que fue al relleno) con
+  **«Descargar el reporte del día»** (PDF consolidado) y la nota de que los PDF se arman en el teléfono y que la
+  constancia no es una factura. A la derecha, los lotes en paneles por lo que piden: **Para entregar** («Entregar
+  con foto» en `.boton-principal`), **Esperando respuesta**, **Recogidos** y **Sin destino**.
+- Cada lote: la foto chica, qué es, kilos, cajas y hora, con quién está (con la cuenta o la hora de recojo), lo
+  que deja, la línea de pasos si está en camino y **su PDF**: «Constancia de entrega» si se recogió, «Ficha del
+  lote» si todavía no.
+- Vacío: el dibujo `foto-caja` (hasta que llegue `casera-descansa`), el texto y «Tomar foto».
+
+**«Avanzado»: el tablero** (`TableroAvanzado`). Un selector **Simple / Avanzado** debajo del titular de «Mis lotes»
+(se recuerda en el teléfono). Simple es la vista de la casera; **avanzado es lo mismo que simple, más lo técnico** (para quien quiere más
+datos y para que el jurado vea que detrás hay un sistema que mide): en la PC, **a la izquierda (ancho) el tablero** y **a la derecha
+(angosto) los lotes de hoy** (arriba de todo «Descargar el reporte del día»; después para entregar con sus
+acciones y el resto con sus PDF), en una
+columna fija con alto máximo y su propio desplazamiento: con muchos lotes no se alarga sin fin. En el celular: «Para entregar», el tablero y después el resto (con `order` y un envoltorio `contents`). En el celular, «Para entregar» muestra
+  solo el primero y **«Ver todos (N más)»** despliega el resto. El selector Simple / Avanzado va a lo ancho en el celular. Las secciones de lotes son las mismas piezas en las dos vistas. Hecho con la skill `dataviz`, en SVG/HTML a mano, en los paneles paja:
+- **Filtros en una fila arriba:** el período (hoy, 7 días, 30 días, todo; a lo ancho en el celular) y el alcance, que
+  es un sí o no y por eso un **interruptor** «Ver todo el Abasto» (apagado: tu puesto), con el conteo al lado («11
+  lotes de tu puesto» o «27 lotes del Abasto»). Como segundo menú de botones parecía otro período y repetía el
+  «Puesto 112» de la cabecera. Si hay lotes de demostración del laboratorio, lo dice («Incluye N lotes de demostración
+  (simulados)»): la verdad antes que el efecto.
+- **Una cifra principal:** la tasa de rescate (qué parte de los kilos no fue al relleno) con su medidor. **Cifras de
+  apoyo:** kilos rescatados, ingresos (pagos y descuentos), la mediana hasta que un convenio acepta y la
+  coincidencia media de las entregas verificadas con foto.
+- **A dónde fueron los kilos:** barra segmentada alta (personas, animales, compost, relleno) en una escala de madera
+  de oscuro a claro (`#2f1d12 → #674126 → #97683a → #b88f5f`, validada como escala ordenada sobre el panel).
+- **A qué hora se publica:** columnas de un solo tono (nogal) de 0 a 23 h, con el pico al costado del título.
+- **En qué aviso se aceptó:** barras ordenadas (primer aviso, segundo, tercero o más, sin destino en gris), con la nota
+  de que el orden lo aprende un modelo con cada respuesta.
+- **Estado de la fruta por producto:** barras apiladas con los colores de las etapas (los de toda la app; separan
+  bien en daltonismo pero no pasan la banda de luminosidad de la skill, así que van con etiqueta, leyenda,
+  separación de 2 px y tabla).
+- **Desempeño de los convenios:** tabla con avisos, aceptó, rechazó, no respondió, tasa de aceptación (con medidor),
+  mediana de respuesta y kilos recibidos.
+- Cada gráfico responde al pasar o enfocar una marca (una ventanita con el valor primero) y tiene **«Ver como
+  tabla»**, para que nada dependa del color ni del mouse.
+
+**Los PDF** (`src/lib/pdf.ts`, con jsPDF 4.2.1 fijada, que se carga solo al pedir uno y funciona sin internet):
+- **Constancia de entrega / ficha del lote:** franja paja con el tipo de documento y el número de lote; fecha,
+  puesto y mercado; la foto; producto, frutas, peso, vida útil y estado; el estado de la fruta con sus barras de
+  colores; el destino y lo que deja; **el recorrido del lote** (cuándo se avisó, quién no respondió o dijo que no y
+  por qué, quién aceptó, cuándo se entregó); **la verificación de la entrega por foto** («coincide en 96 %»); y
+  líneas para firmar «Entregó» y «Recibió», por si se imprime.
+- **Reporte del día:** los totales, los kilos por destino y una tabla con todos los lotes (hora, producto, peso,
+  convenio, estado, lo que deja).
+- **No es una factura** (en Bolivia la emite quien está inscrito en Impuestos Nacionales): es el respaldo de lo que
+  pasó con el lote, y el pie lo dice, junto con «clasificado por aspecto» y «convenios de ejemplo». Todo sale de
+  los datos guardados del lote; las horas, en 24 h.
+
+**La revisión (lo que se ve mientras analiza): lo que de verdad pasa, no una animación de relleno.**
+- `analizar()` avisa en qué va (`alAvanzar`): cuando encontró las frutas (cuántas y dónde) y cuando terminó
+  de mirarlas con la red. La pantalla muestra eso, nada inventado.
+- **La foto, sin recortar** (a la derecha en la PC, arriba en el celular). Mientras se busca y se mira, una
+  franja de luz la recorre despacio (`.barrido`). Cuando aparecen las frutas encontradas, **cada una sale con
+  su aro en crema, en su lugar, una tras otra** (`.aro-encontrado`): todavía sin color, porque el color es el
+  estado y eso se sabe al final. Al decidir, la franja se detiene.
+- **El titular** «Estamos _revisando_ tu caja.» y **los tres pasos sobre una línea**, como el recorrido de la
+  portada: «Contando las frutas» → «Encontramos 38 frutas», «Viendo cómo está cada una» (si está madura,
+  golpeada o con moho) y «Buscando a quién le sirve». Lo hecho, con su visto en tinta; lo que pasa, con su
+  ruedita; lo que falta, hueco. Cada estado se dice también en texto.
+- «Todo pasa aquí mismo, sin internet.» (es cierto: el análisis va en el teléfono) y **«Elegir otra foto»**,
+  que cancela de verdad (el resultado viejo se ignora).
+- **Sin destellos:** dura al menos 1,4 s y el último paso se alcanza a ver marcado; si el análisis tarda más,
+  no se agrega nada. La franja y los aros son de `transform`/`opacity`: siguen suaves aunque la red ocupe el
+  teléfono. Con «Reducir movimiento», sin franja y los aros aparecen quietos.
+
+**Para la casera, que puede ser mayor (vale para todas sus pantallas):** el mundo de la portada, pero
+pensado para leerse al sol, con la vista cansada y con el dedo.
+- **Una sola acción grande en el celular** (72 px de alto y letra de 20 px). Lo demás, menos: la otra manera
+  de dar la foto va como enlace, y «Probar con una foto de ejemplo» va como enlace discreto al final (también en el
+  celular: la demo se hace en el teléfono).
+- **El titular más grueso y menos apretado** que el de la landing (`font-semibold`, tracking `-0.025em`).
+- **Letra de 17 o 18 px** en todo lo que se lee; nada en 15 px.
+- **Nada se mueve detrás del texto en el celular**: sin trama (en la PC sí, para el jurado) y los íconos a mano
+  quietos (sin `boilId`). Algo que tiembla en una herramienta parece que está cargando.
+- **El micrófono dice «Hablar»** (`BotonVoz` con `conTexto`): un ícono solo no se entiende.
+- **Palabras del puesto**: «Elegir una foto de la galería», no «subir».
+- **Al tocar con el dedo, el botón se hunde** y no tiembla (`.casera-firme` en `estilos.css`). Con el
+  mouse, el de la landing.
+- Probarlo con una casera (o alguien mayor) sin explicarle nada vale más que estas reglas.
+
+**La cámara (el primer paso):**
+- **En la PC, dos columnas**, como la entrada de la portada: a la izquierda el titular «Toma la _foto_ de
+  tu caja.», la bajada, lo que pasa con sus cajas de hoy, las acciones y los consejos; a la derecha, la foto.
+  El bloque se centra en la altura de la pantalla. **En el celular**, una columna: titular, cajas de hoy, la
+  foto y las acciones abajo, al pulgar.
+- **La trama** de la portada detrás del titular, desvaneciéndose hacia abajo, **solo en la PC**.
+- **La foto:** en la PC se **sube** (la cámara de la laptop apunta a la persona): una zona para soltar o
+  elegir la foto, con el dibujo `foto-caja`. En el celular, el **visor** con cuatro esquinas y, como en la cámara
+  del celular, **un disparador redondo flotando sobre el video** (además de «Tomar foto» abajo); en la PC,
+  lo mismo al tocar «Usar la cámara». Si la cámara
+  no abre, la zona de subir (en el celular dice «Toca aquí para abrir la galería», no «suelta»).
+- **Acciones:** una principal en tinta (`.boton-principal`: «Tomar foto» en el celular, «Elegir una foto»
+  en la PC) y «Hablar». En la PC, también la otra manera en el gris cálido («Usar la cámara»); en el
+  celular, «Elegir una foto de la galería» como enlace. Todas con el hover de la landing (`.boton-vivo`).
+  «Probar con una foto de ejemplo», como enlace discreto, también en el celular.
+- **Consejos** en una línea, con íconos a mano: «Con buena luz», «Toda la caja adentro», «Desde arriba» (lo
+  que más falla en las fotos).
+- **Un solo dibujo y sin repetir:** `foto-caja` vive en la zona de subir; el puesto lleva `casera-puesto`;
+  «Avisamos a…», `recibe-cajas`; «Mis lotes» vacío espera su dibujo propio (`casera-descansa`, en
+  `FALTAN.md`).
+
+**`Recomendacion` (del primer intento, reemplazado por el cuaderno de arriba) en dos niveles:** a la vista, el primero (nombre, destino, lo que le deja y el recojo),
+la cascada en un renglón («Si no responde: A → B → C») y **lo que la seguridad no deja, siempre a la vista
+y con su motivo** («No va a personas: hay fruta pasada»). Con «Cambiar o ver por qué», `HojaDestinos`: la
+cascada para elegir, a quién no se ofrece, el porqué del orden y «No sirve ni para compost».
+
 ## Components
 
 En `src/componentes/`:
 
-- **`Hoja`**: una hoja que sube desde abajo, al alcance del pulgar.
-- **`BotonVoz`**: el micrófono flotante. Muestra lo que entendió.
+- **`Hoja`**: en el celular, una hoja que sube desde abajo, al alcance del pulgar (con su manija); desde 640 px,
+  un modal centrado. Esquinas de 28 px, la sombra flotante, título en Geist con una línea de descripción, y entra
+  una vez (quieta con «Reducir movimiento»). El foco entra a la hoja y no se escapa con Tab, vuelve a lo que la abrió,
+  la página no se desplaza detrás, y Esc o el fondo la cierran. Se dibuja con un portal en `.margen` (o `body`), para
+  quedar encima de la cabecera. En la casera, sus opciones son claras con borde fino y la elegida va en paja con
+  borde en tinta (`OPCION`, `OPCION_ELEGIDA`); corregir una fruta cierra con «Listo».
+- **`BotonVoz`**: el micrófono. Muestra lo que entendió. Con `enLinea`, va dentro de una fila de acción.
 - **`FotoMarcada`**: la foto con un aro por fruta. El color dice el estado, el aro doble es
   moho, la línea cortada es «revisar» y la cruz es daño.
-- **`Recomendacion`**: a quién le sirve el lote, con su porqué, la cascada y lo que las reglas
-  de seguridad no dejan.
+- **`Recomendacion`**: a quién le sirve el lote, como cuaderno (ver «La app de la casera»).
+- **`RayaAMano`** (en `AMano`): una raya a mano quieta (del intento «cuaderno»; hoy sin uso en la casera).
+- **`PasosLote`**: en qué va un lote (Avisado → Aceptado → Recogido), la línea del recorrido en versión de
+  trabajo.
+- **`TableroAvanzado`**: el tablero de «Mis lotes» en «Avanzado» (cifras, gráficos y la tabla de convenios).
+- **`src/lib/pdf.ts`**: los PDF de la casera (constancia o ficha del lote y reporte del día).
+- **`MarcoCasera`**: el marco de la casera (cabecera de PC y de celular, la cápsula de abajo).
+- **`AjustesCasera`**: la hoja de ajustes de la casera en el celular. **`Simbolo`**: el garabato (logo).
 - **`TarjetaLote`** y **`EtiquetaEstado`**: un lote y su estado.
 - **`AMano`**: `DibujoAbierto` (con `entrada`, cae a su lugar la primera vez que se ve),
   `Subrayado`, `NotaAMano` y `Separador`.
-- **`mascota/`**: `Mascota` (quieta), `MascotaViva` y `motor.ts`.
 
-Clases en `src/estilos.css`: `.boton`, `.boton-claro`, `.tarjeta` y `.ceja`.
+Clases en `src/estilos.css`: `.boton`, `.boton-claro`, `.tarjeta` y `.ceja` («Cajón de madera»), y
+`.boton-principal` y `.boton-secundario` (los botones de la portada, para todo lo que va en `.margen`;
+siempre con `.boton-vivo`).
 
 En `src/portada/` (solo para la portada): `Portada`, `Cabecera` (con `Logo` y `Simbolo`, el garabato),
 `Trama` (el fondo en olas), `ScrollSuave` (Lenis) y `secciones.ts` (las secciones que abren la
@@ -407,11 +596,11 @@ portada). En `estilos.css`, dentro de `.margen`: `.titular`, `.resplandor` y `.b
 - **Una vez y sutil** (ver «Lo que la portada le deja a la app»): los trazos a mano se dibujan una
   vez, al entrar a la vista, y lo que avanza con el scroll no retrocede.
 - En la portada: los dibujos caen a su lugar (`caer`, 0,9 s), el subrayado se traza, la línea del
-  recorrido avanza, los botones suben 3 px y su fondo tiembla (`.boton-vivo`) y la trama ondula detrás
+  recorrido avanza, los botones suben 2 px y su fondo tiembla suave (`.boton-vivo`, filtro `temblor-suave`: la mitad de intenso y más lento que el de los dibujos, desde el 6-dic) y la trama ondula detrás
   de la entrada y el cierre. Todo queda quieto con «Reducir movimiento», salvo el subrayado, que
   aparece trazado.
-- La mascota viva no carga con «Reducir movimiento» ni con ahorro de datos: queda la quieta.
-- Fuera de la vista, la mascota pausa su dibujo.
+- En la app de la casera: el botón nogal se hunde al presionarlo (la tabla); los dibujos caen una vez;
+  el resto es estado (abrir una hoja, girar la flecha de un grupo).
 
 ## Do's and Don'ts
 
@@ -419,8 +608,8 @@ portada). En `estilos.css`, dentro de `.margen`: `.titular`, `.resplandor` y `.b
 
 - **Do** dejar el color para el análisis y los estados.
 - **Do** poner un solo botón nogal por pantalla.
-- **Do** usar la mascota o un dibujo para que una pantalla vacía no se sienta rota, junto con
-  el texto que dice qué hacer.
+- **Do** usar un dibujo propio para que una pantalla vacía no se sienta rota, junto con el texto que
+  dice qué hacer.
 - **Do** mirar cada pantalla a 375 px (y el escenario también a 1280).
 - **Do** pedir un dibujo propio (`recursos/doodles/FALTAN.md`) cuando ninguno muestra el momento.
 - **Do** dejar un renglón por idea y el detalle detrás de un toque.
@@ -431,9 +620,9 @@ portada). En `estilos.css`, dentro de `.margen`: `.titular`, `.resplandor` y `.b
 - **Don't** usar Soyi, la paleta «Cosecha» ni el amarillo de Margen. El kraft, `casera` y `recibe`,
   solo en la portada.
 - **Don't** pintar un bloque con un color de etapa ni con `pino`.
-- **Don't** poner la mascota y un dibujo en la misma pantalla.
-- **Don't** poner la mascota junto a los aros del análisis, en una tarjeta de lote ni en un
-  formulario.
+- **Don't** usar la mascota (descartada) ni un dibujo junto a los aros del análisis, en una tarjeta de
+  lote ni en un formulario.
+- **Don't** apilar capas fijas abajo: en una tarea, la barra de acción reemplaza a la de la app.
 - **Don't** usar Kalam fuera de una nota a mano.
 - **Don't** inventar cifras, convenios ni testimonios: lo de ejemplo se marca.
 - **Don't** ilustrar con fotos: la única foto es la de la caja de la casera (o una de ejemplo para

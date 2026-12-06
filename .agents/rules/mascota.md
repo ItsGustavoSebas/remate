@@ -1,3 +1,6 @@
+> **Descartada el 6-dic-2026.** La mascota no va en ninguna pantalla del proyecto: se ilustra con dibujos
+> propios del equipo (`DESIGN.md`, «Sin mascota»). Esta regla queda como referencia del motor.
+
 # La mascota
 
 Es una **mandarina** con su cabito y una hoja, dos ojos y sin boca. Se mueve con **el motor

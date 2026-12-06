@@ -33,7 +33,7 @@ son [SUPUESTO] hasta la visita al Abasto.
 
 Clara, cálida y de mercado. Habla como alguien del puesto, de tú y con pocas palabras. Es una
 herramienta seria, porque de ella depende que nadie coma fruta con moho, pero tiene una
-sonrisa: una mandarina que revisa la caja y un dibujo a lápiz al margen.
+sonrisa: un dibujo a lápiz al margen.
 
 ## Anti-references
 
@@ -62,4 +62,4 @@ sonrisa: una mandarina que revisa la caja y un dibujo a lápiz al margen.
 - Los estados de la fruta se distinguen sin color: aro doble para el moho y línea cortada con
   «?» para «revisar».
 - La app lee el resumen en voz alta y entiende órdenes cortas.
-- Los dibujos y la mascota son decorativos (`aria-hidden`): lo que cuentan también va en texto.
+- Los dibujos son decorativos (`aria-hidden`): lo que cuentan también va en texto.

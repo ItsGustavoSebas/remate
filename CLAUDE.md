@@ -21,13 +21,13 @@ Decisiones del 5-dic-2026:
 ## Dónde está cada cosa
 
 - `PRD.md`: requisitos, arquitectura, visión, demo, plan de 12 horas, riesgos y pendientes. **Leerlo antes de construir. La §22 (giro a convenios) manda sobre lo anterior.**
-- `DESIGN.md`: **el mundo visual** («Cajón de madera», lo dibujado a mano de Margen y la mascota). Leerlo antes de diseñar una pantalla.
+- `DESIGN.md`: **el mundo visual** («Cajón de madera» y lo dibujado a mano de Margen). Leerlo antes de diseñar una pantalla.
 - `PRODUCT.md`: usuarios, propósito y principios, para `impeccable` y el agente `disenador`.
-- `.agents/rules/ui-styling.md`: cómo se arma una pantalla nueva. `.agents/rules/mascota.md`: la mascota y su motor.
+- `.agents/rules/ui-styling.md`: cómo se arma una pantalla nueva. `.agents/rules/mascota.md`: la mascota, descartada.
 - `.claude/skills/` (`impeccable`, `design-taste-frontend-v1`, `animate`, `review-animations`, `ask-sonner`, `pantalla-por-filas`) y `.claude/agents/` (`disenador` y los de `impeccable`). Quien clone corre `npx impeccable install`.
 - `src/portada/`: la portada (vista inicial, sin nada en la dirección). Cuenta en paralelo la historia de la casera y la de quien recibe, con lo dibujado a mano de Margen hecho de madera (colores en `.margen`). Todo dibujado, sin fotos reales; créditos en `public/ejemplos/CREDITOS.md`. La app empieza en `#/`. Lo que la portada le deja a la app está en `DESIGN.md`.
 - `recursos/doodles/`: los dibujos de Open Doodles y los propios del equipo (generados con IA y vectorizados con `vectorizar.mjs`), su catálogo (`catalogo.html`) y cómo pedir uno nuevo (`FALTAN.md`). Los que usa la página están en `public/doodles/`.
-- `docs/mascota/laboratorio.html`: la mascota con todas sus expresiones (`npm run dev` y `/docs/mascota/laboratorio.html`).
+- `docs/mascota/laboratorio.html`: la mascota descartada, con todas sus expresiones (queda como referencia).
 - `docs/investigacion/notas/destinos-seguros.md`: qué fruta puede ir a qué animal o persona, con fuentes; base de `src/destino/seguridad.ts`.
 - `docs/informe-datos-bolivia.md`: informe de datos de Fernando sobre residuos orgánicos en Bolivia y Santa Cruz.
 - `docs/entrenamiento-ia/`: qué se entrenó de la IA, con qué datos y resultados (`README.md`), y las celdas de Colab explicadas (`celdas-colab.md`).
@@ -49,8 +49,8 @@ Decisiones del 5-dic-2026:
 - **Commits y PR sin Claude como coautor:** sin `Co-Authored-By` ni la firma «Generated with Claude Code».
 - **Un solo trabajo pesado a la vez** en esta máquina (entrenamientos, renders, builds).
 - **Textos:** español neutro boliviano, tratando de «tú», sin voseo. Las personas, sin género fijo.
-- **Identidad visual:** paleta «Cajón de madera» (elegida el 5-dic-2026, tokens en `src/estilos.css`). Encima, lo dibujado a mano de la plantilla «Margen» (Open Doodles y dibujos propios, íconos de Oreo, subrayado y notas en Kalam), recoloreado en madera; la crema y el amarillo de Margen no se usan. La portada (`src/portada/`) lleva su versión en kraft: los dos mundos se explican en `DESIGN.md`. Soyi y la paleta «Cosecha» son de GranoScan; no usarlos.
-- **Mascota:** una mandarina con el motor de Soyi (BoopFace 0.9.0), elegida el 5-dic-2026; el nombre está por elegir. Acompaña estados, no decora; por ahora no está en ninguna pantalla (tampoco en la portada). Reglas en `.agents/rules/mascota.md`.
+- **Identidad visual:** paleta «Cajón de madera» (elegida el 5-dic-2026, tokens en `src/estilos.css`). Encima, lo dibujado a mano de la plantilla «Margen» (Open Doodles y dibujos propios, íconos de Oreo, subrayado y notas en Kalam), recoloreado en madera; la crema y el amarillo de Margen no se usan. La portada, «Entrar» y toda la app de la casera van en el mundo de la portada (kraft, `.margen`: titular con subrayado, trama, botones vivos e íconos a mano); el convenio, el escenario y el laboratorio siguen en «Cajón de madera» hasta que se pasen (`DESIGN.md`, «Un mundo para lo que ve la casera»). Soyi y la paleta «Cosecha» son de GranoScan; no usarlos.
+- **Sin mascota:** la mandarina con el motor de Soyi se descartó el 6-dic-2026. Se ilustra con dibujos propios del equipo; si falta uno, se escribe su prompt y el equipo lo genera (`recursos/doodles/FALTAN.md`).
 
 ## Diseño
 

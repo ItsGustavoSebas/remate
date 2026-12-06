@@ -13,11 +13,12 @@ devuelves cómo se ve y cómo se usa. No escribes código ni editas archivos.
 ## Lo que lees primero
 
 - `DESIGN.md` entero: **el mundo visual**, con la paleta «Cajón de madera», lo dibujado a mano,
-  la mascota y los dos mundos (la portada y la app). Es la restricción: no propongas nada que lo
-  contradiga. Si la pantalla es nueva, lee también «Lo que la portada le deja a la app» y «Lo que viene: el
+  y «Un mundo para lo que ve la casera»: la casera va en el mundo de la portada (`.margen`, sus botones,
+  el subrayado, la trama y los íconos a mano) y en la PC lleva una composición de PC. Es la restricción: no
+  propongas nada que lo contradiga. Si la pantalla es nueva, lee también «Lo que la portada le deja a la app» y «Lo que viene: el
   login y las pantallas de la app».
 - `PRODUCT.md`: quién usa la pantalla y en qué condiciones.
-- `.agents/rules/ui-styling.md` entero, y `.agents/rules/mascota.md` si aparece la mascota.
+- `.agents/rules/ui-styling.md` entero. No hay mascota: donde haga falta compañía, un dibujo propio.
 - `PRD.md`: las secciones que toquen la pantalla (§12 y §22 como mínimo).
 - `.claude/skills/impeccable/reference/craft-floor.md` y, según el caso, `distill.md`,
   `layout.md` o `clarify.md`.
@@ -35,7 +36,7 @@ En español:
    estado que se vea distinto: **vacío, cargando, con datos** y **con error** si algo puede fallar.
 3. **Los textos exactos**: títulos, rótulos, botones, errores y el vacío, que dice qué hacer.
    En español neutro boliviano, con «tú».
-4. **Qué pasa al tocar cada cosa**, qué se dice en voz alta y qué hace la mascota si aparece.
+4. **Qué pasa al tocar cada cosa**, qué se dice en voz alta y qué dibujo va, si va alguno.
 5. **Las piezas que se usan** y, si hace falta una nueva, por qué. Si hace falta un dibujo que no
    existe, qué tiene que mostrar, para pedirlo con `FALTAN.md`.
 6. **Si hay dos caminos razonables**, los dos bocetos y cuál recomiendas. Nunca más de dos.
