@@ -29,3 +29,7 @@ capturas/
 
 # originales de los dibujos generados: se sube el PNG y el SVG
 recursos/doodles/*.jfif
+
+# video de la demo: capturas y salida se regeneran (pruebas/video/capturas.mjs, videos/)
+/videos/public/demo/
+/videos/out/

@@ -16,6 +16,7 @@ import { Trama } from '@/portada/Trama';
 import { cargarImagen } from '@/vision/analizar';
 import { parecido, UMBRAL_MISMO_LOTE } from '@/vision/entrega';
 import { hablar } from '@/voz/voz';
+import { usePantalla } from '@/asistente/Asistente';
 
 /*
  * «Mis lotes»: los de hoy de su puesto, en el mundo de la portada. A la izquierda (fijo en la PC) el resumen del
@@ -68,6 +69,31 @@ export function MisLotes() {
 
   const marcarEntregado = (l: Lote, s: Situacion, valor: number) =>
     guardarLote({ ...l, estado: 'entregado', aceptadoPor: s.convenio, pago: pagoDe(l, s), entregadoCon: valor });
+
+  const rescatados = [...paraEntregar, ...recogidos];
+  usePantalla({
+    nombre: 'lotes',
+    sugerencias: () => t.asistente.sugerencias.lotes,
+    estado: () => ({
+      pantalla: 'Los lotes de hoy de la casera',
+      puesto,
+      lotes: conSit.map(({ l, s }, i) => ({
+        numero: i + 1,
+        hora: hora(l.creado),
+        producto: l.producto,
+        kilos: Math.round(l.kilos * 10) / 10,
+        cajas: l.cajas,
+        estado: t.estados[s.estado],
+        convenio: convenio(s.convenio)?.nombre ?? null,
+        respondeAntesDe: s.estado === 'ofrecido' && s.hasta ? hora(s.hasta) : null,
+        rechazos: s.pasos.filter((p) => !p.acepta && !p.sinRespuesta).length,
+        sinRespuesta: s.pasos.filter((p) => p.sinRespuesta).length,
+      })),
+      rescatadosKg: Math.round(rescatados.reduce((x, { l }) => x + l.kilos, 0)),
+      paraLaCaseraBs: Math.round(rescatados.reduce((x, { l, s }) => x + pagoDe(l, s), 0) * 10) / 10,
+      entregar: 'Para entregar un lote aceptado se toma una foto de la caja con el botón «Entregar con foto» de su tarjeta.',
+    }),
+  });
 
   const entregar = async (l: Lote, s: Situacion, archivo: File) => {
     const [a, b] = await Promise.all([cargarImagen(l.foto), cargarImagen(URL.createObjectURL(archivo))]);

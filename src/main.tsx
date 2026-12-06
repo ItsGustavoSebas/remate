@@ -4,6 +4,7 @@ import { BoilFilter } from '@oreo-design/doodle-icons';
 import './estilos.css';
 import { App } from './App';
 import { ProveedorIdioma } from './i18n';
+import { ProveedorAsistente } from './asistente/Asistente';
 
 createRoot(document.getElementById('raiz')!).render(
   <StrictMode>
@@ -12,7 +13,9 @@ createRoot(document.getElementById('raiz')!).render(
     {/* El de los botones, más suave y más lento: es un gesto que se repite en cada hover. */}
     <BoilFilter id="temblor-suave" amplitude={2} duration="1.2s" />
     <ProveedorIdioma>
-      <App />
+      <ProveedorAsistente>
+        <App />
+      </ProveedorAsistente>
     </ProveedorIdioma>
   </StrictMode>,
 );

@@ -8,6 +8,7 @@ import { cambiarVoz, vozActiva } from '@/voz/voz';
 import { pendientes } from '@/datos/almacen';
 import { Simbolo } from './Simbolo';
 import { AjustesCasera } from './AjustesCasera';
+import { SelectorIdioma } from './SelectorIdioma';
 
 /*
  * El marco de la casera, en el mundo de la portada (\`.margen\`: kraft, Geist, los botones vivos y los íconos
@@ -186,30 +187,21 @@ function PuestoEnLinea() {
 }
 
 /** El idioma, a la vista en la PC: dos botones, el elegido marcado. */
+/** El idioma: la sigla del actual («QU») abre la hoja con los cinco. */
 function Idioma() {
-  const { idioma, cambiar, t } = useIdioma();
-  return (
-    <div className="flex items-center rounded-full bg-hoja/70 p-1 ring-1 ring-tinta/10" role="group" aria-label={t.idiomaTitulo}>
-      {(['es', 'en'] as const).map((i) => (
-        <button
-          key={i}
-          aria-pressed={idioma === i}
-          onClick={() => idioma !== i && cambiar()}
-          className={cn(
-            'min-h-9 min-w-11 rounded-full px-3 text-sm font-semibold uppercase',
-            idioma === i ? 'bg-tinta text-crema' : 'text-tinta/80 hover:text-tinta',
-          )}
-        >
-          {i}
-        </button>
-      ))}
-    </div>
-  );
+  return <SelectorIdioma className="min-h-11 min-w-11 bg-hoja/70 text-[15px] font-semibold text-tinta ring-1 ring-tinta/10 hover:bg-hoja" />;
 }
 
 /** Activar o silenciar la voz que lee el resumen. */
 function BotonVozGlobal() {
+  const { t } = useIdioma();
   const [voz, setVoz] = useState(vozActiva());
+  // El asistente también puede prender o apagar la voz: el ícono lo sigue.
+  useEffect(() => {
+    const alCambiar = () => setVoz(vozActiva());
+    addEventListener('remate:voz', alCambiar);
+    return () => removeEventListener('remate:voz', alCambiar);
+  }, []);
   return (
     <button
       onClick={() => {
@@ -217,7 +209,7 @@ function BotonVozGlobal() {
         setVoz(!voz);
       }}
       className="grid size-11 place-items-center rounded-full text-tinta/80 transition-colors hover:bg-tinta/5 hover:text-tinta active:bg-tinta/5"
-      aria-label={voz ? 'Silenciar la voz' : 'Activar la voz'}
+      aria-label={voz ? t.silenciarVoz : t.activarVoz}
       aria-pressed={voz}
     >
       {voz ? <Volume2 className="size-6" /> : <VolumeX className="size-6" />}

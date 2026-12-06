@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Etapa, Fruta } from '@/tipos';
 import { cn } from '@/lib/utils';
+import { useIdioma } from '@/i18n';
 
 export const COLOR_ETAPA: Record<Etapa, string> = {
   verde: '#17766a',
@@ -30,6 +31,7 @@ interface Props {
 /** La foto con un aro por fruta: color = estado, aro doble = moho o podredumbre, línea cortada = para revisar, cruz = daño, % = superficie manchada. */
 export function FotoMarcada({ foto, ancho, alto, frutas, alTocar, verRegla, seleccionada, className }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const { t } = useIdioma();
 
   useEffect(() => {
     const c = ref.current;
@@ -137,7 +139,7 @@ export function FotoMarcada({ foto, ancho, alto, frutas, alTocar, verRegla, sele
       className={cn('block h-auto w-full rounded-3xl bg-tinta/5', className)}
       style={{ aspectRatio: `${ancho} / ${alto}` }}
       role="img"
-      aria-label="Foto de la caja con un aro por fruta"
+      aria-label={t.fotoMarcada}
     />
   );
 }

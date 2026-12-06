@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { DoodleIcon } from '@oreo-design/doodle-icons';
-import { useIdioma } from '@/i18n';
+import { IDIOMAS, useIdioma } from '@/i18n';
 import { limpiarPuesto, usePuesto } from '@/datos/puesto';
 import { cn } from '@/lib/utils';
 import { Hoja } from './Hoja';
@@ -12,7 +12,7 @@ import { Hoja } from './Hoja';
  * escenario, que es del equipo). Así la cabecera queda con el puesto y la voz.
  */
 export function AjustesCasera({ alCerrar }: { alCerrar: () => void }) {
-  const { t, idioma, cambiar } = useIdioma();
+  const { t, idioma, elegir } = useIdioma();
   const [puesto, setPuesto] = usePuesto();
   const [valor, setValor] = useState(puesto);
   const cambio = valor.trim() !== '' && valor.trim() !== puesto;
@@ -47,20 +47,26 @@ export function AjustesCasera({ alCerrar }: { alCerrar: () => void }) {
 
       <fieldset className="mt-6">
         <legend className="mb-2 text-[15px] font-semibold text-tinta/70">{t.idiomaTitulo}</legend>
-        <div className="flex rounded-full bg-tinta/[0.05] p-1 ring-1 ring-tinta/10" role="radiogroup">
-          {(['es', 'en'] as const).map((i) => (
+        {/* Cada idioma, nombrado en su propia lengua. Quechua, aymara y guaraní están por revisar con hablantes. */}
+        <div className="grid grid-cols-2 gap-2" role="radiogroup">
+          {IDIOMAS.map((i) => (
             <button
-              key={i}
+              key={i.id}
               type="button"
               role="radio"
-              aria-checked={idioma === i}
-              onClick={() => idioma !== i && cambiar()}
-              className={cn('min-h-12 flex-1 rounded-full px-4 text-[17px] font-semibold', idioma === i ? 'bg-tinta text-crema' : 'text-tinta/80 hover:text-tinta')}
+              lang={i.id}
+              aria-checked={idioma === i.id}
+              onClick={() => elegir(i.id)}
+              className={cn(
+                'flex min-h-12 items-center rounded-2xl px-4 text-left text-[17px] font-semibold ring-1 transition-[box-shadow,background-color]',
+                idioma === i.id ? 'bg-tinta text-crema ring-tinta' : 'bg-hoja ring-tinta/15 hover:ring-tinta/40',
+              )}
             >
-              {i === 'es' ? 'Español' : 'English'}
+              {i.nombre}
             </button>
           ))}
         </div>
+        <p className="mt-2 text-[15px] text-tinta/70">{t.porRevisar}</p>
       </fieldset>
 
       <div className="mt-6 divide-y divide-tinta/10 border-t border-tinta/10">

@@ -16,14 +16,15 @@ import { aptitud, leerModeloAptitud } from '@/destino/aptitud';
 import { Recomendacion } from '@/componentes/Recomendacion';
 import { FotoMarcada, COLOR_ETAPA, COLOR_MOHO } from '@/componentes/FotoMarcada';
 import { Hoja } from '@/componentes/Hoja';
-import { BotonVoz } from '@/componentes/BotonVoz';
+import { BotonHablar } from '@/asistente/BotonHablar';
 import { PasosLote } from '@/componentes/PasosLote';
 import { DoodleIcon } from '@oreo-design/doodle-icons';
 import { DibujoAbierto, Subrayado } from '@/componentes/AMano';
 import { Trama } from '@/portada/Trama';
 import { useModoTarea } from '@/lib/tarea';
 import { hablar } from '@/voz/voz';
-import type { Orden } from '@/voz/ordenes';
+import { interpretar, type Orden } from '@/voz/ordenes';
+import { usePantalla, type Accion } from '@/asistente/Asistente';
 
 /*
  * El flujo de la casera: su puesto (una sola vez) → la cámara → analizando → el resultado → avisado.
@@ -38,6 +39,7 @@ type EnCurso = { etapa: 'contando' | 'mirando' | 'decidiendo'; circulos?: { x: n
 type Resultado = Analisis & { canvas: HTMLCanvasElement };
 
 const EJEMPLOS = ['/ejemplos/tomates.jpg', '/ejemplos/bananas.jpg', '/ejemplos/mandarinas.jpg'];
+const EJEMPLO_DE: Partial<Record<Producto, string>> = { tomate: EJEMPLOS[0], banana: EJEMPLOS[1], mandarina: EJEMPLOS[2] };
 
 export function Casera() {
   const { t, idioma } = useIdioma();
@@ -235,6 +237,153 @@ export function Casera() {
     return false;
   };
 
+  const guardarPuesto = (n: string) => {
+    const limpio = n.replace(/[^0-9A-Za-z-]/g, '').slice(0, 6);
+    if (!limpio) return t.asistente.noEntendi;
+    localStorage.setItem('remate:puesto', limpio);
+    setPuesto(limpio);
+    return `${t.puesto} ${limpio}.`;
+  };
+  const fotoEjemplo = async (p?: unknown) => {
+    const pedido = EJEMPLO_DE[p as Producto] ? (p as Producto) : undefined;
+    const url = pedido ? EJEMPLO_DE[pedido]! : EJEMPLOS[Math.floor(Math.random() * EJEMPLOS.length)];
+    // Si se pidió una fruta, ya sabemos qué muestra la foto: no hace falta adivinarla.
+    void procesar(await cargarImagen(url), pedido);
+  };
+  const elegirDestino = (x: { destino?: unknown; convenio?: unknown }) => {
+    const buscado = normalizarTexto(String(x.convenio ?? ''));
+    const op = ops.find((o) =>
+      buscado ? o.convenio.id === buscado || normalizarTexto(o.convenio.nombre).includes(buscado) : o.convenio.destino === x.destino && !o.impedimento && !o.descartado,
+    );
+    if (!op) return `${t.noPuede}: ${x.destino ? t.destinos[x.destino as keyof typeof t.destinos] ?? '' : buscado}`;
+    if (op.impedimento) return `${op.convenio.nombre}: ${t.noPuede}, ${t.motivos[op.impedimento]}.`;
+    if (!puedeElegir(ops, op.convenio.id)) return `${op.convenio.nombre}: ${t.soloSiNo}.`;
+    setElegido(op.convenio.id);
+    return `${t.recomendado}: ${op.convenio.nombre}.`;
+  };
+
+  // Lo que el asistente de voz puede hacer aquí.
+  usePantalla({
+    nombre: !puesto ? 'casera:puesto' : `casera:${paso}`,
+    botonAlto: () => paso === 'resultado',
+    sugerencias: () => (!puesto ? t.asistente.sugerencias.puesto : t.asistente.sugerencias[paso === 'analizando' ? 'camara' : paso]),
+    estado: () => {
+      if (!puesto) return { pantalla: 'La casera todavía no dijo su número de puesto.' };
+      const base = { pantalla: 'Cámara de la casera', paso, puesto };
+      if (paso !== 'resultado') return publicado && paso === 'publicado' ? { ...base, ultimoLote: { producto: publicado.producto, kilos: publicado.kilos, avisado: convenio(publicado.ruta[0])?.nombre ?? null, relleno: publicado.causaDescarte ?? null } } : base;
+      return {
+        ...base,
+        producto,
+        cajas,
+        kilos: Math.round(kilos * 10) / 10,
+        frutas: conteo,
+        etapas,
+        defectos,
+        frutasPorRevisar: porRevisar,
+        vidaUtil: t.vidas[vida],
+        alRelleno: causa,
+        recomendado: primero ? { convenio: primero.convenio.nombre, destino: primero.convenio.destino, teDejaBs: primero.pago.total } : null,
+        siNoResponde: ruta.slice(1).map((id) => convenio(id)?.nombre),
+        convenios: ops.map((o) => ({ id: o.convenio.id, nombre: o.convenio.nombre, destino: o.convenio.destino, sePuede: !o.impedimento && !o.descartado, porQueNo: o.impedimento ? t.motivos[o.impedimento] : o.descartado ? t.descartado : null, teDejaBs: o.pago.total })),
+      };
+    },
+    acciones: (): Record<string, Accion> => {
+      const cambiarPuesto = { descripcion: 'Guardar o cambiar el número de puesto de la casera. args: {"numero": "112"}', hacer: (x: Record<string, unknown>) => guardarPuesto(String(x.numero ?? '')) };
+      if (!puesto)
+        return {
+          poner_puesto: cambiarPuesto,
+          foto_ejemplo: {
+            descripcion:
+              'Probar con una foto de ejemplo. Primero hace falta el puesto: si lo dijo, va después de poner_puesto en la misma respuesta. args opcional: {"producto": "tomate" | "banana" | "mandarina"}',
+            hacer: () => t.elegirPuesto,
+          },
+        };
+      if (paso === 'camara')
+        return {
+          cambiar_puesto: cambiarPuesto,
+          tomar_foto: {
+            descripcion: 'Tomar la foto de la caja con la cámara y analizarla. Sin args.',
+            hacer: () => {
+              const c = camaraRef.current?.capturar();
+              if (!c) return t.sinCamara;
+              void procesar(c);
+              return false;
+            },
+          },
+          foto_ejemplo: {
+            descripcion: 'Probar con una foto de ejemplo (sirve si no hay caja o cámara). args opcional: {"producto": "tomate" | "banana" | "mandarina"}',
+            hacer: (x) => (void fotoEjemplo(x.producto), false),
+          },
+        };
+      if (paso === 'resultado')
+        return {
+          cambiar_producto: {
+            descripcion: `Corregir qué producto es (la foto se vuelve a analizar). args: {"producto": ${PRODUCTOS.map((p) => `"${p}"`).join(' | ')}}`,
+            hacer: (x) => (PRODUCTOS.includes(x.producto as Producto) ? (cambiarProducto(x.producto as Producto), false) : t.asistente.noEntendi),
+          },
+          poner_cajas: {
+            descripcion: 'Decir cuántas cajas son (los kilos se calculan solos). args: {"cajas": 3}',
+            hacer: (x) => {
+              const n = Math.round(Number(x.cajas));
+              if (!(n >= 1 && n <= 99)) return t.asistente.noEntendi;
+              setCajas(n);
+              return `${t.cajas(n)}.`;
+            },
+          },
+          elegir_destino: {
+            descripcion:
+              'Elegir a qué convenio va primero, entre los que se pueden (ver "convenios" en estado). Las reglas de seguridad deciden qué se puede: si no se puede, lo dice. args: {"destino": "personas" | "animales" | "compost"} o {"convenio": "id o nombre"}',
+            hacer: (x) => elegirDestino(x),
+          },
+          leer_resultado: { descripcion: 'Leer el resultado en voz alta. Sin args.', hacer: () => (leer(), false) },
+          confirmar_y_avisar: {
+            descripcion: 'Confirmar el lote y avisar al convenio. Solo si la persona lo pide claramente. Sin args.',
+            hacer: () => (!ruta.length && !causa ? t.asistente.noAqui : (void publicar(), false)),
+          },
+          otra_foto: { descripcion: 'Descartar este resultado y volver a la cámara. Sin args.', hacer: () => (otra(), t.tituloCamara) },
+          mandar_al_relleno: {
+            descripcion:
+              'Marcar que el lote no sirve ni para compost y va al relleno (no se ofrece a nadie). Solo si la persona lo dice. args: {"causa": "quimico" (tiene químicos o aceite) | "no-organico" (mezclado con plástico o vidrio) | "otro"}',
+            hacer: (x) => {
+              const c = (['quimico', 'no-organico', 'otro'] as CausaDescarte[]).find((k) => k === x.causa) ?? 'otro';
+              setCausa(c);
+              return `${t.destinos.descarte}: ${t.causas[c]}. ${t.avisoDescarte}`;
+            },
+          },
+          quitar_relleno: { descripcion: 'Deshacer «va al relleno» y volver a los convenios. Sin args.', hacer: () => (setCausa(null), t.destino) },
+          ver_regla_color: {
+            descripcion: 'Mostrar en la foto lo que ve la regla de color en vez de la red, o volver a la red. args: {"ver": true | false}',
+            hacer: (x) => (setVerRegla(x.ver !== false), x.ver !== false ? t.comparacion : t.red),
+          },
+        };
+      if (paso === 'publicado') return { otra_foto: { descripcion: 'Tomar la foto de otra caja. Sin args.', hacer: () => (otra(), t.tituloCamara) } };
+      return {};
+    },
+    // Frases cortas sin IA: las de siempre de la casera.
+    reglas: (_x, crudo) => {
+      const corta = _x.split(' ').length <= 5;
+      if (!puesto) {
+        // «214» o «mi puesto es 214». Una frase larga va a la IA, que también tiene poner_puesto.
+        const n = crudo.match(/\d+/)?.[0];
+        if (!n || !corta) return false;
+        hablar(guardarPuesto(n), idioma);
+        return true;
+      }
+      if (paso === 'camara' && /\b(ejemplo|sample|example)\b/.test(_x)) {
+        const fruta = /mandarin/.test(_x) ? 'mandarina' : /tomate|tomato/.test(_x) ? 'tomate' : /banan|platan/.test(_x) ? 'banana' : undefined;
+        return void fotoEjemplo(fruta), true;
+      }
+      return corta && alOrdenar(interpretar(crudo));
+    },
+    sinIA: (crudo) => {
+      if (!puesto) {
+        const n = crudo.match(/\d+/)?.[0];
+        return n ? (hablar(guardarPuesto(n), idioma), true) : false;
+      }
+      return alOrdenar(interpretar(crudo));
+    },
+  });
+
   if (!puesto) return <ElegirPuesto alGuardar={setPuesto} />;
 
   /* ---- 1. La cámara: el primer paso, en el mundo de la portada ---- */
@@ -277,6 +426,7 @@ export function Casera() {
 
           <div className="space-y-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
             {aviso && <Aviso texto={aviso} />}
+            <div data-tour="camara">
             <ZonaFoto
               ref={camaraRef}
               modo={modo}
@@ -287,6 +437,7 @@ export function Casera() {
                 setModo('archivo');
               }}
             />
+            </div>
           </div>
 
           <div className="lg:col-start-1 lg:row-start-2 lg:self-start">
@@ -319,7 +470,7 @@ export function Casera() {
                       {t.usarCamara}
                     </button>
                   )}
-              <BotonVoz alOrdenar={alOrdenar} enLinea conTexto className="lg:w-auto" />
+              <BotonHablar className="lg:w-auto" />
             </div>
             {modo === 'camara' && (
               <label className="mx-auto mt-3 flex min-h-12 w-fit cursor-pointer items-center gap-2 px-2 text-[17px] font-semibold text-tinta underline decoration-tinta/30 underline-offset-4 lg:hidden">
@@ -340,7 +491,8 @@ export function Casera() {
                 debajo de las acciones, que no compite con «Tomar foto». */}
             <button
               className="mx-auto mt-3 flex min-h-12 items-center px-1 text-[17px] font-semibold text-tinta/80 underline decoration-tinta/30 underline-offset-4 hover:text-tinta lg:mx-0"
-              onClick={async () => void procesar(await cargarImagen(EJEMPLOS[Math.floor(Math.random() * EJEMPLOS.length)]))}
+              data-tour="foto-ejemplo"
+              onClick={() => void fotoEjemplo()}
             >
               {t.fotoEjemplo}
             </button>
@@ -377,8 +529,9 @@ export function Casera() {
       otra();
     };
     const hayAvisos = porRevisar > 0 || podridas > 0 || !!rasgos.dudas || (etapas.pasada > 0 && etapas.pasada < conteo / 2);
-    const confirmar = (clase: string) => (
-      <button className={cn('boton-vivo boton-principal', clase)} onClick={() => void publicar()} disabled={!ruta.length && !causa}>
+    const esPC = matchMedia('(min-width: 1024px)').matches;
+    const confirmar = (clase: string, enPC: boolean) => (
+      <button className={cn('boton-vivo boton-principal', clase)} data-tour={enPC === esPC ? 'confirmar' : undefined} onClick={() => void publicar()} disabled={!ruta.length && !causa}>
         {t.confirmar}
       </button>
     );
@@ -386,7 +539,7 @@ export function Casera() {
       <section className="casera-firme relative isolate overflow-x-clip" aria-busy={!listo}>
         <Trama className="top-0 left-0 hidden h-[620px] w-full text-[var(--trama-suave)] [mask-image:linear-gradient(to_bottom,black_25%,transparent)] lg:block" />
         <div className={cn('mx-auto grid w-full max-w-[1240px] grid-cols-1 gap-6 px-4 pt-4 sm:px-6 lg:grid-cols-2 lg:items-start lg:gap-16 lg:pt-10', listo ? 'pb-32 lg:pb-12' : 'pb-8')}>
-          <div className="space-y-2 lg:sticky lg:top-24 lg:order-2">
+          <div className="space-y-2 lg:sticky lg:top-24 lg:order-2" data-tour={listo ? 'foto' : undefined}>
             <MarcoFoto aspecto={aspecto}>
               {listo ? (
                 <>
@@ -450,8 +603,11 @@ export function Casera() {
                   </div>
                 )}
 
-                <EstadoCaja etapas={etapas} defectos={defectos} />
+                <div data-tour="leyenda">
+                  <EstadoCaja etapas={etapas} defectos={defectos} />
+                </div>
 
+                <div data-tour="cajas">
                 <FichaLote
                   res={listo}
                   frutas={frutas}
@@ -462,6 +618,7 @@ export function Casera() {
                   verRegla={verRegla}
                   alVerRegla={() => setVerRegla((v) => !v)}
                 />
+                </div>
 
                 {causa ? (
                   <section aria-live="polite">
@@ -474,13 +631,15 @@ export function Casera() {
                     </button>
                   </section>
                 ) : (
-                  <Recomendacion ops={ops} ruta={ruta} alElegir={setElegido} alNoSirve={() => setHoja('causa')} />
+                  <div data-tour="recomendacion">
+                    <Recomendacion ops={ops} ruta={ruta} alElegir={setElegido} alNoSirve={() => setHoja('causa')} />
+                  </div>
                 )}
 
                 {/* En la PC, la acción va aquí, debajo de lo que se decide; en el celular, en la barra de abajo. */}
                 <div className="hidden items-center gap-3 lg:flex">
-                  {confirmar('min-w-[17rem]')}
-                  <BotonVoz alOrdenar={alOrdenar} enLinea conTexto className="w-auto" />
+                  {confirmar('min-w-[17rem]', true)}
+                  <BotonHablar className="w-auto" />
                 </div>
               </div>
             ) : (
@@ -510,8 +669,8 @@ export function Casera() {
         {listo && (
           <div className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
             <div className="mx-auto flex max-w-md items-center gap-2 rounded-[28px] border border-hoja/70 bg-hoja/80 p-2 shadow-[var(--sombra-flotante)] backdrop-blur-xl backdrop-saturate-150">
-              <BotonVoz alOrdenar={alOrdenar} enLinea conTexto className="w-auto" />
-              {confirmar('min-w-0 flex-1 px-4 text-[17px]')}
+              <BotonHablar className="w-auto" />
+              {confirmar('min-w-0 flex-1 px-4 text-[17px]', false)}
             </div>
           </div>
         )}
@@ -1151,7 +1310,7 @@ function FichaLote({
             </button>
           ),
         )}
-        {res.metodo === 'red' && dato(t.coincideRegla, t.deN(iguales, frutas.length))}
+        {res.metodo === 'red' && dato(t.coincideReglaRotulo, t.deN(iguales, frutas.length))}
       </dl>
     </Bloque>
   );
@@ -1240,7 +1399,7 @@ const ZonaFoto = forwardRef<
         flujo = s;
         if (video.current) {
           video.current.srcObject = s;
-          void video.current.play();
+          void video.current.play().catch(() => {}); // Se corta si se sale de la pantalla mientras arranca.
           setLista(true);
         }
       })
@@ -1328,3 +1487,4 @@ function Esquinas() {
     </div>
   );
 }
+const normalizarTexto = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();

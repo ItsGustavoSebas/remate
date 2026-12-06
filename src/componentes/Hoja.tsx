@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useIdioma } from '@/i18n';
 
 /*
  * La hoja: en el celular sube desde abajo, al alcance del pulgar (con su manija); desde 640 px es un modal
@@ -29,6 +30,7 @@ export function Hoja({
   alCerrar: () => void;
   children: ReactNode;
 }) {
+  const { t } = useIdioma();
   const panel = useRef<HTMLDivElement>(null);
   const cerrar = useRef(alCerrar);
   cerrar.current = alCerrar;
@@ -68,7 +70,7 @@ export function Hoja({
       <button
         className="hoja-fondo absolute inset-0 cursor-default bg-tinta/45 backdrop-blur-[2px]"
         onClick={alCerrar}
-        aria-label="Cerrar"
+        aria-label={t.cerrar}
         tabIndex={-1}
       />
       <div
@@ -89,7 +91,7 @@ export function Hoja({
           <button
             onClick={alCerrar}
             className="grid size-12 shrink-0 place-items-center rounded-full bg-tinta/[0.06] transition-colors hover:bg-tinta/10"
-            aria-label="Cerrar"
+            aria-label={t.cerrar}
           >
             <X className="size-5" />
           </button>
