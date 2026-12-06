@@ -623,4 +623,10 @@ export const gn: Textos = {
   sinNumero: 'número mbaeti',
   sinOfertasPeriodo: 'Kuae ara reta pe mbaeti ou ndeve mavave lote.',
   noRecomendado: 'mbaeti ikaviete: oñemee ichupe jokorai avei',
+  deEjemplo: 'Techaukarä',
+  masEjemplos: (n) => (n === 1 ? '1 techaukarä' : `${n} techaukarä`),
+  ejemploNota:
+    'Techaukarä: kuae lote mbaeti ndeve peguarä, oechauka año. Mbae rembovai opïta kuae teléfono pe ha casera pe mbaeti oo.',
+  ejemploRespondido: (acepta) =>
+    acepta ? 'Reipota lote techaukarä: mbaeti oo mavave pe.' : 'Mbaeti reipota lote techaukarä: mbaeti oo mavave pe.',
 };

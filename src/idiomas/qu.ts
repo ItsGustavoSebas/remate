@@ -623,4 +623,9 @@ export const qu: Textos = {
   sinNumero: 'mana numeroyuq',
   sinOfertasPeriodo: 'Kay pachapi mana mayqin quykusqapas chayamusurqankichu.',
   noRecomendado: 'mana niykuchu: chaywanpas quykukun',
+  deEjemplo: 'Qhawarinapaqlla',
+  masEjemplos: (n) => (n === 1 ? '1 qhawarinapaqlla' : `${n} qhawarinapaqlla`),
+  ejemploNota: 'Qhawarinapaqlla: kay loteqa mana qanpaqchu karqa, rikuchinapaqlla. Kutichisqaykiqa kay telefonollapi qhipakun, caseramanqa mana chayanchu.',
+  ejemploRespondido: (acepta) =>
+    acepta ? 'Qhawarinapaq loteta chaskirqanki: mana pimanpas kachakurqachu.' : 'Qhawarinapaq loteta mana nirqanki: mana pimanpas kachakurqachu.',
 };

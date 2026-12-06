@@ -431,6 +431,10 @@ export const es = {
   sinRecibidos: 'En este período no recibiste lotes.',
   sinNumero: 'sin número',
   sinOfertasPeriodo: 'En este período no te llegó ninguna oferta.',
+  deEjemplo: 'De ejemplo',
+  masEjemplos: (n: number) => (n === 1 ? '1 de ejemplo' : `${n} de ejemplo`),
+  ejemploNota: 'De ejemplo: este lote no te tocaba, sirve para mostrar. Lo que respondas queda en este teléfono y no le llega a la casera.',
+  ejemploRespondido: (acepta: boolean): string => (acepta ? 'Aceptaste el lote de ejemplo: no se envió a nadie.' : 'Rechazaste el lote de ejemplo: no se envió a nadie.'),
   modoPruebaAviso: 'Modo prueba: lo que aceptes o rechaces queda en este teléfono. A la casera no le llega.',
   volver: 'Volver',
   errorCuenta: (codigo: string) =>

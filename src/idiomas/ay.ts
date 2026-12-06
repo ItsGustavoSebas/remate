@@ -629,4 +629,12 @@ export const ay: Textos = {
   sinNumero: 'jan jakhuni',
   sinOfertasPeriodo: 'Aka pachanx janiw kuna lotes purintamkiti.',
   noRecomendado: "jan iwxt'ata: ukhamarus churasi",
+  deEjemplo: "Uñacht'äwi",
+  masEjemplos: (n) => (n === 1 ? "1 uñacht'äwi" : `${n} uñacht'äwi`),
+  ejemploNota:
+    "Uñacht'äwikiwa: aka lotex janiw jumatakïkänti, uñacht'ayañatakikiwa. Kuns jaysta ukax aka telefononkiw qhipari, caserax janiw yatkiti.",
+  ejemploRespondido: (acepta) =>
+    acepta
+      ? "Uñacht'äwi lote katuqta: janiw khitirus khitatäkiti."
+      : "Uñacht'äwi loter janiw sista: janiw khitirus khitatäkiti.",
 };

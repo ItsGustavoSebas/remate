@@ -8,7 +8,7 @@ import { DEFECTOS, ETAPAS } from '@/tipos';
 import { pagoLote, type Convenio as TipoConvenio } from '@/destino/convenios';
 import { usePantalla } from '@/asistente/Asistente';
 import { hora, modoDemo, useAhora, ventana } from '@/datos/tiempo';
-import { advertencias } from '@/destino/seguridad';
+import { advertencias, impedimento } from '@/destino/seguridad';
 import { situacion, type Situacion } from '@/destino/ordenador';
 import { conServidor, guardarLote, registrarRespuesta, useLotes, useOrdenador } from '@/datos/almacen';
 import { useSesion } from '@/datos/sesion';
@@ -26,6 +26,23 @@ import type { SeccionConvenio } from '@/componentes/MarcoConvenio';
 import { Trama } from '@/portada/Trama';
 
 const MOTIVOS: MotivoRechazo[] = ['poco', 'producto', 'estado', 'lleno', 'otro'];
+/** Cuántas ofertas tiene que ver como mínimo un convenio (se completa con ejemplos, para la exposición). */
+const MINIMO_A_LA_VISTA = 3;
+const CLAVE_VISTOS = 'remate:ejemplos-vistos';
+function leerVistos(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_VISTOS) ?? '[]');
+  } catch {
+    return [];
+  }
+}
+function guardarVistos(ids: string[]) {
+  try {
+    localStorage.setItem(CLAVE_VISTOS, JSON.stringify(ids));
+  } catch {
+    /* sin almacenamiento: vuelven al recargar */
+  }
+}
 const SIN_DEFECTOS = Object.fromEntries(DEFECTOS.map((d) => [d, 0])) as Record<Defecto, number>;
 
 /**
@@ -46,7 +63,9 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
   const [rechazando, setRechazando] = useState<Lote | null>(null);
   const [elegida, setElegida] = useState<string | null>(null);
   const [abierta, setAbierta] = useState(false);
-  const [hecho, setHecho] = useState<{ acepta: boolean; puesto: string } | null>(null);
+  const [hecho, setHecho] = useState<{ acepta: boolean; puesto: string; ejemplo?: boolean } | null>(null);
+  // Los lotes de ejemplo que ya se respondieron (solo en este teléfono): no vuelven a la lista.
+  const [vistos, setVistos] = useState<string[]>(leerVistos);
   const [error, setError] = useState<string | null>(null);
   // El puesto elegido en el recojo (tocando su punto en el mapa o su fila en «El viaje»).
   const [puestoSel, setPuestoSel] = useState<string | null>(null);
@@ -159,6 +178,25 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
   const actual = yo.id;
   const conSit = lotes.map((l) => ({ l, s: situacion(l, ahora, v) }));
   const ofrecidos = conSit.filter(({ s }) => s.estado === 'ofrecido' && s.convenio === actual).sort((a, b) => (a.s.hasta ?? 0) - (b.s.hasta ?? 0));
+  // Para la exposición: si le llegan menos de 3 ofertas, se completa con lotes reales del día que no le tocaban (y
+  // que la seguridad sí le deja), marcados «De ejemplo». Lo que responda a esos queda en este teléfono.
+  const ejemplos =
+    ofrecidos.length >= MINIMO_A_LA_VISTA
+      ? []
+      : conSit
+          .filter(
+            ({ l, s }) =>
+              s.convenio !== actual &&
+              !l.causaDescarte &&
+              ahora - l.creado < 24 * 3600_000 &&
+              !vistos.includes(l.id) &&
+              !impedimento(l, yo, 0) &&
+              !s.pasos.some((p) => p.convenio === actual),
+          )
+          .sort((a, b) => b.l.creado - a.l.creado)
+          .slice(0, MINIMO_A_LA_VISTA - ofrecidos.length);
+  const idsEjemplo = new Set(ejemplos.map(({ l }) => l.id));
+  const aLaVista = [...ofrecidos, ...ejemplos];
   // Lo que aceptó: cuenta la hora en que aceptó, no la del lote. Con 6 horas por convenio, un lote de anoche se puede
   // aceptar de madrugada, y tiene que estar en el recojo igual.
   const hoy = new Date(ahora).toDateString();
@@ -177,6 +215,18 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
 
   const responder = async (l: Lote, acepta: boolean, motivo?: MotivoRechazo) => {
     setError(null);
+    if (idsEjemplo.has(l.id)) {
+      // De ejemplo: no se escribe nada, solo sale de la lista.
+      const nuevos = [...vistos, l.id].slice(-200);
+      setVistos(nuevos);
+      guardarVistos(nuevos);
+      setRechazando(null);
+      setAbierta(false);
+      setElegida(null);
+      setHecho({ acepta, puesto: l.puesto, ejemplo: true });
+      scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      return;
+    }
     if (pruebaLocal) {
       responderPrueba(l.id, { convenio: actual, acepta, en: Date.now(), ...(motivo ? { motivo } : {}) });
     } else if (conServidor) {
@@ -332,7 +382,7 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
     );
 
   /* ---- Ofertas ---- */
-  const sel = ofrecidos.find(({ l }) => l.id === elegida) ?? ofrecidos[0];
+  const sel = aLaVista.find(({ l }) => l.id === elegida) ?? aLaVista[0];
   const detalle = (enMovil: boolean) =>
     sel && (
       <Detalle
@@ -342,6 +392,7 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
         kilosHoy={kilosHoy}
         aprendido={aprendido}
         enMovil={enMovil}
+        ejemplo={idsEjemplo.has(sel.l.id)}
         alAceptar={() => void responder(sel.l, true)}
         alRechazar={() => setRechazando(sel.l)}
         alVolver={() => setAbierta(false)}
@@ -362,8 +413,8 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
     <p role="status" className="flex items-start gap-3 rounded-2xl bg-ok-suave px-4 py-3 text-left text-[17px] text-ok ring-1 ring-ok/20">
       <DoodleIcon name="check" size={22} className="mt-0.5 shrink-0" />
       <span className="min-w-0 flex-1 font-semibold">
-        {hecho.acepta ? t.aceptasteLote(hecho.puesto) : t.rechazasteLote}
-        {hecho.acepta && (
+        {hecho.ejemplo ? t.ejemploRespondido(hecho.acepta) : hecho.acepta ? t.aceptasteLote(hecho.puesto) : t.rechazasteLote}
+        {hecho.acepta && !hecho.ejemplo && (
           <a href="#/recojo" className="mt-1 flex w-fit items-center gap-1 underline underline-offset-4">
             {t.verRecojo}
             <ChevronRight className="size-4" aria-hidden />
@@ -380,7 +431,7 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
 
   // Sin ofertas: una sola columna centrada (el titular, la confirmación si recién respondió, el dibujo y qué va a
   // pasar). Nada a la izquierda mezclado con algo centrado.
-  if (ofrecidos.length === 0)
+  if (aLaVista.length === 0)
     return (
       <section className="relative isolate mx-auto flex w-full max-w-[40rem] flex-col items-center px-4 pt-6 text-center sm:pt-10 lg:pt-14">
         <Fondo />
@@ -410,15 +461,19 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
         <Titular partes={t.titularOfertas} bajada={t.fraseConvenio} />
         {errorCuenta}
         {confirmacion}
-        {ofrecidos.length > 0 && (
+        {aLaVista.length > 0 && (
           <div>
-            <p className="mb-2 text-[15px] text-tinta/70">{t.ofertasN(ofrecidos.length)}</p>
+            <p className="mb-2 text-[15px] text-tinta/70">
+              {t.ofertasN(ofrecidos.length)}
+              {ejemplos.length > 0 && ` · ${t.masEjemplos(ejemplos.length)}`}
+            </p>
             <ul className="space-y-2.5" data-tour="ofertas">
-              {ofrecidos.map(({ l, s }) => (
+              {aLaVista.map(({ l, s }) => (
                 <li key={l.id}>
                   <FilaOferta
                     lote={l}
                     s={s}
+                    ejemplo={idsEjemplo.has(l.id)}
                     elegida={esPC && sel?.l.id === l.id}
                     alTocar={() => {
                       setElegida(l.id);
@@ -497,7 +552,7 @@ function dominante(etapas: Record<Etapa, number>) {
 }
 
 /** Una oferta en la lista: la foto chica, qué y cuánto, el puesto, hasta qué hora y cómo viene la fruta. */
-function FilaOferta({ lote: l, s, elegida, alTocar }: { lote: Lote; s: Situacion; elegida: boolean; alTocar: () => void }) {
+function FilaOferta({ lote: l, s, ejemplo, elegida, alTocar }: { lote: Lote; s: Situacion; ejemplo?: boolean; elegida: boolean; alTocar: () => void }) {
   const { t } = useIdioma();
   const dom = dominante(l.etapas);
   return (
@@ -521,11 +576,21 @@ function FilaOferta({ lote: l, s, elegida, alTocar }: { lote: Lote; s: Situacion
           <span className="whitespace-nowrap">
             {t.puesto} {l.puesto}
           </span>
-          {s.hasta && (
+          {ejemplo ? (
             <>
               {' '}
-              <span className="whitespace-nowrap tabular-nums">· {t.hastaLas(hora(s.hasta))}</span>
+              <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-tinta/[0.07] px-2 py-0.5 text-[13px] font-semibold whitespace-nowrap text-tinta ring-1 ring-tinta/15">
+                <DoodleIcon name="flask" size={14} className="shrink-0" />
+                {t.deEjemplo}
+              </span>
             </>
+          ) : (
+            s.hasta && (
+              <>
+                {' '}
+                <span className="whitespace-nowrap tabular-nums">· {t.hastaLas(hora(s.hasta))}</span>
+              </>
+            )
           )}
         </span>
         <span className="mt-2 flex items-center gap-2.5">
@@ -552,6 +617,7 @@ function Detalle({
   kilosHoy,
   aprendido,
   enMovil,
+  ejemplo,
   alAceptar,
   alRechazar,
   alVolver,
@@ -562,6 +628,8 @@ function Detalle({
   kilosHoy: number;
   aprendido: ReactNode;
   enMovil: boolean;
+  /** Un lote que no le tocaba, para mostrar: lo que responda queda en el teléfono. */
+  ejemplo?: boolean;
   alAceptar: () => void;
   alRechazar: () => void;
   alVolver: () => void;
@@ -615,7 +683,13 @@ function Detalle({
         <p className="mt-2 text-lg text-tinta/80">
           {t.cajas(l.cajas)} · {t.frutas(l.conteo)} · {t.vidas[l.vida]}
         </p>
-        {s.hasta && (
+        {ejemplo && (
+          <p className="mt-3 flex items-start gap-2 rounded-2xl bg-hoja/70 px-4 py-3 text-[15px] text-tinta ring-1 ring-tinta/15">
+            <DoodleIcon name="flask" size={18} className="mt-0.5 shrink-0" />
+            {t.ejemploNota}
+          </p>
+        )}
+        {!ejemplo && s.hasta && (
           <p className="mt-1 text-[17px] font-semibold tabular-nums">
             {t.respondesHasta(hora(s.hasta))}
             {modoDemo() && <span className="font-normal text-tinta/70"> ({t.demoAcelerada})</span>}

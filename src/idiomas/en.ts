@@ -420,6 +420,10 @@ export const en: Textos = {
   sinRecibidos: 'You did not receive any lots in this period.',
   sinNumero: 'no number',
   sinOfertasPeriodo: 'No offers reached you in this period.',
+  deEjemplo: 'Example',
+  masEjemplos: (n) => `${n} example${n === 1 ? '' : 's'}`,
+  ejemploNota: 'Example: this lot was not yours, it is here to show. What you answer stays on this phone and does not reach the vendor.',
+  ejemploRespondido: (acepta) => (acepta ? 'You accepted the example lot: nothing was sent.' : 'You declined the example lot: nothing was sent.'),
   modoPruebaAviso: 'Test mode: what you accept or decline stays on this phone. The vendor does not get it.',
   volver: 'Back',
   errorCuenta: (codigo) =>

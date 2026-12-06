@@ -605,6 +605,9 @@ se resalta y el mapa va hacia él. Un punto de «Te ofrecen» lleva a la oferta.
 están en él (sin ubicación). Lo aceptado entra aunque el lote sea de ayer (48 h); el cupo de hoy cuenta por la hora
 en que se aceptó.
 - Sin ofertas, si otros convenios que representa sí tienen, lo dice y se cambia con un toque.
+- **Al menos 3 a la vista** (para la exposición): si le llegan menos de 3 ofertas, la lista se completa con lotes
+  reales del día que no le tocaban y que la seguridad le permite, marcados «De ejemplo» (en la lista y en la ficha).
+  Responder a uno de ejemplo no escribe nada: sale de la lista (y se recuerda en el teléfono) y lo dice.
 
 **Resumen («Lo que _recibiste_.», `TableroConvenio`):** técnico y siempre completo (no hay vista simple), con las
 mismas piezas que el tablero de la casera. Arriba, el período (hoy, 7 o 30 días). Después: la tasa de aceptación en
