@@ -126,7 +126,7 @@ export function generarDemo(ahora = Date.now(), semilla = 2026): Lote[] {
         break;
       }
       const acepta = u[id] < (GUSTOS[id]?.(r) ?? 0);
-      // Contestan entre 1 y 9 minutos después de recibir el aviso (dentro de la ventana de 15 min).
+      // Contestan entre 1 y 9 minutos después de recibir el aviso (dentro de la ventana de 6 horas).
       t += (1 + rnd() * 8) * 60_000;
       respuestas.push({ convenio: id, acepta, en: Math.min(t, ahora - 30_000), ...(acepta ? {} : { motivo: motivo(id, r) }) });
       ejemplos.push({ convenio: id, x: vector(r), acepta });

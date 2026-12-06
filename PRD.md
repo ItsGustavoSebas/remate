@@ -431,7 +431,8 @@ Decisiones tomadas con el usuario:
 - **Cascada:**
   - el lote se ofrece al primer convenio de la ruta;
   - si dice que no o no contesta en la ventana, pasa al siguiente;
-  - la ventana dura 15 min en modo Real [SUPUESTO] y 25 s en modo Demo;
+  - la ventana dura 6 horas en modo Real, por defecto (decisión del 6-dic-2026, para que los lotes se acumulen y se
+    muestren en la defensa; [SUPUESTO] para el mercado), y 25 s en modo Demo, que se prende a propósito en el escenario;
   - la planta municipal cierra la ruta y lo recibe todo, así que ningún lote queda sin destino.
 - **Pantallas:**
   - Casera: la recomendación, con su porqué.
