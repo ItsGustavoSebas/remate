@@ -583,4 +583,8 @@ export const ay: Textos = {
   tuCuenta: 'Cuentama',
   cuentaPruebaLocal: "Yant'añ cuentampiw mantta, aka telefononkama",
   modoPruebaAviso: "Yant'añ modo: katuqkta jan ukax janiw sta ukax aka telefononkiw qhipari. Caserax janiw yatkiti.",
+  sinUbicacionNota: (n) =>
+    n === 1
+      ? 'Mä puestox janiw mapankiti: caserax janiw ubicacionap churkiti. «Viaje» listankiwa.'
+      : `${n} puesto janiw mapankiti: caseranakax janiw ubicacionap churapkiti. «Viaje» listankiwa.`,
 };

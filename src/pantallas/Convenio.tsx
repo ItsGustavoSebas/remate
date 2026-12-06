@@ -150,10 +150,14 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
   const actual = yo.id;
   const conSit = lotes.map((l) => ({ l, s: situacion(l, ahora, v) }));
   const ofrecidos = conSit.filter(({ s }) => s.estado === 'ofrecido' && s.convenio === actual).sort((a, b) => (a.s.hasta ?? 0) - (b.s.hasta ?? 0));
+  // Lo que aceptó: cuenta la hora en que aceptó, no la del lote. Con 6 horas por convenio, un lote de anoche se puede
+  // aceptar de madrugada, y tiene que estar en el recojo igual.
   const hoy = new Date(ahora).toDateString();
-  const aceptados = conSit.filter(({ l, s }) => s.convenio === actual && (s.estado === 'aceptado' || s.estado === 'entregado') && new Date(l.creado).toDateString() === hoy);
-  const kilosHoy = aceptados.reduce((a, { l }) => a + l.kilos, 0);
-  const porRecoger = aceptados.filter(({ s }) => s.estado === 'aceptado');
+  const aceptadoEn = (l: Lote, s: Situacion) => s.pasos.find((p) => p.convenio === actual && p.acepta)?.en ?? l.aceptadoEn ?? l.creado;
+  const aceptados = conSit.filter(({ s }) => s.convenio === actual && (s.estado === 'aceptado' || s.estado === 'entregado'));
+  const kilosHoy = aceptados.filter(({ l, s }) => new Date(aceptadoEn(l, s)).toDateString() === hoy).reduce((a, { l }) => a + l.kilos, 0);
+  // Por recoger: lo aceptado y todavía no entregado, de las últimas 48 horas.
+  const porRecoger = aceptados.filter(({ l, s }) => s.estado === 'aceptado' && ahora - aceptadoEn(l, s) < 48 * 3600_000);
   const kgPorRecoger = porRecoger.reduce((a, { l }) => a + l.kilos, 0);
   const porPuesto = new Map<string, { kilos: number; lugar?: Lote['ubicacion'] }>();
   for (const { l } of porRecoger) {
@@ -222,7 +226,16 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
         <Fondo />
         <Titular partes={t.titularRecojo} bajada={t.fraseRecojo} />
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-10">
-          <MapaPuntos puntos={puntos} />
+          <div>
+            <MapaPuntos puntos={puntos} />
+            {/* El mapa solo muestra los puestos con la ubicación del teléfono de la casera: los demás, en la lista. */}
+            {[...porPuesto.values()].some((p) => !p.lugar) && (
+              <p className="mt-3 flex items-start gap-2 text-[15px] text-tinta/80">
+                <DoodleIcon name="map-pin" size={18} className="mt-0.5 shrink-0" />
+                {t.sinUbicacionNota([...porPuesto.values()].filter((p) => !p.lugar).length)}
+              </p>
+            )}
+          </div>
           <Bloque id="titulo-viaje" tono="recibe" titulo={t.elViaje} meta={t.puestosN(porPuesto.size)}>
             {yo.minimoKg > 0 && (
               <div className="py-3">

@@ -579,4 +579,8 @@ export const qu: Textos = {
   tuCuenta: 'Cuentayki',
   cuentaPruebaLocal: 'Pruebapaq cuentawan yaykurqanki, kay telefonopi',
   modoPruebaAviso: 'Pruebapaq modo: chaskisqayki utaq mana nisqayki kay telefonollapi qhipakun. Caseramanqa mana chayanchu.',
+  sinUbicacionNota: (n) =>
+    n === 1
+      ? 'Huk puesto mana mapapi kanchu: caseraqa mana maypichus kasqanta willarqachu. «Puriy» nisqaq listanpi kashan.'
+      : `${n} puesto mana mapapi kanchu: caserakunaqa mana maypichus kasqankuta willarqankuchu. «Puriy» nisqaq listanpi kashanku.`,
 };

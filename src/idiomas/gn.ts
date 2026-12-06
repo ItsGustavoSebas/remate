@@ -577,4 +577,8 @@ export const gn: Textos = {
   tuCuenta: 'Nde cuenta',
   cuentaPruebaLocal: 'Reike ñeaä cuenta ndive, kuae teléfono pe',
   modoPruebaAviso: 'Ñeaä peguarä: mbae reipota térä mbaeti reipotavae opïta kuae teléfono pe. Casera pe mbaeti oo.',
+  sinUbicacionNota: (n) =>
+    n === 1
+      ? 'Peteï puesto mbaeti oï mapa pe: casera mbaeti ohechauka kiape oï. Oï «Viaje» lista pe.'
+      : `${n} puesto mbaeti oï mapa pe: casera reta mbaeti ohechauka kiape oï. Oï «Viaje» lista pe.`,
 };

@@ -387,6 +387,10 @@ export const es = {
   estadoDominante: (etapa: string, pct: number) => `${pct} % ${etapa}`,
   tuCuenta: 'Tu cuenta',
   cuentaPruebaLocal: 'Entraste con la cuenta de prueba, en este teléfono',
+  sinUbicacionNota: (n: number) =>
+    n === 1
+      ? 'Un puesto no está en el mapa: la casera no compartió su ubicación. Está en la lista de «El viaje».'
+      : `${n} puestos no están en el mapa: las caseras no compartieron su ubicación. Están en la lista de «El viaje».`,
   modoPruebaAviso: 'Modo prueba: lo que aceptes o rechaces queda en este teléfono. A la casera no le llega.',
   volver: 'Volver',
   errorCuenta: (codigo: string) =>
