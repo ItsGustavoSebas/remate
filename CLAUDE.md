@@ -25,8 +25,8 @@ Decisiones del 5-dic-2026:
 - `PRODUCT.md`: usuarios, propósito y principios, para `impeccable` y el agente `disenador`.
 - `.agents/rules/ui-styling.md`: cómo se arma una pantalla nueva. `.agents/rules/mascota.md`: la mascota y su motor.
 - `.claude/skills/` (`impeccable`, `design-taste-frontend-v1`, `animate`, `review-animations`, `ask-sonner`, `pantalla-por-filas`) y `.claude/agents/` (`disenador` y los de `impeccable`). Quien clone corre `npx impeccable install`.
-- `src/portada/`: la portada (vista inicial, sin nada en la dirección). Cuenta en paralelo la historia de la casera y la de quien recibe, con lo dibujado a mano de Margen hecho de madera (colores en `.margen`). Fotos del Abasto en `public/portada/`, créditos en `public/ejemplos/CREDITOS.md`. La app empieza en `#/`.
-- `recursos/doodles/`: los dibujos de Open Doodles, su catálogo (`catalogo.html`) y los que faltan para el rubro, con cómo pedirlos (`FALTAN.md`).
+- `src/portada/`: la portada (vista inicial, sin nada en la dirección). Cuenta en paralelo la historia de la casera y la de quien recibe, con lo dibujado a mano de Margen hecho de madera (colores en `.margen`). Todo dibujado, sin fotos reales; créditos en `public/ejemplos/CREDITOS.md`. La app empieza en `#/`. Lo que la portada le deja a la app está en `DESIGN.md`.
+- `recursos/doodles/`: los dibujos de Open Doodles y los propios del equipo (generados con IA y vectorizados con `vectorizar.mjs`), su catálogo (`catalogo.html`) y cómo pedir uno nuevo (`FALTAN.md`). Los que usa la página están en `public/doodles/`.
 - `docs/mascota/laboratorio.html`: la mascota con todas sus expresiones (`npm run dev` y `/docs/mascota/laboratorio.html`).
 - `docs/investigacion/notas/destinos-seguros.md`: qué fruta puede ir a qué animal o persona, con fuentes; base de `src/destino/seguridad.ts`.
 - `docs/informe-datos-bolivia.md`: informe de datos de Fernando sobre residuos orgánicos en Bolivia y Santa Cruz.
@@ -48,7 +48,7 @@ Decisiones del 5-dic-2026:
 - **Commits y PR sin Claude como coautor:** sin `Co-Authored-By` ni la firma «Generated with Claude Code».
 - **Un solo trabajo pesado a la vez** en esta máquina (entrenamientos, renders, builds).
 - **Textos:** español neutro boliviano, tratando de «tú», sin voseo. Las personas, sin género fijo.
-- **Identidad visual:** paleta «Cajón de madera» (elegida el 5-dic-2026, tokens en `src/estilos.css`). Encima, lo dibujado a mano de la plantilla «Margen» (Open Doodles, íconos de Oreo, subrayado y notas en Kalam), recoloreado en madera; la crema y el amarillo de Margen no se usan. La portada (`src/portada/`) lleva su versión en kraft: los dos mundos se explican en `DESIGN.md`. Soyi y la paleta «Cosecha» son de GranoScan; no usarlos.
+- **Identidad visual:** paleta «Cajón de madera» (elegida el 5-dic-2026, tokens en `src/estilos.css`). Encima, lo dibujado a mano de la plantilla «Margen» (Open Doodles y dibujos propios, íconos de Oreo, subrayado y notas en Kalam), recoloreado en madera; la crema y el amarillo de Margen no se usan. La portada (`src/portada/`) lleva su versión en kraft: los dos mundos se explican en `DESIGN.md`. Soyi y la paleta «Cosecha» son de GranoScan; no usarlos.
 - **Mascota:** una mandarina con el motor de Soyi (BoopFace 0.9.0), elegida el 5-dic-2026; el nombre está por elegir. Acompaña estados, no decora; por ahora no está en ninguna pantalla (tampoco en la portada). Reglas en `.agents/rules/mascota.md`.
 
 ## Diseño
