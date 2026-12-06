@@ -101,6 +101,6 @@ export function Hoja({
         </div>
       </div>
     </div>,
-    document.querySelector('.margen') ?? document.body,
+    document.querySelector('.margen:not(.margen-asistente)') ?? document.body,
   );
 }

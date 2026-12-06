@@ -16,7 +16,6 @@ import { aptitud, leerModeloAptitud } from '@/destino/aptitud';
 import { Recomendacion } from '@/componentes/Recomendacion';
 import { FotoMarcada, COLOR_ETAPA, COLOR_MOHO } from '@/componentes/FotoMarcada';
 import { Hoja } from '@/componentes/Hoja';
-import { BotonHablar } from '@/asistente/BotonHablar';
 import { PasosLote } from '@/componentes/PasosLote';
 import { DoodleIcon } from '@oreo-design/doodle-icons';
 import { DibujoAbierto, Subrayado } from '@/componentes/AMano';
@@ -29,7 +28,7 @@ import { usePantalla, type Accion } from '@/asistente/Asistente';
 /*
  * El flujo de la casera: su puesto (una sola vez) → la cámara → analizando → el resultado → avisado.
  * Mientras analiza y en el resultado, la barra de abajo de la app se esconde (`useModoTarea`) y la
- * pantalla lleva su propia barra de acción, con el micrófono adentro. Criterio: `DESIGN.md`, «La app de
+ * pantalla lleva su propia barra de acción; el micrófono del asistente flota encima. Criterio: `DESIGN.md`, «La app de
  * la casera».
  */
 
@@ -265,7 +264,6 @@ export function Casera() {
   // Lo que el asistente de voz puede hacer aquí.
   usePantalla({
     nombre: !puesto ? 'casera:puesto' : `casera:${paso}`,
-    botonAlto: () => paso === 'resultado',
     sugerencias: () => (!puesto ? t.asistente.sugerencias.puesto : t.asistente.sugerencias[paso === 'analizando' ? 'camara' : paso]),
     estado: () => {
       if (!puesto) return { pantalla: 'La casera todavía no dijo su número de puesto.' };
@@ -441,7 +439,7 @@ export function Casera() {
           </div>
 
           <div className="lg:col-start-1 lg:row-start-2 lg:self-start">
-            {/* Una sola acción grande (en tinta), y «Hablar» con su palabra. En el celular, la otra manera de
+            {/* Una sola acción grande (en tinta); la voz es el micrófono del asistente, que flota. En el celular, la otra manera de
                 dar la foto va como enlace: menos opciones, menos dudas. En la PC, las dos como botones. */}
             <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
               {modo === 'camara' ? (
@@ -470,7 +468,6 @@ export function Casera() {
                       {t.usarCamara}
                     </button>
                   )}
-              <BotonHablar className="lg:w-auto" />
             </div>
             {modo === 'camara' && (
               <label className="mx-auto mt-3 flex min-h-12 w-fit cursor-pointer items-center gap-2 px-2 text-[17px] font-semibold text-tinta underline decoration-tinta/30 underline-offset-4 lg:hidden">
@@ -639,7 +636,6 @@ export function Casera() {
                 {/* En la PC, la acción va aquí, debajo de lo que se decide; en el celular, en la barra de abajo. */}
                 <div className="hidden items-center gap-3 lg:flex">
                   {confirmar('min-w-[17rem]', true)}
-                  <BotonHablar className="w-auto" />
                 </div>
               </div>
             ) : (
@@ -665,11 +661,10 @@ export function Casera() {
           </div>
         </div>
 
-        {/* En el celular: «Hablar» y «Confirmar y avisar» abajo, al pulgar, en la cápsula de la landing. */}
+        {/* En el celular: «Confirmar y avisar» abajo, al pulgar, en la cápsula de la landing (el micrófono flota encima). */}
         {listo && (
           <div className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
             <div className="mx-auto flex max-w-md items-center gap-2 rounded-[28px] border border-hoja/70 bg-hoja/80 p-2 shadow-[var(--sombra-flotante)] backdrop-blur-xl backdrop-saturate-150">
-              <BotonHablar className="w-auto" />
               {confirmar('min-w-0 flex-1 px-4 text-[17px]', false)}
             </div>
           </div>

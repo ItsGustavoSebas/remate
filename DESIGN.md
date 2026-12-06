@@ -424,7 +424,7 @@ veían «de IA», y un cuaderno con rayas a mano y una nota en Kalam, que quedab
   tostada (quien recibe). Entre paneles, 24–32 px.
 - **La leyenda de los aros**, en cuatro columnas iguales en el celular (un solo renglón) y «Otra foto» debajo.
 - **La trama más suave** en la casera (`--trama-suave`: 22 % de la trama de la portada, casi del color del kraft): acompaña sin distraer.
-- **«Confirmar y avisar»** en `.boton-principal`, con «Hablar» al lado: en la PC, debajo de lo que se decide;
+- **«Confirmar y avisar»** en `.boton-principal`: en la PC, debajo de lo que se decide;
   en el celular, en una barra flotante abajo con el estilo de la cápsula de la landing.
 - Debajo de la foto: el chip del producto va encima (los seis, en una hoja), «Cómo lo vimos» (la red o la
   regla de color, para la demo) y «Otra foto».
@@ -525,7 +525,7 @@ pensado para leerse al sol, con la vista cansada y con el dedo.
 - **Letra de 17 o 18 px** en todo lo que se lee; nada en 15 px.
 - **Nada se mueve detrás del texto en el celular**: sin trama (en la PC sí, para el jurado) y los íconos a mano
   quietos (sin `boilId`). Algo que tiembla en una herramienta parece que está cargando.
-- **El micrófono dice «Hablar»** (`BotonVoz` con `conTexto`): un ícono solo no se entiende.
+- **La voz es el asistente de toda la app** (`Asistente`): un solo micrófono flotante, el mismo en la casera y el convenio.
 - **Palabras del puesto**: «Elegir una foto de la galería», no «subir».
 - **Al tocar con el dedo, el botón se hunde** y no tiembla (`.casera-firme` en `estilos.css`). Con el
   mouse, el de la landing.
@@ -543,7 +543,7 @@ pensado para leerse al sol, con la vista cansada y con el dedo.
   lo mismo al tocar «Usar la cámara». Si la cámara
   no abre, la zona de subir (en el celular dice «Toca aquí para abrir la galería», no «suelta»).
 - **Acciones:** una principal en tinta (`.boton-principal`: «Tomar foto» en el celular, «Elegir una foto»
-  en la PC) y «Hablar». En la PC, también la otra manera en el gris cálido («Usar la cámara»); en el
+  en la PC). En la PC, también la otra manera en el gris cálido («Usar la cámara»); en el
   celular, «Elegir una foto de la galería» como enlace. Todas con el hover de la landing (`.boton-vivo`).
   «Probar con una foto de ejemplo», como enlace discreto, también en el celular.
 - **Consejos** en una línea, con íconos a mano: «Con buena luz», «Toda la caja adentro», «Desde arriba» (lo
@@ -567,9 +567,10 @@ En `src/componentes/`:
   la página no se desplaza detrás, y Esc o el fondo la cierran. Se dibuja con un portal en `.margen` (o `body`), para
   quedar encima de la cabecera. En la casera, sus opciones son claras con borde fino y la elegida va en paja con
   borde en tinta (`OPCION`, `OPCION_ELEGIDA`); corregir una fruta cierra con «Listo».
-- **`Asistente`** (`src/asistente/Asistente.tsx`): el asistente de voz de toda la app. Un micrófono redondo de 64 px
-  abajo a la derecha (sobre la barra de abajo en la app; escondido en la presentación y los laboratorios) abre una hoja
-  con lo que dijo, lo que oyó, hasta cuatro frases de ejemplo de esa pantalla y un campo para escribir. Cada pantalla se
+- **`Asistente`** (`src/asistente/Asistente.tsx`): el asistente de voz de toda la app. Un micrófono redondo de 64 px,
+  en tinta y con el botón vivo, que aparece **solo dentro de un rol** (la casera o el convenio; no en la portada ni en
+  «Entrar»). En el celular va sobre la barra de abajo; en la PC, en la esquina de abajo a la derecha. Abre una hoja
+  (en la PC, una tarjeta en esa esquina), en el mundo de la casera (`.margen`), con lo que dijo, lo que oyó, hasta cuatro frases de ejemplo de esa pantalla y un campo para escribir. Cada pantalla se
   registra con `usePantalla` (qué ve y qué puede hacer); las frases cortas se entienden sin internet y lo demás va a la
   IA. La seguridad no pasa por ahí: la IA solo elige acciones, y la pantalla aplica sus reglas.
 - **`Tour`** (`src/asistente/Tour.tsx`): el recorrido guiado. Oscurece la pantalla, ilumina una parte
