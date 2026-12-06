@@ -482,7 +482,7 @@ Puntaje de cada convenio = utilidad del destino (personas 1, animales 0,6, compo
 | Orden | Aceptado al primer aviso | Esperas por lote | Personas | Animales | Compost |
 |---|---|---|---|---|---|
 | Fijo, por jerarquía | 54 % | 0,76 | 3,8 t | 7,0 t | 4,8 t |
-| Aprendido | 66 % | 0,45 | 3,7 t | 6,6 t | 5,3 t |
+| Aprendido | 69 % | 0,44 | 3,8 t | 6,4 t | 5,5 t |
 
 Prueba el mecanismo, no el resultado en el mercado. **Costo a la vista:** al dejar de ofrecer a quien casi nunca acepta, se ahorra espera pero algo más termina en compost.
 
@@ -613,3 +613,20 @@ MobileNetV2 α 0,35 de 96 × 96 con ajuste fino, 1,7 MB (`public/modelo/`; métr
 2. Unas 30 cajas con destino etiquetado para entrenar el modelo de aptitud.
 3. Medir la red con fotos de cajas reales: las públicas son frutas sueltas sobre fondo limpio y la separación de prueba es por imagen (posible fuga en AgriFreshNET, que fotografía las mismas frutas varios días).
 4. Medir el tiempo por foto en un teléfono de gama baja.
+
+## 24. «¿A quién le sirve?»: pago y personas primero (5-dic-2026)
+
+La recomendación se rehízo con el análisis de `docs/analisis-pago-destinos.md`. Ahí está el porqué de cada cifra.
+
+**Qué cambió en la app:**
+- **Personas primero, sin elegir.** Si el lote es apto para personas, los convenios de personas van adelante y la casera solo puede elegir entre ellos. Los de animales y compost aparecen como «Solo si personas no lo recibe». El ordenador sigue ordenando dentro de cada escalón (`nivel` y `puedeElegir` en `src/destino/ordenador.ts`). Si hay un modelo de aptitud entrenado, puede bajar un lote de escalón, nunca subirlo.
+- **El criador paga según el producto**, por lo que la fruta le ahorra en maíz: banana Bs 0,25/kg, papa 0,20, mandarina 0,15, tomate y papaya 0 (se recogen gratis). Antes era un precio fijo de Bs 0,30 o 0,20 para cualquier fruta **[SUPUESTO]**.
+- **Bono de la alcaldía por kilo rescatado**, como descuento en la tasa de aseo del puesto: Bs 0,08/kg si va a personas y Bs 0,03/kg si va a animales o compost **[SUPUESTO, para negociar]**. Donar ya no dice «sin pago» (`BONO_KG` y `pagoLote` en `src/destino/convenios.ts`).
+- **La tarjeta habla en bolivianos y horarios:** «Te deja Bs 3,6», de dónde sale (convenio y descuento en la tasa), la hora del recojo y «Si lo botas: Bs 0».
+  - Se sacaron «acepta 60 %», «sin respuestas todavía» y los porcentajes del modelo de aptitud: siguen ordenando por dentro, pero a la casera no le sirven.
+  - El escenario sigue mostrando lo aprendido de cada convenio, para el jurado.
+- **El pago guardado** al aceptar un lote es el total para la casera (convenio + bono), y así lo suman «Mis lotes» y el escenario.
+
+**La simulación (22.5)** se recalculó: con personas primero, el orden aprendido acepta al primer aviso el 69 % (antes 66 %).
+
+**Queda pendiente:** la calculadora económica (`src/economia.ts`) sigue con un pago único de Bs 0,20/kg al criador y no incluye el bono. Hay que alinearla con los precios por producto.

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useIdioma } from '@/i18n';
 import { bs, cn, kg } from '@/lib/utils';
 import type { EstadoLote, Lote } from '@/tipos';
-import { convenio } from '@/destino/convenios';
+import { convenio, pagoLote } from '@/destino/convenios';
 import { situacion, type Situacion } from '@/destino/ordenador';
 import { cuenta, ventana } from '@/datos/tiempo';
 
@@ -23,11 +23,11 @@ export function useSituacion(l: Lote, ahora: number): Situacion {
   return situacion(l, ahora, ventana());
 }
 
-/** Bs que recibe la casera, según el convenio que aceptó. */
+/** Bs que le deja el lote a la casera: lo que paga el convenio que aceptó más el bono de la alcaldía. */
 export function pagoDe(l: Lote, s: Situacion): number {
   if (l.pago !== undefined) return l.pago;
   const c = convenio(s.convenio);
-  return s.estado === 'aceptado' || s.estado === 'entregado' ? Math.round(l.kilos * (c?.precioKg ?? 0)) : 0;
+  return (s.estado === 'aceptado' || s.estado === 'entregado') && c ? pagoLote(c, l.producto, l.kilos).total : 0;
 }
 
 export function TarjetaLote({ lote, ahora, grande, children }: { lote: Lote; ahora: number; grande?: boolean; children?: ReactNode }) {

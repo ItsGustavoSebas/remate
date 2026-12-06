@@ -22,10 +22,13 @@ una skill.
 4. Bocetar **a 375 px**. El escenario también se boceta a 1280 px, y en lo ancho puede tener
    otra composición.
 5. Escribir los estados: con datos, vacío y cargando, y con error si algo puede fallar. Decidir
-   si en alguno aparece la mascota (`.agents/rules/mascota.md`) o un dibujo.
-6. Mirarla de verdad en el navegador (Playwright, con las capturas en `.playwright-mcp/`)
+   si en alguno aparece la mascota (`.agents/rules/mascota.md`) o un dibujo. Si el dibujo que
+   hace falta no existe, pedirlo con `recursos/doodles/FALTAN.md`.
+6. Pasar la pantalla por «Lo que la portada le deja a la app» (`DESIGN.md`): un renglón por
+   idea, una acción por bloque, movimiento una vez y nada que robe la atención.
+7. Mirarla de verdad en el navegador (Playwright, con las capturas en `.playwright-mcp/`)
    antes de darla por hecha.
-7. Pasarle `impeccable` con `critique` o `polish`.
+8. Pasarle `impeccable` con `critique` o `polish`.
 
 El agente `disenador` (`.claude/agents/disenador.md`) hace los pasos 1 a 5 en texto, sin
 código, cuando la pantalla es grande o hay dudas.
@@ -51,6 +54,8 @@ código, cuando la pantalla es grande o hay dudas.
 - **Íconos en círculos de color** como decoración de cada bloque.
 - **Todo en tarjetas con sombra**: si todo es tarjeta, nada lo es.
 - **Cifras, convenios o testimonios inventados** para llenar.
+- **Movimiento en bucle** que no dice nada, sombras que saltan al pasar el mouse y trazos que
+  tiemblan junto al texto.
 
 ## Textos
 
@@ -70,8 +75,12 @@ moho?». **Nada de voseo** («tomá», «tenés»).
 
 ## Imágenes e íconos
 
-- Fotos con `width` y `height`. Las de terceros, solo de bancos de uso libre, con su fuente en
-  `public/ejemplos/CREDITOS.md`.
+- **Sin fotos de terceros.** Se probaron fotos del Abasto en la portada y no combinaban con
+  el trazo. En la app, la única foto es la de la caja de la casera (para probar el análisis hay fotos
+  de ejemplo de uso libre en `public/ejemplos/`, con su fuente en `CREDITOS.md`). Si vuelve una foto
+  como ilustración, que sea propia del equipo y con `width` y `height`.
+- Dibujos: `DibujoAbierto`. Si ninguno muestra el momento, se pide uno propio
+  (`recursos/doodles/FALTAN.md`) y se vectoriza con `vectorizar.mjs`.
 - Íconos de la interfaz: `lucide-react`. Íconos de contenido a mano: `DoodleIcon`
   (`DESIGN.md`). **Nunca un emoji haciendo de ícono.**
 

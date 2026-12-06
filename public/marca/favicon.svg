@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 6 32 30">
+  <!-- El logo de la portada (el garabato de la plantilla Margen) para la pestaña del navegador.
+       En tinta; con la pestaña en modo oscuro, en crema, para que no desaparezca. -->
+  <style>
+    .t { stroke: #2a1c12; fill: none; }
+    .p { fill: #2a1c12; }
+    @media (prefers-color-scheme: dark) {
+      .t { stroke: #f3e8d6; }
+      .p { fill: #f3e8d6; }
+    }
+  </style>
+  <path class="t" d="M8 26c4-10 9-15 13-13s-3 10 2 11 7-9 9-12" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle class="p" cx="31" cy="30" r="3"/>
+</svg>

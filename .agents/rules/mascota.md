@@ -43,7 +43,7 @@ una pantalla, se anota allá.
 
 - **Acompaña un estado, no decora.** Aparece solo si la pantalla tiene un estado que cambia y
   que se puede decir con una cara: esperar, revisar, salir bien, fallar o no tener nada todavía.
-- **Una por pantalla**, y nunca junto con un dibujo de Open Doodles.
+- **Una por pantalla**, y nunca junto con un dibujo (`DibujoAbierto`).
 - **Nunca junto a los aros del análisis.** Revisa la caja antes del resultado y se va cuando
   llegan los aros.
 - **No habla.** El texto lo dice la app en primera persona del plural, al lado. Su cara nunca
@@ -51,7 +51,8 @@ una pantalla, se anota allá.
 - **No va** en tarjetas de lote, formularios, tablas, la constancia de entrega ni el
   laboratorio. No se usa como ícono ni como viñeta.
 - **`corazon`, solo en el cierre del pitch** (escenario). Nunca en la app de la casera.
-- **En la portada no va, por ahora** (decisión del equipo): ahí manda lo dibujado a mano.
+- **En la portada no va** (decisión del equipo): ahí manda lo dibujado a mano, y cada escena ya
+  tiene su dibujo.
 - **El gesto que no viene de un estado lo pone la persona**: `boop` al tocarla y `mareado` si
   la sacude. Después vuelve sola a la cara de su estado.
 - **Quieta primero, viva después.** Con «Reducir movimiento» o con ahorro de datos no se

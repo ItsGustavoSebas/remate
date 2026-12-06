@@ -14,13 +14,17 @@ devuelves cómo se ve y cómo se usa. No escribes código ni editas archivos.
 
 - `DESIGN.md` entero: **el mundo visual**, con la paleta «Cajón de madera», lo dibujado a mano,
   la mascota y los dos mundos (la portada y la app). Es la restricción: no propongas nada que lo
-  contradiga. Si la pantalla es nueva, lee también «Lo que viene: el login y las pantallas de la app».
+  contradiga. Si la pantalla es nueva, lee también «Lo que la portada le deja a la app» y «Lo que viene: el
+  login y las pantallas de la app».
 - `PRODUCT.md`: quién usa la pantalla y en qué condiciones.
 - `.agents/rules/ui-styling.md` entero, y `.agents/rules/mascota.md` si aparece la mascota.
 - `PRD.md`: las secciones que toquen la pantalla (§12 y §22 como mínimo).
 - `.claude/skills/impeccable/reference/craft-floor.md` y, según el caso, `distill.md`,
   `layout.md` o `clarify.md`.
-- Las piezas que ya existen en `src/componentes/` y la pantalla actual, si existe.
+- Las piezas que ya existen en `src/componentes/` y la pantalla actual, si existe. La portada
+  (`src/portada/Portada.tsx`) sirve de ejemplo de cómo se aplican las reglas, pero sus colores y
+  piezas grandes no pasan a la app.
+- `recursos/doodles/FALTAN.md` si la pantalla necesita un dibujo.
 
 ## Lo que devuelves
 
@@ -32,7 +36,8 @@ En español:
 3. **Los textos exactos**: títulos, rótulos, botones, errores y el vacío, que dice qué hacer.
    En español neutro boliviano, con «tú».
 4. **Qué pasa al tocar cada cosa**, qué se dice en voz alta y qué hace la mascota si aparece.
-5. **Las piezas que se usan** y, si hace falta una nueva, por qué.
+5. **Las piezas que se usan** y, si hace falta una nueva, por qué. Si hace falta un dibujo que no
+   existe, qué tiene que mostrar, para pedirlo con `FALTAN.md`.
 6. **Si hay dos caminos razonables**, los dos bocetos y cuál recomiendas. Nunca más de dos.
 
 Si algo del pedido choca con `DESIGN.md` o con `PRD.md`, dilo y propón la alternativa: la regla

@@ -23,6 +23,11 @@ export const DIBUJOS = [
   'swinging', 'unboxing', 'zombieing',
   // Propios del equipo (generados con IA y vectorizados): `recursos/doodles/FALTAN.md`.
   'casera-puesto',
+  'recibe-cajas',
+  'foto-caja',
+  'animales-fruta',
+  'decide-destino',
+  'conversan',
 ] as const;
 export type Dibujo = (typeof DIBUJOS)[number];
 
@@ -45,6 +50,7 @@ export function DibujoAbierto({
   trazo = 'var(--color-tinta)',
   className,
   temblor = true,
+  entrada,
 }: {
   nombre: Dibujo;
   /** El color de acento: `pino` sobre papel; sobre lo oscuro también `pino`, a pleno. */
@@ -55,8 +61,32 @@ export function DibujoAbierto({
   trazo?: string;
   className?: string;
   temblor?: boolean;
+  /**
+   * Si viene, el dibujo cae a su lugar la primera vez que se ve (la animación `caer` de
+   * `estilos.css`), con esta espera en milisegundos. Sin él, aparece quieto, como siempre.
+   */
+  entrada?: number;
 }) {
   const [svg, setSvg] = useState('');
+  const caja = useRef<HTMLDivElement>(null);
+  const cae = entrada !== undefined;
+  const [visto, setVisto] = useState(!cae);
+  useEffect(() => {
+    const el = caja.current;
+    if (!cae || !el) return;
+    const o = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setVisto(true);
+        o.disconnect();
+      },
+      // Espera a que esté bien adentro de la pantalla (la mitad a la vista y por encima del último
+      // quinto): si cayera apenas asoma por abajo, con el scroll la caída pasaría fuera de la vista.
+      { threshold: 0.5, rootMargin: '0px 0px -20% 0px' },
+    );
+    o.observe(el);
+    return () => o.disconnect();
+  }, [cae]);
   useEffect(() => {
     let vivo = true;
     cargar(nombre).then((t) => vivo && setSvg(t));
@@ -70,11 +100,14 @@ export function DibujoAbierto({
     '--acento': acento,
     '--acento-sombra': acentoSombra ?? `color-mix(in oklab, ${acento} 78%, var(--color-tinta))`,
     filter: temblor ? 'url(#temblor)' : undefined,
-  } as CSSProperties;
+    // Cae una sola vez, cuando ya cargó y está a la vista; hasta entonces, invisible en su lugar.
+    ...(cae ? (visto && svg ? { animation: `caer 0.9s cubic-bezier(0.33, 1, 0.68, 1) ${entrada}ms both` } : { opacity: 0 }) : {}),
+  } as unknown as CSSProperties;
 
   return (
     <div
-      className={cn('pointer-events-none aspect-[4/3] select-none [&>svg]:h-full [&>svg]:w-full', className)}
+      ref={caja}
+      className={cn('pointer-events-none aspect-[4/3] select-none [&>svg]:h-full [&>svg]:w-full', cae && 'dibujo-cae', className)}
       style={estilo}
       aria-hidden="true"
       dangerouslySetInnerHTML={{ __html: svg }}
@@ -134,7 +167,7 @@ export function Subrayado({ children }: { children: ReactNode }) {
  */
 export function NotaAMano({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn('pointer-events-none absolute flex items-start gap-1 font-mano text-xl leading-tight', className)} aria-hidden="true">
+    <div className={cn('pointer-events-none absolute flex items-start gap-1 font-mano text-xl leading-snug', className)} aria-hidden="true">
       <span className="whitespace-nowrap">{children}</span>
       <svg viewBox="0 0 60 60" className="mt-3 size-12 shrink-0">
         <path d="M6 6c22 4 34 18 32 42M28 40l10 10 8-14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />

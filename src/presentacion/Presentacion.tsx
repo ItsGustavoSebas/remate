@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { gsap } from 'gsap';
 import { ChevronLeft, ChevronRight, Maximize } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { FiltroMadera } from '@/portada/Portada';
 import { DIAPOSITIVAS } from './diapositivas';
 
 /*
@@ -124,7 +123,6 @@ export function Presentacion() {
 
   return (
     <div className="margen fixed inset-0 overflow-hidden bg-tinta">
-      <FiltroMadera />
       <div ref={escenario} className="absolute inset-0">
         {/* Centrada a mano: una grilla no centra lo que es más grande que ella. */}
         <div

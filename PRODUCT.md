@@ -41,6 +41,8 @@ sonrisa: una mandarina que revisa la caja y un dibujo a lápiz al margen.
 - Un marketplace con precios que gritan y cuentas regresivas.
 - Muñecos infantiles o mascotas que tapan lo que hay que leer.
 - Cifras, convenios o testimonios que no existen.
+- Fotos de banco y efectos que roban la atención: brillos, sombras que saltan, cosas que se mueven
+  sin decir nada.
 
 ## Design Principles
 
@@ -49,6 +51,9 @@ sonrisa: una mandarina que revisa la caja y un dibujo a lápiz al margen.
 3. **Al pulgar y sin señal.**
 4. **La seguridad, a la vista.** Lo que no puede ir a personas se dice claro y con su motivo.
 5. **La verdad antes que el efecto.** Lo de ejemplo se dice.
+6. **Poco texto, el detalle a un toque.** Un renglón por idea; las reglas y el porqué, detrás de
+   un toque.
+7. **Dibujado y quieto.** Lo que se mueve pasa una vez; lo que ilustra es un dibujo, no una foto.
 
 ## Accessibility & Inclusion
 

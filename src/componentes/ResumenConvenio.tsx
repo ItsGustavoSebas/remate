@@ -2,7 +2,7 @@ import { Clock, FlaskConical, MapPin, TimerOff } from 'lucide-react';
 import { useIdioma } from '@/i18n';
 import { bs, cn, kg } from '@/lib/utils';
 import type { Lote, Producto } from '@/tipos';
-import type { Convenio } from '@/destino/convenios';
+import { pagoLote, type Convenio } from '@/destino/convenios';
 import { situacion } from '@/destino/ordenador';
 import { hayDemo, useHistorial } from '@/datos/almacen';
 
@@ -29,7 +29,9 @@ export function ResumenConvenio({ lotes, yo, ahora, ventana }: { lotes: Lote[]; 
   const recibidos = tocados.filter(({ s }) => s.convenio === yo.id && (s.estado === 'aceptado' || s.estado === 'entregado'));
   const sinContestar = tocados.filter(({ s }) => s.pasos.some((p) => p.convenio === yo.id && p.sinRespuesta)).length;
   const kilos = recibidos.reduce((a, { l }) => a + l.kilos, 0);
-  const pagado = recibidos.reduce((a, { l }) => a + (l.pago ?? Math.round(l.kilos * yo.precioKg)), 0);
+  // Lo que paga el convenio (sin el bono de la alcaldía, que no sale de él).
+  const paga = Object.values(yo.precioKg).some((p) => (p ?? 0) > 0);
+  const pagado = recibidos.reduce((a, { l }) => a + pagoLote(yo, l.producto, l.kilos).criador, 0);
 
   const dias = Array.from({ length: 7 }, (_, i) => {
     const ini = desde + i * DIA;
@@ -71,14 +73,14 @@ export function ResumenConvenio({ lotes, yo, ahora, ventana }: { lotes: Lote[]; 
       )}
 
       <section className="tarjeta p-4">
-        <div className={cn('grid divide-x divide-regla', yo.precioKg > 0 ? 'grid-cols-2' : 'grid-cols-1')}>
+        <div className={cn('grid divide-x divide-regla', paga ? 'grid-cols-2' : 'grid-cols-1')}>
           <div className="pr-4">
             <p className="font-titular text-4xl font-extrabold tabular-nums">{Math.round(kilos).toLocaleString('es-BO')}</p>
             <p className="text-sm font-semibold text-tinta/70">
               {t.recibidos} · {t.lotesRecibidos(recibidos.length)}
             </p>
           </div>
-          {yo.precioKg > 0 && (
+          {paga && (
             <div className="pl-4">
               <p className="font-titular text-4xl font-extrabold tabular-nums">{bs(pagado).replace('Bs ', '')}</p>
               <p className="text-sm font-semibold text-tinta/70">{t.pagaste}</p>

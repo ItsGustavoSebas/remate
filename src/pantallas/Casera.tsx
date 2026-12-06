@@ -1,17 +1,17 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Ban, Brain, Camera as IconoCamara, Check, ImageUp, Loader2, Minus, Plus, RotateCcw, Sparkles } from 'lucide-react';
+import { AlertTriangle, Ban, Camera as IconoCamara, Check, ImageUp, Loader2, Minus, Plus, RotateCcw, Sparkles } from 'lucide-react';
 import { useIdioma } from '@/i18n';
 import { cn, kg } from '@/lib/utils';
-import type { Analisis, CausaDescarte, Defecto, Destino, Etapa, Fruta, Lote, Producto } from '@/tipos';
-import { DEFECTOS, DESTINOS_APTITUD, ETAPAS, PRODUCTOS } from '@/tipos';
+import type { Analisis, CausaDescarte, Defecto, Etapa, Fruta, Lote, Producto } from '@/tipos';
+import { DEFECTOS, ETAPAS, PRODUCTOS } from '@/tipos';
 import { analizar, cargarImagen, miniatura } from '@/vision/analizar';
 import { rasgosLote, vidaUtil } from '@/reglas';
 import { guardarLote, nuevoId, useLotes, useOrdenador } from '@/datos/almacen';
 import { actualizarUbicacion, ubicacionGuardada } from '@/datos/ubicacion';
 import { cuenta, useAhora, ventana } from '@/datos/tiempo';
 import { convenio } from '@/destino/convenios';
-import { opciones, rutaDe } from '@/destino/ordenador';
-import { aptitud, destinoConAptitud, leerModeloAptitud, razonesAptitud } from '@/destino/aptitud';
+import { opciones, puedeElegir, rutaDe } from '@/destino/ordenador';
+import { aptitud, leerModeloAptitud } from '@/destino/aptitud';
 import { Recomendacion } from '@/componentes/Recomendacion';
 import { FotoMarcada, COLOR_ETAPA } from '@/componentes/FotoMarcada';
 import { Hoja } from '@/componentes/Hoja';
@@ -56,7 +56,8 @@ export function Casera() {
   const porRevisar = frutas.filter((f) => f.revisar && !f.corregida).length;
   const podridas = defectos.moho + defectos.podredumbre;
 
-  // Aptitud por destino (aprendida de cajas etiquetadas; si no hay modelo, manda la jerarquía).
+  // Aptitud por destino (aprendida de cajas etiquetadas; si no hay modelo, manda la jerarquía). Ordena por
+  // dentro; sus porcentajes no se le muestran a la casera.
   const modeloApt = useMemo(() => leerModeloAptitud(), []);
   const apt = useMemo(() => (modeloApt ? aptitud(modeloApt, rasgos) : null), [modeloApt, rasgos]);
 
@@ -95,7 +96,7 @@ export function Casera() {
   const leer = () => {
     if (podridas > 0) return hablar(t.peligroAviso(podridas, t.defecto[defectos.moho ? 'moho' : 'podredumbre'].toLowerCase()), idioma);
     if (rasgos.dudas) return hablar(t.dudaAviso(rasgos.dudas), idioma);
-    if (primero) hablar(t.leerAnalisis(conteo, t.producto(producto, conteo), t.vidas[vida], primero.convenio.nombre, t.pago(primero.pago)), idioma);
+    if (primero) hablar(t.leerAnalisis(conteo, t.producto(producto, conteo), t.vidas[vida], primero.convenio.nombre, t.teDeja(primero.pago.total).toLowerCase()), idioma);
   };
 
   // Al llegar al resultado, lo leemos en voz alta.
@@ -176,9 +177,10 @@ export function Casera() {
       if (o.tipo === 'cancelar') return otra(), true;
       if (o.tipo === 'cajas') return setCajas(Math.max(1, Math.round(o.valor))), true;
       if (o.tipo === 'destino') {
-        const op = ops.find((x) => x.convenio.destino === o.valor && !x.impedimento);
-        if (op) setElegido(op.convenio.id), hablar(op.convenio.nombre, idioma);
-        else hablar(`${t.noPuede}: ${t.destinos[o.valor]}`, idioma);
+        const op = ops.find((x) => x.convenio.destino === o.valor && !x.impedimento && !x.descartado);
+        if (!op) hablar(`${t.noPuede}: ${t.destinos[o.valor]}`, idioma);
+        else if (!puedeElegir(ops, op.convenio.id)) hablar(`${op.convenio.nombre}: ${t.soloSiNo}`, idioma);
+        else setElegido(op.convenio.id), hablar(op.convenio.nombre, idioma);
         return true;
       }
       if (o.tipo === 'producto') return cambiarProducto(o.valor), true;
@@ -304,7 +306,6 @@ export function Casera() {
             <p className="rounded-2xl bg-accion-suave px-4 py-3 text-sm font-semibold text-accion">{t.pasadaAviso(etapas.pasada)}</p>
           )}
 
-          {apt && modeloApt && <Aptitud apt={apt} razones={razonesAptitud(modeloApt, rasgos, destinoConAptitud(rasgos, modeloApt))} n={modeloApt.n} />}
 
           {causa ? (
             <div className="tarjeta space-y-2 p-4">
@@ -468,29 +469,6 @@ function Aviso({ texto }: { texto: string }) {
       <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden />
       {texto}
     </p>
-  );
-}
-
-function Aptitud({ apt, razones, n }: { apt: Record<Destino, number>; razones: ReturnType<typeof razonesAptitud>; n: number }) {
-  const { t } = useIdioma();
-  const mejor = DESTINOS_APTITUD.reduce((a, d) => (apt[d] > apt[a] ? d : a), DESTINOS_APTITUD[0]);
-  return (
-    <section className="tarjeta space-y-2 p-4" aria-label={t.aptitudTitulo}>
-      <p className="flex items-center gap-1.5 text-sm font-semibold text-tinta/70">
-        <Brain className="size-4" aria-hidden /> {t.aptitudTitulo}
-      </p>
-      <ul className="grid grid-cols-4 gap-1 text-center text-xs">
-        {DESTINOS_APTITUD.map((d) => (
-          <li key={d} className={cn('rounded-xl py-1.5', d === mejor && 'bg-accion-suave font-bold text-accion')}>
-            <span className="block font-titular text-lg font-extrabold">{Math.round(apt[d] * 100)} %</span>
-            {t.destinos[d]}
-          </li>
-        ))}
-      </ul>
-      {razones.length > 0 && <p className="text-xs text-tinta/70">{razones.map((r) => t.rasgoAptitud(r.rasgo, r.signo, r.valor)).filter(Boolean).join(' · ')}</p>}
-      {mejor === 'descarte' && <p className="text-xs font-semibold text-alerta">{t.aptitudSugiereDescarte}</p>}
-      <p className="text-xs text-tinta/60">{t.aptitudFrase(n)}</p>
-    </section>
   );
 }
 
