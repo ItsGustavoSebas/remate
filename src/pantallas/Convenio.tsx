@@ -19,7 +19,7 @@ import { Hoja } from '@/componentes/Hoja';
 import { EntrarConvenio, UnirmeConvenio } from '@/componentes/EntrarConvenio';
 import { MapaRecojo, type Punto } from '@/componentes/MapaRecojo';
 import { ResumenConvenio } from '@/componentes/ResumenConvenio';
-import { Bloque, EstadoCaja, OPCION } from '@/componentes/Ficha';
+import { Bloque, EstadoCaja, OPCION, PANEL_RECIBE } from '@/componentes/Ficha';
 import { Subrayado } from '@/componentes/AMano';
 import { COLOR_ETAPA } from '@/componentes/FotoMarcada';
 import type { SeccionConvenio } from '@/componentes/MarcoConvenio';
@@ -395,14 +395,17 @@ function Titular({ partes, bajada }: { partes: readonly string[]; bajada: string
   );
 }
 
-/** Sin ofertas: el dibujo de quien recibe y qué va a pasar. */
+/**
+ * Sin ofertas: en el lugar donde iría la oferta, un panel (como «Para ti») con el dibujo de quien recibe y qué va a
+ * pasar. El panel lo enmarca: sin él, el dibujo y el texto flotaban en la columna.
+ */
 function Vacio() {
   const { t } = useIdioma();
   return (
-    <div className="flex flex-col items-center px-4 py-8 text-center lg:py-16" data-tour="ofertas">
-      <img src="/doodles/recibe-cajas.svg" alt="" width={220} height={220} className="w-[180px] -scale-x-100 lg:w-[240px]" />
-      <p className="mt-6 max-w-[30ch] text-[1.4rem] leading-snug font-semibold tracking-[-0.02em]">{t.sinOfertas}</p>
-      <p className="mt-2 max-w-[38ch] text-[17px] text-tinta/80">{t.sinOfertasFrase}</p>
+    <div className={cn(PANEL_RECIBE, 'flex flex-col items-center px-6 py-10 text-center sm:py-14')} data-tour="ofertas">
+      <img src="/doodles/recibe-cajas.svg" alt="" width={240} height={240} className="w-[170px] sm:w-[220px]" />
+      <p className="mt-6 max-w-[30ch] text-[1.4rem] leading-snug font-semibold tracking-[-0.02em] text-balance">{t.sinOfertas}</p>
+      <p className="mt-2 max-w-[40ch] text-[17px] text-tinta/80 text-pretty">{t.sinOfertasFrase}</p>
     </div>
   );
 }
