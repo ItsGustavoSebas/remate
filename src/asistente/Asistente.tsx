@@ -253,7 +253,9 @@ export function ProveedorAsistente({ children }: { children: ReactNode }) {
 
   async function ejecutarTodas(acciones: { nombre: string; args?: Args }[]) {
     let hablado: string | false | undefined;
-    for (const x of acciones) {
+    for (const [i, x] of acciones.entries()) {
+      // Entre una acción y la siguiente, la pantalla se actualiza (por ejemplo, después de guardar el puesto).
+      if (i > 0) await new Promise((listo) => setTimeout(listo, 80));
       const salida = await ejecutar(x.nombre, x.args ?? {});
       if (salida === false) hablado = false;
       else if (typeof salida === 'string' && hablado !== false) hablado = hablado ? `${hablado} ${salida}` : salida;

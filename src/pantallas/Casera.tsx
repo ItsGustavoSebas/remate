@@ -243,7 +243,15 @@ export function Casera() {
     },
     acciones: (): Record<string, Accion> => {
       const cambiarPuesto = { descripcion: 'Guardar o cambiar el número de puesto de la casera. args: {"numero": "112"}', hacer: (x: Record<string, unknown>) => guardarPuesto(String(x.numero ?? '')) };
-      if (!puesto) return { poner_puesto: cambiarPuesto };
+      if (!puesto)
+        return {
+          poner_puesto: cambiarPuesto,
+          foto_ejemplo: {
+            descripcion:
+              'Probar con una foto de ejemplo. Primero hace falta el puesto: si lo dijo, va después de poner_puesto en la misma respuesta. args opcional: {"producto": "tomate" | "banana" | "mandarina"}',
+            hacer: () => t.elegirPuesto,
+          },
+        };
       if (paso === 'camara')
         return {
           cambiar_puesto: cambiarPuesto,
@@ -307,16 +315,27 @@ export function Casera() {
     },
     // Frases cortas sin IA: las de siempre de la casera.
     reglas: (_x, crudo) => {
+      const corta = _x.split(' ').length <= 5;
       if (!puesto) {
+        // «214» o «mi puesto es 214». Una frase larga va a la IA, que también tiene poner_puesto.
         const n = crudo.match(/\d+/)?.[0];
-        if (!n) return false;
+        if (!n || !corta) return false;
         hablar(guardarPuesto(n), idioma);
         return true;
       }
-      if (paso === 'camara' && /\b(ejemplo|sample|example)\b/.test(_x)) return void fotoEjemplo(), true;
-      return _x.split(' ').length <= 5 && alOrdenar(interpretar(crudo));
+      if (paso === 'camara' && /\b(ejemplo|sample|example)\b/.test(_x)) {
+        const fruta = /mandarin/.test(_x) ? 'mandarina' : /tomate|tomato/.test(_x) ? 'tomate' : /banan|platan/.test(_x) ? 'banana' : undefined;
+        return void fotoEjemplo(fruta), true;
+      }
+      return corta && alOrdenar(interpretar(crudo));
     },
-    sinIA: (crudo) => alOrdenar(interpretar(crudo)),
+    sinIA: (crudo) => {
+      if (!puesto) {
+        const n = crudo.match(/\d+/)?.[0];
+        return n ? (hablar(guardarPuesto(n), idioma), true) : false;
+      }
+      return alOrdenar(interpretar(crudo));
+    },
   });
 
   if (!puesto) return <ElegirPuesto alGuardar={setPuesto} />;
