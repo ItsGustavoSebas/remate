@@ -16,10 +16,11 @@ import { esLaPortada } from './portada/secciones';
 
 // La portada se carga aparte: la app de trabajo no carga GSAP ni Lenis.
 const Portada = lazy(() => import('./portada/Portada').then((m) => ({ default: m.Portada })));
-// La presentación de la final también va aparte (`#/presentacion/3`).
+// La presentación de la final también va aparte (`#/presentacion/3`), en dos versiones: con el video
+// como demo (`#/presentacion`) y con el video antes de la demo en vivo (`#/presentacion-en-vivo`).
 const Presentacion = lazy(() => import('./presentacion/Presentacion').then((m) => ({ default: m.Presentacion })));
 
-type Ruta = 'portada' | 'presentacion' | 'casera' | 'lotes' | 'convenio' | 'recojo' | 'resumen' | 'escenario' | 'prueba' | 'lab' | 'economia';
+type Ruta = 'portada' | 'presentacion' | 'presentacion-en-vivo' | 'casera' | 'lotes' | 'convenio' | 'recojo' | 'resumen' | 'escenario' | 'prueba' | 'lab' | 'economia';
 
 function leerRuta(): Ruta {
   // Sin nada en la dirección (o con una sección de la portada): la portada. La app empieza en `#/`.
@@ -27,6 +28,7 @@ function leerRuta(): Ruta {
   const h = location.hash.replace(/^#\/?/, '').split('?')[0];
   if (h === 'pizarra') return 'convenio'; // enlaces y QR viejos
   if (h === 'presentacion' || h.startsWith('presentacion/')) return 'presentacion';
+  if (h === 'presentacion-en-vivo' || h.startsWith('presentacion-en-vivo/')) return 'presentacion-en-vivo';
   if (h === 'lotes' || h === 'convenio' || h === 'recojo' || h === 'resumen' || h === 'escenario' || h === 'prueba' || h === 'lab' || h === 'economia') return h;
   return 'casera';
 }
@@ -71,10 +73,10 @@ export function App() {
         <Portada />
       </Suspense>
     );
-  if (ruta === 'presentacion')
+  if (ruta === 'presentacion' || ruta === 'presentacion-en-vivo')
     return (
       <Suspense fallback={<div className="min-h-dvh bg-tinta" />}>
-        <Presentacion />
+        <Presentacion key={ruta} version={ruta === 'presentacion' ? 'video' : 'vivo'} />
       </Suspense>
     );
   if (ruta === 'escenario') return <Escenario />;

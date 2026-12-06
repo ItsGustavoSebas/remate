@@ -310,7 +310,8 @@ function QueEsIA(_: Props) {
 
 /* ---- 7. Cómo está hecho (A: arquitectura; B: implementación, 12 pts) ---- */
 
-function Arquitectura(_: Props) {
+/** Con `vivo`, suma lo de la demo en vivo: la voz con IA (desde el servidor) y las lenguas originarias. */
+function Arquitectura({ vivo = false }: Props & { vivo?: boolean }) {
   return (
     <Hoja>
       <Ceja>Cómo está hecho</Ceja>
@@ -335,7 +336,7 @@ function Arquitectura(_: Props) {
             <li>
               <b className="font-semibold">Reglas de seguridad</b> y <b className="font-semibold">ordenador</b> de convenios
             </li>
-            <li>Voz de ida y vuelta, en español o inglés</li>
+            <li>{vivo ? 'Voz en castellano, inglés, aymara, quechua y guaraní' : 'Voz de ida y vuelta, en español o inglés'}</li>
           </ol>
         </div>
         <Flecha className="self-center" />
@@ -345,6 +346,7 @@ function Arquitectura(_: Props) {
           </h3>
           <ul className="mt-4 space-y-2 text-[20px] leading-snug">
             <li>Supabase: lotes y respuestas en tiempo real</li>
+            {vivo && <li>El asistente de voz: el modelo de lenguaje, con su clave en los secretos del servidor</li>}
             <li>Seguridad por fila: solo responde quien representa al convenio</li>
             <li>Sin claves en la app ni en el repositorio</li>
           </ul>
@@ -692,6 +694,43 @@ function Ademas(_: Props) {
   );
 }
 
+/* ---- Además, en la versión con demo en vivo ------------------------------ */
+
+// Lo que se suma para la demo en vivo. La voz usa el modelo de lenguaje desde el servidor (la clave, en sus
+// secretos); la foto, el conteo y las reglas de seguridad siguen en el teléfono, sin internet.
+const ADEMAS_VIVO = [
+  {
+    titulo: 'Una voz que acompaña todo el proceso',
+    texto: 'Un asistente con IA guía cada paso, de la foto al recojo: se le habla y contesta, a la casera y a quien recibe. Qué fruta puede ir a quién lo siguen decidiendo las reglas escritas.',
+  },
+  {
+    titulo: 'En aymara, quechua y guaraní',
+    texto: 'Además del castellano y el inglés: la app y la voz en tres lenguas originarias de Bolivia, para quien vende en su propia lengua.',
+  },
+  ADEMAS[0],
+];
+
+function AdemasVivo(_: Props) {
+  return (
+    <Hoja className="bg-tinta text-crema">
+      <p data-entra className="text-[22px] font-medium text-crema/70">
+        Ahora, en vivo
+      </p>
+      <h2 data-entra className="titular mt-3 max-w-[22ch] text-[68px]">
+        Funciona en el mercado, y en su <Subrayado>lengua</Subrayado>
+      </h2>
+      <ul className="mt-14 space-y-9">
+        {ADEMAS_VIVO.map((a) => (
+          <li key={a.titulo} data-entra className="max-w-[70ch]">
+            <h3 className="titular text-[36px]">{a.titulo}</h3>
+            <p className="mt-1 text-[23px] leading-snug text-crema/70">{a.texto}</p>
+          </li>
+        ))}
+      </ul>
+    </Hoja>
+  );
+}
+
 /* ---- 14. Declaración de IA (regla del evento) --------------------------- */
 
 function Declaracion(_: Props) {
@@ -761,7 +800,7 @@ function Cierre({ activa }: Props) {
 
 /* ---- 16. La demo, en video ---------------------------------------------- */
 
-function Demo({ activa }: Props) {
+function Demo({ activa, previa = false }: Props & { previa?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const [hay, setHay] = useState<boolean | null>(null);
 
@@ -783,11 +822,17 @@ function Demo({ activa }: Props) {
   return (
     <Hoja className="flex flex-col pt-14 pb-14">
       <div className="flex items-baseline justify-between">
-        <h2 data-entra className="titular text-[52px]">
-          La demo: de la foto al <Subrayado>recojo</Subrayado>
-        </h2>
+        {previa ? (
+          <h2 data-entra className="titular text-[52px]">
+            El recorrido entero, antes de verlo en <Subrayado>vivo</Subrayado>
+          </h2>
+        ) : (
+          <h2 data-entra className="titular text-[52px]">
+            La demo: de la foto al <Subrayado>recojo</Subrayado>
+          </h2>
+        )}
         <p data-entra className="text-[20px] text-tinta/70">
-          53 s · la casera y quien recibe, con capturas reales de la app
+          {previa ? '53 s · capturas reales de la app' : '53 s · la casera y quien recibe, con capturas reales de la app'}
         </p>
       </div>
       <div data-entra className="relative mt-8 flex-1 overflow-hidden rounded-[32px] bg-tinta shadow-[var(--sombra-flotante)]">
@@ -808,9 +853,21 @@ function Demo({ activa }: Props) {
   );
 }
 
+/** En la versión en vivo, el video va antes, como previa. */
+function DemoPrevia(p: Props) {
+  return <Demo {...p} previa />;
+}
+
+function ArquitecturaVivo(p: Props) {
+  return <Arquitectura {...p} vivo />;
+}
+
 /* ---- El orden ----------------------------------------------------------- */
 
-export const DIAPOSITIVAS: { titulo: string; Componente: ComponentType<Props>; numero?: boolean }[] = [
+type Diapositiva = { titulo: string; Componente: ComponentType<Props>; numero?: boolean };
+
+/** Versión 1 (`#/presentacion`): la demo es el video, al final. */
+export const DIAPOSITIVAS: Diapositiva[] = [
   { titulo: 'Portada', Componente: Portada, numero: false },
   { titulo: 'El problema', Componente: Problema },
   { titulo: 'Nuestro enfoque', Componente: Enfoque },
@@ -827,4 +884,16 @@ export const DIAPOSITIVAS: { titulo: string; Componente: ComponentType<Props>; n
   { titulo: 'Declaración de IA', Componente: Declaracion },
   { titulo: 'Cierre', Componente: Cierre, numero: false },
   { titulo: 'La demo', Componente: Demo, numero: false },
+];
+
+/**
+ * Versión 2 (`#/presentacion-en-vivo`): el video va como previa y la demo oficial se hace en vivo, con la voz y
+ * las lenguas originarias. El guion, en `docs/pitch.md`.
+ */
+export const DIAPOSITIVAS_VIVO: Diapositiva[] = [
+  { titulo: 'Portada', Componente: Portada, numero: false },
+  { titulo: 'El problema', Componente: Problema },
+  { titulo: 'El recorrido, en video', Componente: DemoPrevia, numero: false },
+  { titulo: 'Ahora, en vivo', Componente: AdemasVivo, numero: false },
+  { titulo: 'Cómo está hecho', Componente: ArquitecturaVivo },
 ];

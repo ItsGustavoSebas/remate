@@ -2,10 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { gsap } from 'gsap';
 import { ChevronLeft, ChevronRight, Maximize } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { DIAPOSITIVAS } from './diapositivas';
+import { DIAPOSITIVAS, DIAPOSITIVAS_VIVO } from './diapositivas';
 
 /*
- * La presentación de la final (`#/presentacion`, o `#/presentacion/3` para ir a una diapositiva).
+ * La presentación de la final, en dos versiones:
+ * - `#/presentacion`: la demo es el video, al final;
+ * - `#/presentacion-en-vivo`: más corta, el video va antes como previa y la demo oficial se hace en vivo.
+ * `#/presentacion/3` (o `#/presentacion-en-vivo/3`) va a una diapositiva.
  * Va en el mundo de la portada (`.margen`): kraft, Geist 500, lo dibujado a mano y las fotos en
  * duotono de madera. Cada diapositiva mide 1600 × 900 y se escala entera a la pantalla, así se ve
  * igual en el proyector y en la laptop. Funciona sin internet (todo sale de la app).
@@ -23,16 +26,22 @@ import { DIAPOSITIVAS } from './diapositivas';
 const ANCHO = 1600;
 const ALTO = 900;
 
-function leerNumero() {
+const VERSIONES = {
+  video: { base: 'presentacion', diapositivas: DIAPOSITIVAS },
+  vivo: { base: 'presentacion-en-vivo', diapositivas: DIAPOSITIVAS_VIVO },
+};
+
+function leerNumero(total: number) {
   const n = Number(location.hash.split('/')[2]);
-  return Number.isInteger(n) && n >= 1 && n <= DIAPOSITIVAS.length ? n - 1 : 0;
+  return Number.isInteger(n) && n >= 1 && n <= total ? n - 1 : 0;
 }
 
 const formato = (valor: number, decimales: number) =>
   valor.toLocaleString('es-BO', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
 
-export function Presentacion() {
-  const [actual, setActual] = useState(leerNumero);
+export function Presentacion({ version = 'video' }: { version?: keyof typeof VERSIONES }) {
+  const { base, diapositivas: DIAPOSITIVAS } = VERSIONES[version];
+  const [actual, setActual] = useState(() => leerNumero(DIAPOSITIVAS.length));
   const [escala, setEscala] = useState(1);
   const [quieto, setQuieto] = useState(false);
   const escenario = useRef<HTMLDivElement>(null);
@@ -40,9 +49,9 @@ export function Presentacion() {
 
   const ir = useCallback((i: number) => {
     const n = Math.max(0, Math.min(DIAPOSITIVAS.length - 1, i));
-    history.replaceState(null, '', `#/presentacion/${n + 1}`);
+    history.replaceState(null, '', `#/${base}/${n + 1}`);
     setActual(n);
-  }, []);
+  }, [base, DIAPOSITIVAS.length]);
 
   // La hoja de 1600 × 900, escalada para que entre entera.
   useLayoutEffect(() => {
@@ -68,14 +77,14 @@ export function Presentacion() {
       else if (e.key === 'End') ir(DIAPOSITIVAS.length - 1);
       else if (e.key === 'f' || e.key === 'F') void pantallaCompleta();
     };
-    const alCambiarHash = () => setActual(leerNumero());
+    const alCambiarHash = () => setActual(leerNumero(DIAPOSITIVAS.length));
     addEventListener('keydown', teclas);
     addEventListener('hashchange', alCambiarHash);
     return () => {
       removeEventListener('keydown', teclas);
       removeEventListener('hashchange', alCambiarHash);
     };
-  }, [actual, ir]);
+  }, [actual, ir, DIAPOSITIVAS.length]);
 
   // Los controles se esconden si el mouse no se mueve: en el proyector solo queda la diapositiva.
   useEffect(() => {

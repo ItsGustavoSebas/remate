@@ -1,7 +1,19 @@
 # Pitch de la final: Rescate del Abasto
 
 Guion para la Final Nacional del National Tech Hackathon Bolivia 2026: 3 minutos de pitch, 1 minuto de demo y 2 minutos de
-preguntas. Va con la presentación de la app, `#/presentacion`, y cada bloque dice qué diapositiva está en pantalla.
+preguntas. Va con la presentación de la app, y cada bloque dice qué diapositiva está en pantalla.
+
+**Hay dos versiones:**
+
+| | Versión 1: con el video | Versión 2: con la demo en vivo |
+|---|---|---|
+| Dirección | `#/presentacion` | `#/presentacion-en-vivo` |
+| Diapositivas | 16 | 5: portada, problema, el video, «Ahora, en vivo» y cómo está hecho |
+| El video | Es la demo, al final (diapositiva 16) | Va antes, como previa (diapositiva 3) |
+| La demo | El video | En vivo, con la voz con IA y las lenguas originarias |
+| Guion | Secciones 1 y 2 | Sección 2b |
+
+Si la demo en vivo falla, se abre la versión 1 en la diapositiva 16: el video hace de demo.
 
 - **Abrir la presentación:** `npm run dev` y luego `http://localhost:5173/#/presentacion`, o en producción
   https://remate-abasto.vercel.app/#/presentacion.
@@ -9,7 +21,7 @@ preguntas. Va con la presentación de la app, `#/presentacion`, y cada bloque di
   - Va casi sin dibujos, fotos ni celulares de la portada, a propósito: lo visual queda para la portada y el video.
   - **F** pone la pantalla completa.
   - **→** o la barra espaciadora avanzan; **←** vuelve.
-  - `#/presentacion/8` abre directo la diapositiva 8.
+  - `#/presentacion/8` abre directo la diapositiva 8, y `#/presentacion-en-vivo/3`, la 3 de la versión 2.
 - **El video de la demo:** guardarlo como `public/presentacion/demo.mp4`, y su portada como `public/presentacion/demo.jpg`.
   Aparece solo en la última diapositiva y empieza al llegar a ella.
 - **Rúbrica:** `docs/rubrica.md`. Cifras y fuentes: `docs/fuentes.md`, `docs/entrenamiento-ia/README.md`, `PRD.md` §22–23.
@@ -139,6 +151,70 @@ orgánico es más de la mitad.*
   3. en `videos/`, `npm run render` (o `npx remotion studio src/index.ts` para mirarlo);
   4. copiar `videos/out/demo.mp4` a `public/presentacion/demo.mp4`.
 - `videos/node_modules` puede ser un enlace a las dependencias de Remotion de otro proyecto, o `npm install` en `videos/`.
+
+---
+
+## 2b. Versión 2: el video como previa y la demo en vivo
+
+`#/presentacion-en-vivo`. Deja fuera «Cómo funciona», «A dónde va» y «Uso responsable» (eso lo cuenta el video), y
+también las otras diapositivas de la versión 1. El tiempo que se ahorra va a la demo en vivo.
+
+**Lo que se muestra en vivo y todavía no está en la app:**
+- **Una voz con IA que acompaña todo el proceso**, a la casera y a quien recibe. El modelo de lenguaje se llama desde una
+  función del servidor, con la clave en sus secretos: nunca en la app ni en el repositorio (`CLAUDE.md`). Qué fruta puede
+  ir a quién lo siguen decidiendo las reglas escritas, no la IA.
+- **La app y la voz en aymara, quechua y guaraní**, además del castellano y el inglés. [SUPUESTO] Que un hablante de cada
+  lengua revise los textos antes de mostrarlos.
+
+Las dos cosas tienen que estar en la app antes del congelamiento de código, 15 minutos antes del final (`docs/rubrica.md`).
+Si alguna no llega, se saca de la diapositiva 4 y de la demo, y no se nombra.
+
+**Falta la declaración de IA:** es una regla del evento (`docs/rubrica.md`), y en la versión 1 es la diapositiva 14. En la
+versión 2 se dice de palabra, al cerrar la diapositiva 5, o se suma la diapositiva.
+
+Los tiempos son una propuesta.
+
+### Diapositiva 1. Portada · 0:00–0:10 · Persona 1
+
+> Al cierre del Nuevo Abasto, cada puesto de fruta se queda con cajas que mañana ya no se venden. Somos Rescate del Abasto,
+> y hacemos que esa fruta llegue a quien la aprovecha.
+
+### Diapositiva 2. El problema · 0:10–0:30 · Persona 1 · criterio C
+
+Lo mismo que en la versión 1.
+
+### Diapositiva 3. El recorrido, en video · 0:30–1:25 · Persona 2 · criterio A
+
+El video empieza solo. Se relata encima, siguiendo los pasos que muestra:
+
+> Primero la casera: toma la foto sin internet, la red ve cada fruta y su estado, y la app recomienda a quién mandarla.
+> Después quien recibe: le llega la oferta, sabe a qué puesto ir y ve su semana. Ahora lo hacemos en vivo.
+
+### Diapositiva 4. Ahora, en vivo · 1:25–1:35 · Persona 2 · bonus
+
+> Además de lo que vieron, una voz acompaña cada paso, y la app habla aymara, quechua y guaraní. Se los mostramos.
+
+Queda en pantalla mientras se hace la demo en vivo.
+
+### La demo en vivo (1:00) · con la diapositiva 4 en pantalla
+
+Lo mismo de «Antes de empezar» de la sección 2. Además, el teléfono con la lengua de la demo ya elegida.
+
+| Segundo | Qué se ve | Qué se dice |
+|---|---|---|
+| 0–10 | Una caja real con fruta en distintos estados. El teléfono en modo avión, a la vista | «Estamos en modo avión. Foto.» |
+| 10–25 | Los aros sobre cada fruta y el conteo. Si hay moho, el aviso de sacar esas frutas | «Ve cada fruta en el teléfono, sin internet.» |
+| 25–40 | Vuelve la señal. La casera le habla al asistente y este la guía hasta «Confirmar y avisar» | «Y si prefiere hablar, la voz la acompaña.» |
+| 40–50 | Se cambia la lengua a quechua, aymara o guaraní: la misma pantalla y la voz en esa lengua | «En la lengua de quien vende.» |
+| 50–60 | En el segundo teléfono, el convenio recibe la oferta y la acepta | «Y del otro lado, ya saben a qué puesto ir.» |
+
+### Diapositiva 5. Cómo está hecho · después de la demo · Persona 3 · criterio A, arquitectura
+
+> La red y las reglas de seguridad corren en el teléfono, sin internet. El servidor guarda los lotes y llama al modelo de
+> lenguaje para la voz, con su clave en secreto. Programamos con Claude Code y entrenamos en Colab; el problema, las
+> reglas y qué no publicar los decidimos nosotros.
+
+La última frase es la declaración de IA.
 
 ---
 
