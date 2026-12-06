@@ -2,7 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { DoodleIcon } from '@oreo-design/doodle-icons';
 import { DibujoAbierto, Subrayado, type Dibujo } from '@/componentes/AMano';
-import { LogoGoogle } from '@/componentes/EntrarConvenio';
+import { BotonPrueba, LogoGoogle } from '@/componentes/EntrarConvenio';
+import { useIdioma } from '@/i18n';
 import { conServidor } from '@/datos/almacen';
 import { entrarConGoogle, useSesion } from '@/datos/sesion';
 import { cn } from '@/lib/utils';
@@ -76,7 +77,8 @@ function Tarjeta({
 
 /** La tarjeta del convenio, según haya servidor y sesión: con sesión, a sus ofertas; sin ella, a Google. */
 function TarjetaConvenio() {
-  const { sesion, correo } = useSesion();
+  const { sesion, correo, prueba } = useSesion();
+  const { t } = useIdioma();
   const [error, setError] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const tx = usePortada();
@@ -97,7 +99,13 @@ function TarjetaConvenio() {
         href="#/convenio"
         nota={
           <span className="mt-3 block max-w-full truncate text-[15px] text-tinta/80">
-            {c.entrasteComo} <span className="font-medium text-tinta">{correo}</span>
+            {prueba ? (
+              t.cuentaPrueba
+            ) : (
+              <>
+                {c.entrasteComo} <span className="font-medium text-tinta">{correo}</span>
+              </>
+            )}
           </span>
         }
         accion={<>{c.verMisOfertas} {flecha}</>}
@@ -184,7 +192,21 @@ export function Entrar() {
         </div>
 
         <p className="mt-6 text-center text-[15px] text-tinta/80">{tx.cierre.ejemplo}</p>
+        <Prueba />
       </main>
+    </div>
+  );
+}
+
+/** Para mirar sin Google: la cuenta de prueba, como un enlace discreto debajo de las tarjetas. */
+function Prueba() {
+  const { t } = useIdioma();
+  const { sesion } = useSesion();
+  if (!conServidor || sesion) return null;
+  return (
+    <div className="mt-2 flex flex-col items-center text-center">
+      <p className="text-[15px] text-tinta/80">{t.pruebaPregunta}</p>
+      <BotonPrueba className="flex min-h-12 items-center px-2 text-[17px] font-semibold text-tinta underline decoration-tinta/30 underline-offset-4 hover:decoration-tinta disabled:opacity-60" />
     </div>
   );
 }

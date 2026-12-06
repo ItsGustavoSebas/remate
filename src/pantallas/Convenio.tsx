@@ -36,7 +36,7 @@ export function Convenio({ seccion = 'todo' }: { seccion?: 'ofertas' | 'recojo' 
   const [rechazando, setRechazando] = useState<Lote | null>(null);
   const [uniendo, setUniendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { lista, sesion, correo, misConvenios } = useSesion();
+  const { lista, sesion, correo, misConvenios, prueba } = useSesion();
   const v = ventana();
 
   // Lo que el asistente de voz ve y puede hacer aquí. Se llena más abajo, según lo que se muestra.
@@ -154,7 +154,13 @@ export function Convenio({ seccion = 'todo' }: { seccion?: 'ofertas' | 'recojo' 
   }
   const cuenta = conServidor && (
     <p className="flex flex-wrap items-center gap-x-2 text-sm text-tinta/70">
-      {t.entrasteComo} <span className="font-semibold text-tinta">{correo}</span>
+      {prueba ? (
+        t.cuentaPrueba
+      ) : (
+        <>
+          {t.entrasteComo} <span className="font-semibold text-tinta">{correo}</span>
+        </>
+      )}
       <button className="inline-flex items-center gap-1 font-semibold text-accion underline-offset-4 hover:underline" onClick={() => void salir()}>
         <LogOut className="size-4" aria-hidden />
         {t.salir}

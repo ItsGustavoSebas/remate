@@ -355,6 +355,12 @@ export const es = {
   entrarTitulo: 'Entra como convenio',
   entrarFrase: 'La casera no necesita cuenta. Quien responde por un convenio entra con su cuenta de Google, para que nadie más acepte o rechace en su nombre.',
   conGoogle: 'Entrar con Google',
+  entrarPrueba: 'Entrar con la cuenta de prueba',
+  entrandoPrueba: 'Entrando…',
+  pruebaPregunta: '¿Solo quieres ver cómo funciona?',
+  pruebaNota: 'Sin Google: entras como los convenios de ejemplo y respondes a sus ofertas.',
+  cuentaPrueba: 'Entraste con la cuenta de prueba',
+  pruebaApagada: 'La cuenta de prueba no está prendida en el servidor. Entra con Google.',
   volver: 'Volver',
   errorCuenta: (codigo: string) =>
     ({

@@ -346,6 +346,12 @@ export const en: Textos = {
   entrarTitulo: 'Sign in as a partner',
   entrarFrase: 'Vendors need no account. Whoever answers for a partner signs in with Google, so nobody else can accept or decline on its behalf.',
   conGoogle: 'Continue with Google',
+  entrarPrueba: 'Use the test account',
+  entrandoPrueba: 'Signing in…',
+  pruebaPregunta: 'Just want to see how it works?',
+  pruebaNota: 'No Google needed: you act as the example partners and answer their offers.',
+  cuentaPrueba: 'Signed in with the test account',
+  pruebaApagada: 'The test account is not turned on in the server. Use Google.',
   volver: 'Back',
   errorCuenta: (codigo) =>
     ({

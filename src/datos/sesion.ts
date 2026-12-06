@@ -1,10 +1,13 @@
 /**
- * Cuentas de los convenios: solo con Google (Supabase Auth). Sin contraseñas que guardar ni correos que mandar.
+ * Cuentas de los convenios: con Google (Supabase Auth). Sin contraseñas que guardar ni correos que mandar.
+ * Para mirar y probar, la cuenta de prueba: una sesión anónima de Supabase (sin correo), unida a los convenios de
+ * ejemplo. Necesita «Allow anonymous sign-ins» prendido en Supabase (Authentication → Sign In / Providers).
  * La casera no tiene cuenta. Sin servidor (modo local) no hay sesión y la vista del convenio queda abierta.
  */
 import { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './almacen';
+import { CONVENIOS } from '../destino/convenios';
 
 /** A qué pantalla volver después de ir a Google (la vuelta llega a la raíz, sin #). */
 const VOLVER = 'remate:volver';
@@ -60,7 +63,7 @@ export function useSesion() {
       oyentes.delete(o);
     };
   }, []);
-  return { lista, sesion, correo: sesion?.user.email ?? '', misConvenios };
+  return { lista, sesion, correo: sesion?.user.email ?? '', misConvenios, prueba: Boolean(sesion?.user.is_anonymous) };
 }
 
 const vuelta = () => location.origin + location.pathname;
@@ -88,5 +91,24 @@ export async function unirme(convenio: string): Promise<Resultado> {
   if (error) return codigo(error);
   await cargarMiembros();
   avisar();
+  return null;
+}
+
+/**
+ * Entrar con la cuenta de prueba: sin Google, como todos los convenios de ejemplo que responden (la planta municipal
+ * recibe sola). Responde de verdad en la base compartida, igual que una cuenta de Google.
+ */
+export async function entrarDePrueba(volver = '#/convenio'): Promise<Resultado> {
+  if (!supabase) return 'sin-servidor';
+  const { data, error } = await supabase.auth.signInAnonymously();
+  if (error || !data.user) return codigo(error) ?? 'sin-sesion';
+  const filas = CONVENIOS.filter((c) => !c.autoAcepta).map((c) => ({ user_id: data.user!.id, convenio: c.id }));
+  const { error: e } = await supabase.from('miembros').upsert(filas, { onConflict: 'user_id,convenio', ignoreDuplicates: true });
+  if (e) return codigo(e);
+  sesion = data.session;
+  await cargarMiembros();
+  lista = true;
+  avisar();
+  if (location.hash !== volver) location.hash = volver;
   return null;
 }

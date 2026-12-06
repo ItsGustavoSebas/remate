@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useIdioma } from '@/i18n';
 import { CONVENIOS } from '@/destino/convenios';
-import { entrarConGoogle, unirme } from '@/datos/sesion';
+import { entrarConGoogle, entrarDePrueba, unirme } from '@/datos/sesion';
+import { cn } from '@/lib/utils';
 
 /** Logo de Google para el botón de entrar (colores oficiales). */
 export function LogoGoogle() {
@@ -15,7 +16,36 @@ export function LogoGoogle() {
   );
 }
 
-/** Entrada de quien responde por un convenio: solo con Google. */
+/**
+ * La cuenta de prueba: entra sin Google, como los convenios de ejemplo. `className` viste el botón según dónde va
+ * (en «Entrar», un enlace discreto debajo de las tarjetas; aquí, el botón claro).
+ */
+export function BotonPrueba({ className, volver }: { className?: string; volver?: string }) {
+  const { t } = useIdioma();
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const entrar = async () => {
+    setError(null);
+    setOcupado(true);
+    const r = await entrarDePrueba(volver);
+    setOcupado(false);
+    if (r) setError(r);
+  };
+  return (
+    <>
+      <button type="button" className={cn(className)} disabled={ocupado} aria-busy={ocupado} onClick={() => void entrar()}>
+        {ocupado ? t.entrandoPrueba : t.entrarPrueba}
+      </button>
+      {error && (
+        <p role="alert" className="mt-2 text-[15px] font-semibold text-alerta">
+          {/anonymous/i.test(error) ? t.pruebaApagada : t.errorCuenta(error)}
+        </p>
+      )}
+    </>
+  );
+}
+
+/** Entrada de quien responde por un convenio: con Google o, para mirar, con la cuenta de prueba. */
 export function EntrarConvenio() {
   const { t } = useIdioma();
   const [error, setError] = useState<string | null>(null);
@@ -41,6 +71,10 @@ export function EntrarConvenio() {
         <LogoGoogle />
         {t.conGoogle}
       </button>
+      <div className="border-t border-regla pt-4">
+        <p className="mb-2 text-sm text-tinta/70">{t.pruebaNota}</p>
+        <BotonPrueba className="boton-claro w-full" />
+      </div>
       {error && (
         <p role="alert" className="text-sm font-semibold text-alerta">
           {t.errorCuenta(error)}
