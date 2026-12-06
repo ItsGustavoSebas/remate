@@ -247,12 +247,32 @@ function circulosDe(m: Uint8Array, w: number, h: number) {
   return out.filter((c) => c.r >= tipico * 0.6);
 }
 
-export async function analizar(fuente: CanvasImageSource, productoFijo?: Producto): Promise<Analisis & { canvas: HTMLCanvasElement }> {
+/**
+ * En qué va el análisis, para que la pantalla de carga muestre lo que de verdad pasa (no una animación de
+ * relleno): `mirando` cuando ya encontró las frutas (cuántas y dónde, en coordenadas de `ancho` × `alto`)
+ * y empieza a revisar cada una con la red; `decidiendo` cuando terminó y quedan las reglas y el orden.
+ */
+export type Avance =
+  | { etapa: 'mirando'; circulos: { x: number; y: number; r: number }[]; ancho: number; alto: number }
+  | { etapa: 'decidiendo' };
+
+/** Deja que el navegador pinte el aviso antes de seguir con el trabajo pesado. */
+const pintar = () => new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+
+export async function analizar(
+  fuente: CanvasImageSource,
+  productoFijo?: Producto,
+  alAvanzar?: (a: Avance) => void,
+): Promise<Analisis & { canvas: HTMLCanvasElement }> {
   const t0 = performance.now();
   const l = aLienzo(fuente, LADO);
   const control = controlarFoto(l);
   const mascara = separar(l);
   const circulos = circulosDe(mascara, l.ancho, l.alto);
+  if (alAvanzar) {
+    alAvanzar({ etapa: 'mirando', circulos: circulos.map(({ x, y, r }) => ({ x, y, r })), ancho: l.ancho, alto: l.alto });
+    await pintar();
+  }
   let rasgos = circulos.map((c) => rasgosDe(l, c.x, c.y, c.r));
   const producto = productoFijo ?? adivinarProducto(rasgos, circulos, l.ancho);
   if (producto === 'banana') rasgos = circulos.map((c) => rasgosDe(l, c.x, c.y, c.r, 1.6));
@@ -268,6 +288,7 @@ export async function analizar(fuente: CanvasImageSource, productoFijo?: Product
   }
   if (productoFinal !== producto) rasgos = circulos.map((c) => rasgosDe(l, c.x, c.y, c.r, productoFinal === 'banana' ? 1.6 : 0.85));
   const regla = rasgos.map((r) => reglaDeColor(productoFinal, r));
+  alAvanzar?.({ etapa: 'decidiendo' });
 
   const frutas: Fruta[] = circulos.map((c, i) => {
     const deRed = red?.[i];
