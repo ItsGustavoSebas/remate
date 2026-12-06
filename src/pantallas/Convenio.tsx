@@ -18,7 +18,7 @@ import { useModoTarea } from '@/lib/tarea';
 import { Hoja } from '@/componentes/Hoja';
 import { EntrarConvenio, UnirmeConvenio } from '@/componentes/EntrarConvenio';
 import { MapaRecojo, type Punto } from '@/componentes/MapaRecojo';
-import { ResumenConvenio } from '@/componentes/ResumenConvenio';
+import { TableroConvenio } from '@/componentes/TableroConvenio';
 import { Bloque, EstadoCaja, OPCION } from '@/componentes/Ficha';
 import { Subrayado } from '@/componentes/AMano';
 import { COLOR_ETAPA } from '@/componentes/FotoMarcada';
@@ -326,7 +326,7 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
         <Fondo />
         <Titular partes={t.titularResumen} bajada={t.fraseResumen} />
         <div className="mt-8" data-tour="resumen">
-          <ResumenConvenio lotes={lotes} yo={yo} ahora={ahora} ventana={v} />
+          <TableroConvenio lotes={lotes} yo={yo} ahora={ahora} ventana={v} modelo={modelo} />
         </div>
       </section>
     );

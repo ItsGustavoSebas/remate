@@ -606,10 +606,13 @@ están en él (sin ubicación). Lo aceptado entra aunque el lote sea de ayer (48
 en que se aceptó.
 - Sin ofertas, si otros convenios que representa sí tienen, lo dice y se cambia con un toque.
 
-**Resumen («Tu _semana_.»):** en la PC, dos columnas. A la izquierda, los kilos recibidos en grande (y lo que dejó a
-las caseras, si paga) con tres notas (cuántos aceptó, a qué hora llegan las ofertas, cuántos se le pasaron) y los
-puestos que más le dan; a la derecha, kilos por día (barras en nogal, hoy en tinta) y qué recibió. Sin lotes, el
-dibujo y la frase.
+**Resumen («Lo que _recibiste_.», `TableroConvenio`):** técnico y siempre completo (no hay vista simple), con las
+mismas piezas que el tablero de la casera. Arriba, el período (hoy, 7 o 30 días). Después: la tasa de aceptación en
+grande con su medidor; cifras (kilos recibidos, lo pagado o el destino, la mediana de respuesta y lo que queda por
+recoger); kilos por día con el cupo como línea punteada; qué hizo con cada oferta y por qué dijo que no; a qué hora le
+llegan las ofertas; **lo que aprendió el ordenador de él** (la probabilidad de que acepte un lote típico de cada
+producto, del modelo que corre en el teléfono); cómo llegó la fruta (etapas por producto); los puestos que más le dan
+y las últimas ofertas en tabla. Cada gráfico con «Ver como tabla». Con datos de demostración, lo dice.
 
 ## Components
 
@@ -651,9 +654,8 @@ En `src/componentes/`:
   cuenta de prueba.
 - **`AjustesCasera`**: la hoja de ajustes de la casera en el celular. **`Simbolo`**: el garabato (logo).
 - **`TarjetaLote`** y **`EtiquetaEstado`**: un lote y su estado.
-- **`ResumenConvenio`** (`#/resumen`): la semana de un convenio, en paneles, con kilos recibidos, barras por día y
-  por producto, los puestos que más le dan, la hora de las ofertas y los lotes que se le pasaron. Todo
-  sale de los lotes y sus respuestas; con datos de demostración, lo dice.
+- **`TableroConvenio`** (`#/resumen`): el resumen técnico del convenio (ver «La app del convenio»). Reusa las piezas
+  de `TableroAvanzado` (`Cifra`, `Cabeza`, `Globo`, `ComoTabla`, `ColumnasHora`, `EstadoPorProducto`), que se exportan.
 - **`AMano`**: `DibujoAbierto` (con `entrada`, cae a su lugar la primera vez que se ve),
   `Subrayado`, `NotaAMano` y `Separador`.
 
