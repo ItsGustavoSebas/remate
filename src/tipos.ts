@@ -118,4 +118,6 @@ export interface Lote extends Rasgos {
   entregadoCon?: number;
   /** Dónde está el puesto (GPS del teléfono de la casera), para el mapa del convenio. */
   ubicacion?: { lat: number; lng: number; precision: number };
+  /** Lote de los datos de demostración (simulado): se muestra como tal y se borra con un botón. */
+  demo?: boolean;
 }

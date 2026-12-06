@@ -72,7 +72,7 @@ await lab.setViewportSize({ width: 1280, height: 900 });
 await lab.goto(URL + '/#/lab');
 await lab.click('text=Correr la simulación');
 await lab.waitForTimeout(800);
-await lab.locator('text=5. El ordenador').scrollIntoViewIfNeeded();
+await lab.locator('text=El ordenador: ¿aprende?').scrollIntoViewIfNeeded();
 await lab.screenshot({ path: `${OUT}/10-lab-simulacion.png`, fullPage: true });
 
 console.log(errores.length ? 'ERRORES:\n' + errores.join('\n') : 'sin errores en la consola');

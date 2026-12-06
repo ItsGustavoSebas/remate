@@ -158,7 +158,8 @@ const deFila = (f: FilaRespuesta): Respuesta => ({ convenio: f.convenio, acepta:
 
 /** El lote con las respuestas que valen. Sin servidor, el lote tal cual. */
 function aplicar<T extends Omit<Lote, 'foto'>>(l: T): T {
-  if (!supabase) return l;
+  // Los de demostración traen sus respuestas simuladas en el lote (no hay cuentas detrás).
+  if (!supabase || l.demo) return l;
   const delServidor = respServidor.get(l.id);
   if (!delServidor && l.creado < CORTE) return l;
   const respuestas = delServidor ?? [];
@@ -288,6 +289,11 @@ function iniciar() {
   supabase
     .channel('lotes')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'lotes' }, (p) => {
+      if (p.eventType === 'DELETE') {
+        const id = (p.old as { id?: string })?.id;
+        if (id) quitarLocal((l) => l.id === id);
+        return;
+      }
       const lote = (p.new as { datos?: Lote })?.datos;
       if (lote) mezclar(lote);
     })
@@ -349,4 +355,56 @@ export function olvidarLoAprendido() {
   localStorage.setItem(APRENDE_DESDE, String(Date.now()));
   const h = leerHistorial();
   oyentesHistorial.forEach((o) => o(h));
+}
+
+/** Saca lotes del teléfono (de los recientes y del historial) y avisa a las pantallas. */
+function quitarLocal(cual: (l: { id: string; demo?: boolean }) => boolean) {
+  try {
+    const recientes = (JSON.parse(localStorage.getItem(CLAVE) || '[]') as Lote[]).filter((l) => !cual(l));
+    localStorage.setItem(CLAVE, JSON.stringify(recientes));
+    const historial = (JSON.parse(localStorage.getItem(HISTORIAL) || '[]') as SinFoto[]).filter((l) => !cual(l));
+    localStorage.setItem(HISTORIAL, JSON.stringify(historial));
+  } catch {
+    /* dañado: se rehace con lo del servidor */
+  }
+  oyentes.forEach((o) => o(leerLocal()));
+  const h = leerHistorial();
+  oyentesHistorial.forEach((o) => o(h));
+}
+
+/**
+ * Carga los datos de demostración (src/lab/demo.ts): en el teléfono y, si hay servidor, para todos.
+ * Devuelve cuántos lotes cargó, o el error.
+ */
+export async function cargarDemo(): Promise<{ lotes: number; error?: string }> {
+  const { generarDemo } = await import('@/lab/demo');
+  const lotes = generarDemo();
+  // Que se vean aunque se haya reiniciado la demo o borrado lo aprendido hace un rato.
+  const primero = Math.min(...lotes.map((l) => l.creado));
+  if (Number(localStorage.getItem(DESDE) || 0) > primero) localStorage.removeItem(DESDE);
+  if (Number(localStorage.getItem(APRENDE_DESDE) || 0) > primero) localStorage.removeItem(APRENDE_DESDE);
+  const porId = new Map(leerLocal().map((l) => [l.id, l]));
+  for (const l of lotes) porId.set(l.id, l);
+  escribirLocal([...porId.values()].sort((a, b) => b.creado - a.creado));
+  if (!supabase) return { lotes: lotes.length };
+  // «actualizado» con la fecha del lote: así entra en las consultas de 24 h y de 30 días como uno de verdad.
+  for (let i = 0; i < lotes.length; i += 100) {
+    const filas = lotes.slice(i, i + 100).map((l) => ({ id: l.id, datos: l, actualizado: new Date(l.creado).toISOString() }));
+    const { error } = await supabase.from('lotes').upsert(filas);
+    if (error) return { lotes: i, error: error.message };
+  }
+  return { lotes: lotes.length };
+}
+
+/** Borra los datos de demostración del teléfono y del servidor. Los lotes de verdad no se tocan. */
+export async function quitarDemo(): Promise<{ error?: string }> {
+  quitarLocal((l) => Boolean(l.demo) || l.id.startsWith('demo-'));
+  if (!supabase) return {};
+  const { error } = await supabase.from('lotes').delete().like('id', 'demo-%');
+  return error ? { error: error.message } : {};
+}
+
+/** Cuántos lotes de demostración hay (para decirlo en pantalla). */
+export function hayDemo(lotes: { demo?: boolean }[]) {
+  return lotes.some((l) => l.demo);
 }

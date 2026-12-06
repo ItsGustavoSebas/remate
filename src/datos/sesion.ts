@@ -69,9 +69,10 @@ const vuelta = () => location.origin + location.pathname;
 type Resultado = string | null;
 const codigo = (e: { code?: string; message: string } | null): Resultado => (e ? e.code || e.message : null);
 
-export async function entrarConGoogle(): Promise<Resultado> {
+/** `volver`: a qué pantalla llegar después de Google (por defecto, la actual). */
+export async function entrarConGoogle(volver?: string): Promise<Resultado> {
   if (!supabase) return 'sin-servidor';
-  localStorage.setItem(VOLVER, location.hash || '#/convenio');
+  localStorage.setItem(VOLVER, volver ?? (location.hash || '#/convenio'));
   const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: vuelta() } });
   return codigo(error);
 }

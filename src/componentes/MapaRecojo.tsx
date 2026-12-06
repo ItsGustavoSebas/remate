@@ -7,8 +7,8 @@ import { CONTORNO_MERCADO, MERCADO } from '@/datos/ubicacion';
 
 export interface Punto {
   lote: Lote;
-  /** «recoger»: ya aceptado, hay que ir. «ofrecido»: le están ofreciendo el lote ahora. */
-  tipo: 'recoger' | 'ofrecido';
+  /** «recoger»: ya aceptado, hay que ir. «ofrecido»: le están ofreciendo el lote ahora. «entregado»: ya se recogió. */
+  tipo: 'recoger' | 'ofrecido' | 'entregado';
 }
 
 /** Mapa libre (OpenStreetMap, sin clave), con los edificios en 3D. */
@@ -29,7 +29,7 @@ function pin(texto: string, tipo: Punto['tipo']) {
 }
 
 /** Mapa del recojo: el mercado en 3D y un pin por puesto, con el número de puesto encima. */
-export function MapaRecojo({ puntos }: { puntos: Punto[] }) {
+export function MapaRecojo({ puntos, alto = 'h-80 sm:h-96' }: { puntos: Punto[]; alto?: string }) {
   const { t } = useIdioma();
   const caja = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaML | null>(null);
@@ -102,14 +102,14 @@ export function MapaRecojo({ puntos }: { puntos: Punto[] }) {
       marcas.current.push(marca);
       limites.extend([u.lng, u.lat]);
     }
-    if (conLugar.length) m.fitBounds(limites, { padding: 70, maxZoom: 18, pitch: 58, bearing: -28, duration: 900 });
+    if (conLugar.length) m.fitBounds(limites, { padding: 70, maxZoom: 17, pitch: 58, bearing: -28, duration: 900 });
   }, [listo, puntos, t]);
 
   if (error) return <p className="rounded-2xl bg-tinta/5 p-4 text-sm text-tinta/70">{t.mapaSinConexion}</p>;
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-regla bg-[#e8e0d2]">
-      <div ref={caja} className="h-80 w-full sm:h-96" role="region" aria-label={t.mapaRecojo} />
+      <div ref={caja} className={`${alto} w-full`} role="region" aria-label={t.mapaRecojo} />
       <div className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1.5 text-xs font-semibold">
         <span className="flex items-center gap-1 rounded-full bg-hoja/95 px-2 py-1 shadow-sm">
           <i className="size-2.5 rounded-full bg-accion" aria-hidden /> {t.porRecoger}
@@ -117,6 +117,11 @@ export function MapaRecojo({ puntos }: { puntos: Punto[] }) {
         <span className="flex items-center gap-1 rounded-full bg-hoja/95 px-2 py-1 shadow-sm">
           <i className="size-2.5 rounded-full border-2 border-accion bg-hoja" aria-hidden /> {t.teOfrecen}
         </span>
+        {puntos.some((p) => p.tipo === 'entregado') && (
+          <span className="flex items-center gap-1 rounded-full bg-hoja/95 px-2 py-1 shadow-sm">
+            <i className="size-2.5 rounded-full bg-ok" aria-hidden /> {t.entregadoMapa}
+          </span>
+        )}
       </div>
     </div>
   );
