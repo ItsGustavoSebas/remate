@@ -1,0 +1,226 @@
+# Pitch de la final: Rescate del Abasto
+
+Guion para la Final Nacional del National Tech Hackathon Bolivia 2026: 3 minutos de pitch, 1 minuto de demo y 2 minutos de
+preguntas. Va con la presentación de la app, `#/presentacion`, y cada bloque dice qué diapositiva está en pantalla.
+
+- **Abrir la presentación:** `npm run dev` y luego `http://localhost:5173/#/presentacion`, o en producción
+  https://remate-abasto.vercel.app/#/presentacion.
+  - Funciona sin internet: las letras, los dibujos, las fotos y el QR salen de la app.
+  - **F** pone la pantalla completa.
+  - **→** o la barra espaciadora avanzan; **←** vuelve.
+  - `#/presentacion/8` abre directo la diapositiva 8.
+- **El video de la demo:** guardarlo como `public/presentacion/demo.mp4`, y su portada como `public/presentacion/demo.jpg`.
+  Aparece solo en la última diapositiva y empieza al llegar a ella.
+- **Rúbrica:** `docs/rubrica.md`. Cifras y fuentes: `docs/fuentes.md`, `docs/entrenamiento-ia/README.md`, `PRD.md` §22–23.
+
+**Reglas para decirlo:**
+- Tratar de «tú», sin voseo.
+- Leer las cifras tal como están en pantalla.
+- Decir «de ejemplo» y «supuesto» cuando corresponde.
+- No decir nunca que hay convenios firmados: son de ejemplo, sin contacto.
+
+---
+
+## 1. El pitch (3:00)
+
+Unas 430 palabras, a un ritmo tranquilo. **Quién habla** es una propuesta: cambiarla según el equipo.
+
+### Diapositiva 1. Portada · 0:00–0:10 · Persona 1
+
+> Al cierre del Nuevo Abasto, cada puesto de fruta se queda con cajas que mañana ya no se venden. Somos Rescate del Abasto,
+> y hacemos que esa fruta llegue a quien la aprovecha.
+
+### Diapositiva 2. El problema · 0:10–0:30 · Persona 1 · criterio C
+
+> En Bolivia, el 59,5 % de la basura es orgánica, y de eso se aprovecha el 0,2 %. Lo dice el Diagnóstico Nacional de
+> residuos. Solo el Nuevo Abasto saca más de 20 toneladas de orgánicos por día, y la planta municipal de compost procesa 7.
+> Antes de compostar, hay que rescatar.
+
+*Si preguntan por el 52 % del enunciado: el Diagnóstico 2025, con datos de 2022, dice 59,5 %. En las dos cifras el
+orgánico es más de la mitad.*
+
+### Diapositiva 3. Nuestro enfoque · 0:30–0:45 · Persona 1 · criterio C
+
+> Elegimos una sola persona y una sola decisión: la casera del sector frutas, al cierre, decidiendo a quién le sirve la caja
+> que le sobró, en vez de botarla al contenedor.
+
+### Diapositiva 4. Cómo funciona · 0:45–1:05 · Persona 2 · criterio A
+
+> Toma una foto de la caja. En el mismo teléfono, sin internet, vemos cada fruta: cuántas hay, cómo está cada una y si
+> tiene un defecto. Le decimos a quién le sirve y por qué, en voz alta, y confirma ella. El convenio acepta o dice por qué
+> no; si no contesta a tiempo, el lote pasa al siguiente. Y quien recoge ve el puesto en el mapa.
+
+### Diapositiva 5. A dónde va · 1:05–1:15 · Persona 2 · criterio E
+
+> Primero personas, después animales, al final compost. Qué puede ir a dónde no lo decide la IA: son reglas escritas con su
+> fuente. Por ejemplo, el moho va siempre al compost.
+
+### Diapositiva 6. Dónde usamos IA · 1:15–1:35 · Persona 3 · criterio B, comparación sin IA
+
+> Usamos IA donde una regla no alcanza. Una regla de color no distingue el moho de una cáscara verde, así que una red
+> neuronal mira cada fruta. Otro modelo aprende de cada sí y cada no a qué convenio ofrecer primero. Donde un error enferma
+> a alguien, a propósito, no hay IA.
+
+### Diapositiva 7. Cómo está hecho · 1:35–1:45 · Persona 3 · criterio B, implementación
+
+> Es una MobileNetV2 de 1,7 megas con ajuste fino en Colab, sobre 14.660 imágenes públicas. Corre en el teléfono con
+> TensorFlow.js. El servidor solo guarda lotes y respuestas, y solo responde quien representa al convenio.
+
+### Diapositiva 8. Cómo sabemos que funciona · 1:45–2:05 · Persona 3 · criterio B, evidencia y desempate
+
+> La medimos en 2.199 fotos que nunca vio. Acierta la madurez en el 89 % de los casos; sin IA, diciendo siempre la etapa
+> más común, se acierta el 44 %. Ve el 97,7 % de la fruta podrida. Y en cajas de verdad, con la confirmación por píxeles, no
+> marcó ni una fruta sana.
+
+### Diapositiva 9. Lo que probamos · 2:05–2:15 · Persona 3 · criterio B
+
+> El ordenador de convenios aprende: en una simulación, lo aceptan al primer aviso el 66 % de las veces, contra 54 %. Y lo
+> que no mejoró no lo publicamos: la red de moho fallaba en cajas reales.
+
+### Diapositiva 10. Uso responsable · 2:15–2:25 · Persona 1 · criterio E
+
+> La IA propone y una persona confirma. La casera no tiene cuenta, y las fotos son de fruta. Si la red duda de moho, ese lote
+> no va a personas ni a animales hasta que alguien lo mire.
+
+### Diapositiva 11. Impacto · 2:25–2:40 · Persona 1 · criterio C
+
+> Con supuestos a la vista: si desviamos el 15 % de los orgánicos del Abasto, son 3 toneladas por día fuera del relleno. La
+> alcaldía ahorra unos 300 bolivianos por día, y las caseras reciben unos 240 por lo que va a animales.
+
+### Diapositiva 12. Cómo se sostiene · 2:40–2:50 · Persona 2 · criterio F
+
+> La app no gasta tokens y cuesta 45 dólares al mes de servidor. El negocio es un punto de acopio que cobra a la alcaldía
+> menos de lo que hoy le cuesta enterrar, y cierra desde 1,1 toneladas por día.
+
+### Diapositivas 13 y 14. Además y declaración de IA · 2:50–2:55 · Persona 2 · bonus y reglas
+
+> Funciona sin internet y en inglés. Programamos con Claude Code y entrenamos en Colab; el problema, las reglas y qué no
+> publicar los decidimos nosotros.
+
+### Diapositiva 15. Cierre · 2:55–3:00 · Persona 1
+
+> La caja que sobra hoy ya tiene destino. Se los mostramos.
+
+---
+
+## 2. La demo (1:00) · diapositiva 16
+
+**En vivo es mejor que en video:** la rúbrica pide una demo en vivo del flujo completo y no una maqueta (criterio A,
+15 puntos). El video es el respaldo si falla la red, el proyector o el teléfono.
+
+**Antes de empezar:**
+- recargar los datos de demostración en `#/lab`, sección 7 («Quitar» y luego «Cargar»), para que los lotes de hoy sean de
+  la última hora;
+- el teléfono de la casera, con la app abierta en `#/` y el puesto ya guardado;
+- el escenario (`#/escenario`) en la laptop, con el mapa y el QR a la vista;
+- una cuenta de Google ya unida a un convenio, en el segundo teléfono.
+
+| Segundo | Qué se ve | Qué se dice |
+|---|---|---|
+| 0–10 | Una caja real con fruta en distintos estados. El teléfono en modo avión, a la vista | «Estamos en modo avión. Foto.» |
+| 10–25 | Los aros sobre cada fruta, el conteo, los kilos y la vida útil. Si hay moho, el aviso de sacar esas frutas | «Ve cada fruta en el teléfono: estas tienen moho, estas están en punto.» |
+| 25–35 | La recomendación con su porqué. Se vuelve a activar la señal y se toca «Confirmar y avisar»; la app lo lee en voz alta | «Nos dice a quién le sirve y por qué. Confirmo yo.» |
+| 35–50 | En el segundo teléfono, el convenio con sesión ve la oferta y toca «No me sirve». En el escenario, el lote pasa solo al siguiente, que acepta. Suben los kilos que no van al relleno | «El banco dice que no; pasa solo al siguiente. Y el ordenador ya aprendió una respuesta más.» |
+| 50–60 | El mapa 3D con el pin del puesto y, para cerrar, el botón EN | «Quien recoge sabe a qué puesto ir. Y todo funciona en inglés.» |
+
+**Para grabar el video:**
+- Grabar la pantalla del teléfono y la del escenario a la vez, y montarlas lado a lado a 1920 × 1080.
+- Mostrar el modo avión en la barra del teléfono.
+- Exportar en MP4 (H.264), de menos de 1 minuto, y guardarlo como `public/presentacion/demo.mp4`.
+- Sin música encima de la voz.
+
+---
+
+## 3. Preguntas probables (2:00)
+
+Respuestas de unos 20 segundos. Cualquiera del equipo puede contestar, como pide la rúbrica.
+
+**¿Por qué IA y no una regla de color?**
+- En la misma foto, la regla confunde el moho azul verdoso de los cítricos con una cáscara verde, y no distingue un golpe de
+  una pinta.
+- Contra la base sin IA, la red sube de 44 % a 89 % en la madurez.
+- La comparación con fotos propias del Abasto se hace en el laboratorio de la app (`#/lab`), con McNemar y la matriz de
+  confusión.
+
+**¿Ven el moho?**
+- La red publicada no: ningún conjunto público trae moho etiquetado. El moho lo ve la regla de color, y la casera lo
+  confirma.
+- Probamos una red con 184 fotos de moho de Commons. En fotos sueltas lo veía 29 de 30 veces, pero en cajas reales marcaba
+  21 de 78 frutas sanas, así que no la publicamos.
+- Lo que falta son fotos de cajas del Abasto con moho.
+
+**¿Las cifras son reales?**
+- **Sí:** las de la red, medidas en 2.199 imágenes públicas que no vio, con su intervalo de confianza.
+- **Optimistas:** son fruta suelta sobre fondo limpio, y la separación se hizo por imagen.
+- **Simulación:** la del ordenador, con convenios inventados. Prueba el mecanismo, no el mercado.
+- **Supuestos:** las del impacto, marcados en pantalla.
+
+**¿Qué pasa si la IA se equivoca?**
+- El error grave es mandar fruta con moho a personas.
+- Si la red duda, la fruta queda «en duda» y el lote no va a personas ni a animales.
+- La casera confirma o corrige con un toque o con la voz.
+- El convenio mira la fruta antes de repartirla, y la app dice que juzga solo por el aspecto.
+
+**¿Hay convenios reales?**
+- Todavía no: son de ejemplo, sin contacto.
+- La planta municipal de compost existe (7 t por día, Swisscontact).
+- El siguiente paso es hablar con un convenio por destino y con Semilla Urbana o CompostArte, que ya trabajan en el Abasto.
+
+**¿Por qué no va todo a animales, si ahí pagan?**
+- La app recomienda por jerarquía y muestra lo que paga cada opción; la casera elige.
+- Cada entrega deja una constancia con kilos, destino, hora y foto. Es el indicador para que un programa pague por kilo
+  donado [SUPUESTO].
+
+**¿Cómo se paga la app?**
+- El análisis corre en el teléfono: 0 tokens y Bs 0 por foto.
+- El servidor cuesta US$ 45 por mes.
+- El negocio es un acopio que cobra a la alcaldía Bs 230 por tonelada desviada [SUPUESTO], menos de los Bs 329 que hoy le
+  cuesta recoger y enterrar (Diagnóstico Nacional, 2022).
+- Cierra desde 1,1 t por día. Con 1 t por día pierde, y por eso cada convenio tiene un mínimo de kilos por viaje.
+
+**¿Qué datos personales guardan?**
+- La casera no tiene cuenta ni da su nombre, y en las fotos solo hay fruta.
+- Del GPS solo se guarda la ubicación del puesto, para el recojo.
+- El convenio entra con Google, y la base de datos solo lo deja responder por su convenio (seguridad por fila).
+
+**¿Y si el GPS falla bajo techo?**
+- Puede errar decenas de metros. Por eso cada lote lleva también el número de puesto, y el mapa muestra la precisión.
+
+**¿Qué hace la IA generativa en el proyecto?**
+- En la app, nada: no hay modelos de lenguaje en el camino principal.
+- Para construirla, usamos Claude Code para programar y documentar, y Google Colab para entrenar.
+- Las decisiones de producto y de seguridad son del equipo.
+
+**¿Qué sigue?**
+1. Fotos de cajas del Abasto, con y sin moho, para reentrenar en el dominio real.
+2. Revisar las reglas con un veterinario y con el SENASAG.
+3. Un convenio por destino.
+4. Medir el tiempo por foto en un teléfono de gama baja.
+
+---
+
+## 4. Lo que cubre cada criterio
+
+| Criterio | Puntos | Dónde está |
+|---|---|---|
+| A. Prototipo funcional | 25 | Demo en vivo (diapositiva 16), arquitectura (7) y el repositorio con commits durante el sprint |
+| B. IA | 25 | Comparación sin IA (6 y 8), implementación (7) y evidencia (8 y 9). Es el primer criterio de desempate |
+| C. Problema e impacto | 20 | Problema (2), enfoque (3) e impacto con supuestos (11) |
+| D. Demo y defensa | 10 | La demo de 1 minuto y las preguntas de la sección 3 |
+| E. Uso responsable | 10 | Reglas sin IA (5) y uso responsable (10) |
+| F. Viabilidad | 10 | Costos, quién paga y mantenimiento (12) |
+| Bonus | +5 | Sin internet, en inglés y ajuste fino con mejora medida (13) |
+
+---
+
+## 5. Antes de presentar
+
+- [ ] **Declaración de IA (diapositiva 14):** confirmar con el equipo si se usó otra herramienta (por ejemplo Codex o
+      Cursor) y sumarla.
+- [ ] **Quién habla:** repartir los bloques entre las tres personas y ensayar dos veces con cronómetro.
+- [ ] **Fuentes:** abrir antes de presentar las que dicen [SOLO BUSCADOR] en `docs/fuentes.md`. En las diapositivas no se usó
+      ninguna.
+- [ ] **Datos de demostración:** recargarlos en `#/lab` (sección 7) el mismo día.
+- [ ] **El video:** guardarlo en `public/presentacion/demo.mp4` y probar la diapositiva 16 en el proyector.
+- [ ] **Si cambian los números:** tras la visita al Abasto o al reentrenar con fotos propias, actualizar las diapositivas
+      2, 8 y 11 (`src/presentacion/diapositivas.tsx`) y este guion.

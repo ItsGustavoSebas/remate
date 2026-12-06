@@ -16,14 +16,17 @@ import { esLaPortada } from './portada/secciones';
 
 // La portada se carga aparte: la app de trabajo no carga GSAP ni Lenis.
 const Portada = lazy(() => import('./portada/Portada').then((m) => ({ default: m.Portada })));
+// La presentación de la final también va aparte (`#/presentacion/3`).
+const Presentacion = lazy(() => import('./presentacion/Presentacion').then((m) => ({ default: m.Presentacion })));
 
-type Ruta = 'portada' | 'casera' | 'lotes' | 'convenio' | 'recojo' | 'escenario' | 'prueba' | 'lab' | 'economia';
+type Ruta = 'portada' | 'presentacion' | 'casera' | 'lotes' | 'convenio' | 'recojo' | 'escenario' | 'prueba' | 'lab' | 'economia';
 
 function leerRuta(): Ruta {
   // Sin nada en la dirección (o con una sección de la portada): la portada. La app empieza en `#/`.
   if (esLaPortada(location.hash)) return 'portada';
   const h = location.hash.replace(/^#\/?/, '').split('?')[0];
   if (h === 'pizarra') return 'convenio'; // enlaces y QR viejos
+  if (h === 'presentacion' || h.startsWith('presentacion/')) return 'presentacion';
   if (h === 'lotes' || h === 'convenio' || h === 'recojo' || h === 'escenario' || h === 'prueba' || h === 'lab' || h === 'economia') return h;
   return 'casera';
 }
@@ -66,6 +69,12 @@ export function App() {
     return (
       <Suspense fallback={<div className="min-h-dvh bg-crema" />}>
         <Portada />
+      </Suspense>
+    );
+  if (ruta === 'presentacion')
+    return (
+      <Suspense fallback={<div className="min-h-dvh bg-tinta" />}>
+        <Presentacion />
       </Suspense>
     );
   if (ruta === 'escenario') return <Escenario />;

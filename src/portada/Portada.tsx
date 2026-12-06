@@ -64,7 +64,7 @@ function Separador() {
  * El filtro de las fotos: un duotono de madera. Pasa la foto a grises y lleva lo oscuro a la tinta
  * (`#2a1c12`) y lo claro al kraft (`#f3e8d6`). Uno para toda la portada, como el temblor.
  */
-function FiltroMadera() {
+export function FiltroMadera() {
   return (
     <svg width="0" height="0" className="absolute" aria-hidden="true">
       <filter id="madera" colorInterpolationFilters="sRGB">
@@ -80,7 +80,7 @@ function FiltroMadera() {
 }
 
 /** Una foto «pegada» en la hoja: borde de papel, sombra corta y un poco torcida. Con su crédito. */
-function FotoPegada({ foto, giro, className, perezosa = true }: { foto: keyof typeof FOTOS; giro: number; className?: string; perezosa?: boolean }) {
+export function FotoPegada({ foto, giro, className, perezosa = true }: { foto: keyof typeof FOTOS; giro: number; className?: string; perezosa?: boolean }) {
   const f = FOTOS[foto];
   return (
     <figure className={cn('shrink-0', className)} style={{ rotate: `${giro}deg` }}>
@@ -350,7 +350,7 @@ const BARRA = [
 ];
 
 /** Un celular con una pantalla de muestra de la app adentro, en sus colores de verdad (`papel`, `accion`…). */
-function Celular({ children, activa }: { children: ReactNode; activa: number }) {
+export function Celular({ children, activa }: { children: ReactNode; activa: number }) {
   // En lo angosto se achica entero (`zoom`): así la pantalla de adentro queda igual, solo más chica.
   return (
     <div className="relative w-[280px] shrink-0 rounded-[44px] bg-tinta p-2.5 text-left shadow-[var(--sombra-flotante)] max-sm:[zoom:0.8]">
@@ -389,7 +389,7 @@ const DEFECTOS_CAJA = [{ n: 2, nombre: 'Moho' }];
  * Las pantallas de muestra, en el orden de MOMENTOS: la de la casera y la de quien recibe.
  * Textos tal como están en la app (`i18n.tsx`). Puestos, kilos y convenios de ejemplo.
  */
-const PANTALLAS: { casera: () => ReactNode; recibe: () => ReactNode; barraCasera: number }[] = [
+export const PANTALLAS: { casera: () => ReactNode; recibe: () => ReactNode; barraCasera: number }[] = [
   {
     barraCasera: 0,
     casera: () => (
