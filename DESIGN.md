@@ -287,8 +287,11 @@ Secciones, en orden:
    (`BotonEntrar`, al selector). A los costados, un dibujo por lado:
    `casera-puesto` (la casera) y `recibe-cajas` (quien recibe, espejado para que camine hacia el
    centro). Nada de texto a un lado e imagen al otro.
-2. **La demo** (`#video`): el video del funcionamiento, `VIDEO` en `Portada.tsx`. Mientras sea
-   `null`, se ve su portada de muestra.
+2. **La demo** (`#video`): el video del funcionamiento (`VIDEO` en `Portada.tsx`), en dos formatos: horizontal
+   (16:9) desde 640 px y vertical (9:16) en el celular; se carga solo el que toca, en silencio, al verse. Sale de
+   `videos/` (Remotion): capturas reales de la app (`pruebas/video/capturas.mjs`), las mismas escenas en los dos
+   formatos (en vertical, el texto arriba y el teléfono más grande), y `npm run web` los deja en `public/video/`
+   (el horizontal también en la presentación). El color va a BT.709 de rango normal: sin eso, el crema se ve amarillo.
 3. **El recorrido** (`#como-funciona`): cuatro paradas sobre una línea a mano que se dibuja al bajar
    y no se borra al subir (avanza hasta lo más lejos que se llegó). El fondo
    pasa del color de la casera al de quien recibe en la última parada. Arriba de la línea, un

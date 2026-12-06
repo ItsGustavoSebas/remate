@@ -29,10 +29,15 @@ gsap.registerPlugin(ScrollTrigger);
 type Lado = 'casera' | 'recibe';
 
 /**
- * El video de la demo. Mientras sea `null`, la sección muestra su portada de
- * muestra; con archivos, se reproduce solo y en silencio al verse.
+ * El video de la demo, en dos formatos (los renderiza `videos/`, Remotion: `npm run render` y
+ * `npm run render:vertical`): horizontal desde 640 px (la PC y la tablet) y vertical en el celular, como se
+ * ve un video en el teléfono. Se carga solo el que toca. Se reproduce solo y en silencio al verse.
  */
-const VIDEO: { src: string; portada: string } | null = null;
+const VIDEO = {
+  horizontal: { src: '/video/demo.mp4', portada: '/video/demo.jpg' },
+  vertical: { src: '/video/demo-vertical.mp4', portada: '/video/demo-vertical.jpg' },
+};
+const ANCHO_HORIZONTAL = '(min-width: 640px)';
 
 /** Un titular con su palabra subrayada: `[antes, subrayado, después]`, así cada idioma la pone donde va. */
 function ConSubrayado({ partes }: { partes: [string, string, string] }) {
@@ -227,6 +232,15 @@ function ComoFunciona() {
 function Video() {
   const tx = usePortada().video;
   const video = useRef<HTMLVideoElement>(null);
+  // Horizontal o vertical según el ancho (el mismo corte que el marco: 9:16 en el celular, 16:9 desde 640 px).
+  const [horizontal, setHorizontal] = useState(() => matchMedia(ANCHO_HORIZONTAL).matches);
+  useEffect(() => {
+    const m = matchMedia(ANCHO_HORIZONTAL);
+    const f = () => setHorizontal(m.matches);
+    m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, []);
+  const actual = horizontal ? VIDEO.horizontal : VIDEO.vertical;
 
   useEffect(() => {
     const v = video.current;
@@ -235,7 +249,7 @@ function Video() {
     const mirar = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.5 });
     mirar.observe(v);
     return () => mirar.disconnect();
-  }, []);
+  }, [actual.src]);
 
   return (
     <section id="video" className="relative scroll-mt-24 px-2 pt-20 sm:px-4 sm:pt-24">
@@ -249,8 +263,8 @@ function Video() {
         </div>
         {/* En el celular, vertical (9:16), como se ve un video en el teléfono. */}
         <div className="relative mx-auto aspect-[9/16] w-full max-w-[360px] overflow-hidden rounded-3xl bg-crema sm:aspect-video sm:max-w-[1180px]">
-          {VIDEO ? (
-            <video ref={video} className="size-full object-cover" src={VIDEO.src} poster={VIDEO.portada} muted playsInline loop controls preload="metadata" />
+          {actual ? (
+            <video key={actual.src} ref={video} className="size-full object-cover" src={actual.src} poster={actual.portada} muted playsInline loop controls preload="metadata" />
           ) : (
             <div className="relative grid size-full place-items-center bg-crema">
               <div className="absolute inset-6 rounded-2xl border-2 border-dashed border-tinta/25" aria-hidden="true" />
