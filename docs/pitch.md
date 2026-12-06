@@ -5,7 +5,8 @@ preguntas. Va con la presentación de la app, `#/presentacion`, y cada bloque di
 
 - **Abrir la presentación:** `npm run dev` y luego `http://localhost:5173/#/presentacion`, o en producción
   https://remate-abasto.vercel.app/#/presentacion.
-  - Funciona sin internet: las letras, los dibujos, las fotos y el QR salen de la app.
+  - Funciona sin internet: las letras y el QR salen de la app.
+  - Va casi sin dibujos, fotos ni celulares de la portada, a propósito: lo visual queda para la portada y el video.
   - **F** pone la pantalla completa.
   - **→** o la barra espaciadora avanzan; **←** vuelve.
   - `#/presentacion/8` abre directo la diapositiva 8.
@@ -123,11 +124,19 @@ orgánico es más de la mitad.*
 | 35–50 | En el segundo teléfono, el convenio con sesión ve la oferta y toca «No me sirve». En el escenario, el lote pasa solo al siguiente, que acepta. Suben los kilos que no van al relleno | «El banco dice que no; pasa solo al siguiente. Y el ordenador ya aprendió una respuesta más.» |
 | 50–60 | El mapa 3D con el pin del puesto y, para cerrar, el botón EN | «Quien recoge sabe a qué puesto ir. Y todo funciona en inglés.» |
 
-**Para grabar el video:**
-- Grabar la pantalla del teléfono y la del escenario a la vez, y montarlas lado a lado a 1920 × 1080.
-- Mostrar el modo avión en la barra del teléfono.
-- Exportar en MP4 (H.264), de menos de 1 minuto, y guardarlo como `public/presentacion/demo.mp4`.
-- Sin música encima de la voz.
+**El video ya grabado** (`public/presentacion/demo.mp4`, con su portada `demo.jpg`):
+- Lo graban `pruebas/video/grabar.mjs` y `pruebas/video/escena.html`. Se ven a la vez el teléfono de la casera, el del
+  convenio y la pantalla del escenario, con la app de verdad, en modo local y con los datos de demostración.
+- La cámara es un archivo con la foto de ejemplo de tomates (`public/ejemplos/tomates.jpg`), porque el navegador
+  automático no tiene cámara. El análisis, la recomendación, la cascada, el mapa y la entrega son la app.
+- El modo avión es real: el navegador se queda sin red mientras se analiza la foto.
+- Ese navegador no tiene GPU, así que el análisis tarda unos 27 s. En el video, esa espera va acelerada ×8, y se dice en
+  pantalla.
+- No tiene sonido, solo rótulos. Si se quiere voz, se graba encima siguiendo la tabla de arriba.
+- Está en AV1, porque esta máquina no tiene codificador H.264. Chrome, Edge y Firefox lo reproducen.
+  - Probarlo en la laptop del proyector.
+  - Si no se ve: `ffmpeg -i demo.mp4 -c:v libx264 -crf 20 -pix_fmt yuv420p demo-h264.mp4` en otra máquina.
+- Para volver a grabarlo, ver el encabezado de `pruebas/video/grabar.mjs`.
 
 ---
 

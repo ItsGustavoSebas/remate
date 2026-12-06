@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import QRCode from 'qrcode';
-import { DoodleIcon } from '@oreo-design/doodle-icons';
-import { DibujoAbierto, NotaAMano, Subrayado } from '@/componentes/AMano';
+import { Subrayado } from '@/componentes/AMano';
 import { cn } from '@/lib/utils';
-import { Celular, FotoPegada, PANTALLAS } from '@/portada/Portada';
 
 /*
  * Las diapositivas de la final, en el orden del pitch (`docs/pitch.md`). Cada una responde a un
  * criterio de la rúbrica (`docs/rubrica.md`); el criterio va en el comentario. Las cifras salen
  * de `docs/fuentes.md`, `docs/entrenamiento-ia/README.md`, `PRD.md` §22–23 y `src/economia.ts`:
  * lo no comprobado lleva [SUPUESTO] también en pantalla.
+ *
+ * A propósito, casi sin piezas de la portada (ni dibujos, ni fotos, ni celulares): la letra y las
+ * cifras cargan la diapositiva, y lo visual queda para la portada y el video de la demo.
  */
 
 /** Dónde poner el video de la demo: `public/presentacion/demo.mp4` (y su portada, `demo.jpg`). */
@@ -99,7 +100,6 @@ function Flecha({ className }: { className?: string }) {
 function Portada(_: Props) {
   return (
     <Hoja className="flex flex-col items-center justify-center text-center">
-      <div className="resplandor absolute inset-x-0 top-[30%] h-[80%]" aria-hidden="true" />
       <p data-entra className="relative text-[22px] font-medium text-tinta/70">
         National Tech Hackathon Bolivia 2026 · Final Nacional · «De la basura al recurso»
       </p>
@@ -109,8 +109,6 @@ function Portada(_: Props) {
       <p data-entra className="relative mt-10 max-w-[44ch] text-[30px] leading-snug text-tinta/70">
         <b className="font-semibold text-tinta">Rescate del Abasto.</b> Una foto de la caja al cierre, y la mandamos a personas, animales o compost.
       </p>
-      <DibujoAbierto nombre="casera-puesto" acento="var(--casera)" className="absolute bottom-6 left-10 w-[330px]" />
-      <DibujoAbierto nombre="plant" acento="var(--recibe)" className="absolute right-10 bottom-6 w-[290px]" />
       <p data-entra className="absolute bottom-10 left-1/2 -translate-x-1/2 text-[20px] text-tinta/70">
         Equipo de Santa Cruz de la Sierra
       </p>
@@ -127,26 +125,22 @@ function Problema(_: Props) {
       <Titular className="max-w-[24ch]">
         Más de la mitad de la basura es comida, y casi nada se <Subrayado>aprovecha</Subrayado>.
       </Titular>
-      <div className="mt-10 grid grid-cols-[1fr_1fr_360px] items-start gap-14">
+      <div className="mt-14 grid grid-cols-2 items-start gap-16">
         <div data-entra>
-          <Cifra valor={59.5} decimales={1} sufijo=" %" className="block text-[120px]" />
+          <Cifra valor={59.5} decimales={1} sufijo=" %" className="block text-[150px] leading-none" />
           <p className="mt-3 max-w-[18ch] text-[28px] leading-snug text-tinta/70">de los residuos de Bolivia es orgánico.</p>
         </div>
         <div data-entra>
-          <Cifra valor={0.2} decimales={1} sufijo=" %" className="block text-[120px]" />
+          <Cifra valor={0.2} decimales={1} sufijo=" %" className="block text-[150px] leading-none" />
           <p className="mt-3 max-w-[18ch] text-[28px] leading-snug text-tinta/70">de esos orgánicos se aprovecha. Lo demás va al botadero o al relleno.</p>
         </div>
-        <div data-entra className="relative -mt-28">
-          <FotoPegada foto="puesto" giro={2} perezosa={false} className="w-[300px]" />
-        </div>
       </div>
-      <div data-entra className="mt-6 max-w-[54ch] rounded-[28px] bg-casera px-8 py-6 text-[26px] leading-snug">
+      <div data-entra className="mt-12 max-w-[60ch] text-[28px] leading-snug">
         En el <b className="font-semibold">Nuevo Abasto</b> de Santa Cruz salen <b className="font-semibold">más de 20 t de orgánicos por día</b>. La planta municipal de compost procesa hasta <b className="font-semibold">7 t por día</b>.
       </div>
       <Fuente className="mt-5 max-w-[95ch]">
         Diagnóstico Nacional de la Gestión Integral de Residuos Sólidos, 2.ª ed. (MMAyA, dic-2025, datos de 2022) · Swisscontact, 28-abr y 14-may-2026.
       </Fuente>
-      <NotaAMano className="right-[60px] bottom-[150px] rotate-[-4deg] text-[30px] text-tinta/80">antes de compostar, rescatar</NotaAMano>
     </Hoja>
   );
 }
@@ -183,11 +177,11 @@ function Enfoque(_: Props) {
 /* ---- 4. Cómo funciona (A: el flujo completo) ---------------------------- */
 
 const PASOS = [
-  { titulo: 'Foto de la caja', texto: 'Al cierre, en el puesto. Sin cuenta.', icono: 'camera' },
-  { titulo: 'Vemos cada fruta', texto: 'Cuántas, cómo está cada una y si tiene un defecto. En el teléfono, sin internet.', icono: 'eye' },
-  { titulo: 'A quién le sirve', texto: 'Personas, animales o compost, con su porqué. Lo oye en voz alta y confirma ella.', icono: 'users' },
-  { titulo: 'El convenio responde', texto: 'Acepta o dice por qué no. Si no contesta a tiempo, el lote pasa al siguiente.', icono: 'clipboard-check' },
-  { titulo: 'Pasan a recoger', texto: 'Con el puesto en el mapa. La entrega deja constancia con foto.', icono: 'map-pin' },
+  { titulo: 'Foto de la caja', texto: 'Al cierre, en el puesto. Sin cuenta.' },
+  { titulo: 'Vemos cada fruta', texto: 'Cuántas, cómo está cada una y si tiene un defecto. En el teléfono, sin internet.' },
+  { titulo: 'A quién le sirve', texto: 'Personas, animales o compost, con su porqué. Lo oye en voz alta y confirma ella.' },
+  { titulo: 'El convenio responde', texto: 'Acepta o dice por qué no. Si no contesta a tiempo, el lote pasa al siguiente.' },
+  { titulo: 'Pasan a recoger', texto: 'Con el puesto en el mapa. La entrega deja constancia con foto.' },
 ];
 
 function ComoFunciona(_: Props) {
@@ -197,30 +191,19 @@ function ComoFunciona(_: Props) {
       <Titular className="max-w-none">
         De la caja que sobra a quien la <Subrayado>recibe</Subrayado>
       </Titular>
-      <div className="mt-10 grid grid-cols-[1fr_auto] gap-16">
+      <div className="mt-12">
         <ol className="relative self-start pl-14">
           <svg viewBox="0 0 24 1000" preserveAspectRatio="none" className="absolute top-3 left-2 h-[calc(100%-24px)] w-6 text-tinta" aria-hidden="true">
             <path data-trazo d="M12 0C4 120 20 240 12 360S4 600 12 720S20 900 12 1000" pathLength={1} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{ strokeDasharray: 1 }} />
           </svg>
           {PASOS.map((p, i) => (
-            <li key={p.titulo} data-entra className="relative pb-6 last:pb-0">
+            <li key={p.titulo} data-entra className="relative pb-7 last:pb-0">
               <span className={cn('absolute top-2 -left-[52px] size-5 rounded-full border-2 border-tinta', i < 3 ? 'bg-casera' : 'bg-recibe')} aria-hidden="true" />
-              <h3 className="flex items-center gap-3 titular text-[34px]">
-                <DoodleIcon name={p.icono} boilId="temblor" size={34} className="shrink-0" />
-                {p.titulo}
-              </h3>
-              <p className="mt-1 max-w-[46ch] text-[22px] leading-snug text-tinta/70">{p.texto}</p>
+              <h3 className="titular text-[42px]">{p.titulo}</h3>
+              <p className="mt-1 max-w-[60ch] text-[27px] leading-snug text-tinta/70">{p.texto}</p>
             </li>
           ))}
         </ol>
-        <div data-entra className="relative -mt-2 flex items-start [zoom:0.86]">
-          <div className="rotate-[-3deg]">
-            <Celular activa={0}>{PANTALLAS[1].casera()}</Celular>
-          </div>
-          <div className="-ml-16 mt-24 rotate-[3deg]">
-            <Celular activa={2}>{PANTALLAS[1].recibe()}</Celular>
-          </div>
-        </div>
       </div>
     </Hoja>
   );
@@ -229,9 +212,9 @@ function ComoFunciona(_: Props) {
 /* ---- 5. A dónde va (E: reglas de seguridad, sin IA) ---------------------- */
 
 const ESCALONES = [
-  { icono: 'users', nombre: 'Personas', quienes: 'Bancos de alimentos y comedores', nunca: 'Fruta pasada ni con moho.' },
-  { icono: 'paw-print', nombre: 'Animales', quienes: 'Criaderos y lecherías, que pagan por kilo', nunca: 'Tomate verde (solanina) ni cebolla. A los cerdos, solo residuo vegetal.' },
-  { icono: 'potted-plant', nombre: 'Compost', quienes: 'Lombricultura y planta municipal', nunca: 'Cítricos a las lombrices. Lo que tiene moho va siempre aquí.' },
+  { nombre: 'Personas', quienes: 'Bancos de alimentos y comedores', nunca: 'Fruta pasada ni con moho.' },
+  { nombre: 'Animales', quienes: 'Criaderos y lecherías, que pagan por kilo', nunca: 'Tomate verde (solanina) ni cebolla. A los cerdos, solo residuo vegetal.' },
+  { nombre: 'Compost', quienes: 'Lombricultura y planta municipal', nunca: 'Cítricos a las lombrices. Lo que tiene moho va siempre aquí.' },
 ];
 
 function ADondeVa(_: Props) {
@@ -247,23 +230,16 @@ function ADondeVa(_: Props) {
             <svg viewBox="0 0 300 12" preserveAspectRatio="none" className="h-3 w-full text-tinta" style={{ filter: 'url(#temblor)' }} aria-hidden="true">
               <path data-trazo d="M2 7C60 3 140 9 200 5S280 6 298 6" pathLength={1} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" style={{ strokeDasharray: 1 }} />
             </svg>
-            <h3 className="mt-5 flex items-center gap-3 titular text-[44px]">
-              <DoodleIcon name={e.icono} boilId="temblor" size={42} className="shrink-0" />
-              {e.nombre}
-            </h3>
+            <h3 className="mt-5 titular text-[48px]">{e.nombre}</h3>
             <p className="mt-2 text-[22px] text-tinta/70">{e.quienes}</p>
-            <p className="mt-5 flex items-start gap-2 text-[22px] leading-snug">
-              <DoodleIcon name="warning" size={24} className="mt-0.5 shrink-0" />
-              <span>
-                <b className="font-semibold">Nunca:</b> <span className="text-tinta/70">{e.nunca}</span>
-              </span>
+            <p className="mt-5 text-[22px] leading-snug">
+              <b className="font-semibold">Nunca:</b> <span className="text-tinta/70">{e.nunca}</span>
             </p>
           </li>
         ))}
       </ol>
-      <div data-entra className="absolute right-24 bottom-24 left-24 flex items-end justify-between gap-10">
-        <p className="flex max-w-[58ch] items-start gap-4 text-[24px] leading-snug">
-          <DoodleIcon name="shield-check" boilId="temblor" size={36} className="shrink-0" />
+      <div data-entra className="absolute right-24 bottom-24 left-24">
+        <p className="max-w-[70ch] text-[24px] leading-snug">
           <span>
             <b className="font-semibold">Estas reglas no son IA:</b>{' '}
             <span className="text-tinta/70">
@@ -272,7 +248,6 @@ function ADondeVa(_: Props) {
             </span>
           </span>
         </p>
-        <DibujoAbierto nombre="petting" acento="var(--recibe)" className="w-[230px] shrink-0" />
       </div>
     </Hoja>
   );
@@ -344,8 +319,8 @@ function Arquitectura(_: Props) {
       </Titular>
       <div className="mt-9 grid grid-cols-[1.25fr_auto_1fr_auto_1fr] items-stretch gap-4">
         <div data-entra className="rounded-[32px] bg-casera px-8 py-7">
-          <h3 className="flex items-center gap-3 titular text-[32px]">
-            <DoodleIcon name="phone" boilId="temblor" size={32} /> Teléfono de la casera
+          <h3 className="titular text-[32px]">
+            Teléfono de la casera
           </h3>
           <ol className="mt-4 space-y-2 text-[20px] leading-snug">
             <li>
@@ -365,8 +340,8 @@ function Arquitectura(_: Props) {
         </div>
         <Flecha className="self-center" />
         <div data-entra className="rounded-[32px] bg-boton-suave px-8 py-7">
-          <h3 className="flex items-center gap-3 titular text-[32px]">
-            <DoodleIcon name="database" boilId="temblor" size={32} /> Servidor
+          <h3 className="titular text-[32px]">
+            Servidor
           </h3>
           <ul className="mt-4 space-y-2 text-[20px] leading-snug">
             <li>Supabase: lotes y respuestas en tiempo real</li>
@@ -376,8 +351,8 @@ function Arquitectura(_: Props) {
         </div>
         <Flecha className="self-center" />
         <div data-entra className="rounded-[32px] bg-recibe px-8 py-7">
-          <h3 className="flex items-center gap-3 titular text-[32px]">
-            <DoodleIcon name="users" boilId="temblor" size={32} /> Convenio
+          <h3 className="titular text-[32px]">
+            Convenio
           </h3>
           <ul className="mt-4 space-y-2 text-[20px] leading-snug">
             <li>Entra con Google</li>
@@ -386,8 +361,7 @@ function Arquitectura(_: Props) {
           </ul>
         </div>
       </div>
-      <div data-entra className="mt-6 flex items-start gap-5 rounded-[28px] border-2 border-dashed border-tinta/25 px-8 py-5">
-        <DoodleIcon name="flask" boilId="temblor" size={36} className="mt-1 shrink-0" />
+      <div data-entra className="mt-6 rounded-[28px] border-2 border-dashed border-tinta/25 px-8 py-5">
         <p className="text-[20px] leading-snug">
           <b className="font-semibold">Ajuste fino en Google Colab</b> <span className="text-tinta/70">(GPU T4, 330 s):</span> MobileNetV2 preentrenada en ImageNet, tres
           salidas y dos fases, con <b className="font-semibold">14.660 imágenes públicas CC BY 4.0</b>.
@@ -510,9 +484,7 @@ function Experimentos(_: Props) {
         </div>
         <div data-entra className="space-y-8">
           <div>
-            <p className="flex items-center gap-3 text-[24px] font-semibold">
-              <DoodleIcon name="x" size={28} className="shrink-0" /> Red con moho (v2)
-            </p>
+            <p className="text-[24px] font-semibold">Red con moho (v2)</p>
             <p className="mt-2 text-[23px] leading-snug text-tinta/70">
               Con 184 fotos de moho de Wikimedia Commons ve el moho en 29 de 30 fotos de prueba. Pero en cajas reales marca 21 de 78 frutas sanas.{' '}
               <b className="font-semibold text-tinta">No la publicamos:</b> el moho lo sigue viendo la regla de color, con revisión de la casera.
@@ -520,9 +492,7 @@ function Experimentos(_: Props) {
           </div>
           <Raya />
           <div>
-            <p className="flex items-center gap-3 text-[24px] font-semibold">
-              <DoodleIcon name="x" size={28} className="shrink-0" /> Modelo de destino por caja
-            </p>
+            <p className="text-[24px] font-semibold">Modelo de destino por caja</p>
             <p className="mt-2 text-[23px] leading-snug text-tinta/70">
               En 54 cajas de prueba acierta 31, igual que las reglas solas, y ninguno manda a personas lo que era para compost.{' '}
               <b className="font-semibold text-tinta">No mejora: no lo publicamos.</b>
@@ -538,22 +508,18 @@ function Experimentos(_: Props) {
 
 const RESPONSABLE = [
   {
-    icono: 'file-check',
     titulo: 'Datos con fuente',
     texto: 'Cuatro conjuntos públicos CC BY 4.0, con la licencia confirmada. Cada cifra con su fuente y fecha; lo no comprobado dice [SUPUESTO].',
   },
   {
-    icono: 'lock',
     titulo: 'Privacidad',
     texto: 'La casera no tiene cuenta ni da su nombre. Las fotos son de fruta. Del GPS solo va la ubicación del puesto. El convenio solo responde por el suyo.',
   },
   {
-    icono: 'circle-alert',
     titulo: 'Sesgos y errores del modelo',
     texto: 'La red aprendió con fruta suelta, y lo decimos. Si duda de moho o podredumbre, la fruta queda «en duda» y el lote no va a personas ni a animales.',
   },
   {
-    icono: 'user',
     titulo: 'Una persona decide',
     texto: 'La IA propone; la casera confirma o corrige con un toque o la voz. El convenio mira la fruta antes de repartirla. Cada corrección queda para reentrenar.',
   },
@@ -570,10 +536,7 @@ function Responsable(_: Props) {
         {RESPONSABLE.map((r) => (
           <div key={r.titulo} data-entra>
             <Raya />
-            <h3 className="mt-4 flex items-center gap-3 titular text-[34px]">
-              <DoodleIcon name={r.icono} boilId="temblor" size={34} className="shrink-0" />
-              {r.titulo}
-            </h3>
+            <h3 className="mt-4 titular text-[34px]">{r.titulo}</h3>
             <p className="mt-2 max-w-[48ch] text-[25px] leading-snug text-tinta/70">{r.texto}</p>
           </div>
         ))}
@@ -691,9 +654,8 @@ function Viabilidad(_: Props) {
           </p>
         </div>
       </div>
-      <p data-entra className="mt-12 flex items-start gap-3 text-[23px] leading-snug text-tinta/70">
-        <DoodleIcon name="warning" size={26} className="mt-0.5 shrink-0 text-tinta" />
-        Dónde no cierra: con 1 t por día pierde Bs 261 por día, porque un viaje casi vacío cuesta lo mismo. Por eso cada convenio tiene un mínimo de kilos por viaje.
+      <p data-entra className="mt-12 max-w-[80ch] text-[23px] leading-snug text-tinta/70">
+        <b className="font-semibold text-tinta">Dónde no cierra:</b> con 1 t por día pierde Bs 261 por día, porque un viaje casi vacío cuesta lo mismo. Por eso cada convenio tiene un mínimo de kilos por viaje.
       </p>
     </Hoja>
   );
@@ -702,9 +664,9 @@ function Viabilidad(_: Props) {
 /* ---- 13. Además (bonus) ------------------------------------------------- */
 
 const ADEMAS = [
-  { icono: 'phone', titulo: 'Sin internet', texto: 'La red de 1,7 MB corre en el teléfono. En modo avión, la foto se analiza igual y el lote se guarda hasta que vuelve la señal.' },
-  { icono: 'globe', titulo: 'En inglés', texto: 'Toda la app y la voz cambian a inglés con un botón.' },
-  { icono: 'flask', titulo: 'Ajuste fino, con mejora medida', texto: 'MobileNetV2 en dos fases: 89 % en la madurez contra 44 % de la base, con su intervalo de confianza.' },
+  { titulo: 'Sin internet', texto: 'La red de 1,7 MB corre en el teléfono. En modo avión, la foto se analiza igual y el lote se guarda hasta que vuelve la señal.' },
+  { titulo: 'En inglés', texto: 'Toda la app y la voz cambian a inglés con un botón.' },
+  { titulo: 'Ajuste fino, con mejora medida', texto: 'MobileNetV2 en dos fases: 89 % en la madurez contra 44 % de la base, con su intervalo de confianza.' },
 ];
 
 function Ademas(_: Props) {
@@ -718,8 +680,7 @@ function Ademas(_: Props) {
       </h2>
       <ul className="mt-14 space-y-9">
         {ADEMAS.map((a) => (
-          <li key={a.titulo} data-entra className="flex max-w-[70ch] items-start gap-6">
-            <DoodleIcon name={a.icono} boilId="temblor" size={44} className="shrink-0 text-casera" />
+          <li key={a.titulo} data-entra className="max-w-[70ch]">
             <div>
               <h3 className="titular text-[36px]">{a.titulo}</h3>
               <p className="mt-1 text-[23px] leading-snug text-crema/70">{a.texto}</p>
@@ -727,7 +688,6 @@ function Ademas(_: Props) {
           </li>
         ))}
       </ul>
-      <DibujoAbierto nombre="sprinting" acento="var(--casera)" trazo="var(--crema)" className="absolute right-20 bottom-20 w-[400px] -scale-x-100" />
     </Hoja>
   );
 }
@@ -827,7 +787,7 @@ function Demo({ activa }: Props) {
           La demo: de la foto al <Subrayado>recojo</Subrayado>
         </h2>
         <p data-entra className="text-[20px] text-tinta/70">
-          1 minuto · flujo completo, en la app publicada
+          1 minuto · grabado en la app, sin cortes en cada paso
         </p>
       </div>
       <div data-entra className="relative mt-8 flex-1 overflow-hidden rounded-[32px] bg-tinta shadow-[var(--sombra-flotante)]">
@@ -836,8 +796,7 @@ function Demo({ activa }: Props) {
         ) : (
           <div className="absolute inset-0 grid place-items-center text-center text-crema">
             <div>
-              <DoodleIcon name="videocam" boilId="temblor" size={72} className="mx-auto text-casera" />
-              <p className="titular mt-6 text-[44px]">Aquí va el video de la demo</p>
+              <p className="titular text-[44px]">Aquí va el video de la demo</p>
               <p className="mt-3 text-[22px] text-crema/70">
                 {hay === null ? 'Buscando el video…' : 'Guárdalo como public/presentacion/demo.mp4 y aparece solo.'}
               </p>
