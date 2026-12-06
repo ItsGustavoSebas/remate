@@ -163,11 +163,15 @@ también las otras diapositivas de la versión 1. El tiempo que se ahorra va a l
 - **Una voz con IA que acompaña todo el proceso**, a la casera y a quien recibe. El modelo de lenguaje se llama desde una
   función del servidor, con la clave en sus secretos: nunca en la app ni en el repositorio (`CLAUDE.md`). Qué fruta puede
   ir a quién lo siguen decidiendo las reglas escritas, no la IA.
-- **La app y la voz en aymara, quechua y guaraní**, además del castellano y el inglés. [SUPUESTO] Que un hablante de cada
-  lengua revise los textos antes de mostrarlos.
+- **La app y la voz en aymara, quechua y guaraní**, además del castellano y el inglés. **Ya está en la app**, en todas las
+  pantallas y en la portada: la sigla del idioma, arriba, abre la lista. Lo que hay que saber:
+  - La traducción la hizo la IA y **está por revisar con un hablante de cada lengua** antes de mostrarla. La app lo dice
+    debajo de la lista de idiomas. Las dudas de cada lengua están en `docs/idiomas.md`.
+  - Los navegadores no traen voz en esas lenguas: la app lee el texto con la voz en castellano, y el micrófono escucha en
+    castellano. Una voz propia en cada lengua es parte de la voz con IA.
 
-Las dos cosas tienen que estar en la app antes del congelamiento de código, 15 minutos antes del final (`docs/rubrica.md`).
-Si alguna no llega, se saca de la diapositiva 4 y de la demo, y no se nombra.
+La voz con IA tiene que estar en la app antes del congelamiento de código, 15 minutos antes del final (`docs/rubrica.md`).
+Si no llega, se saca de la diapositiva 4 y de la demo, y no se nombra.
 
 **Falta la declaración de IA:** es una regla del evento (`docs/rubrica.md`), y en la versión 1 es la diapositiva 14. En la
 versión 2 se dice de palabra, al cerrar la diapositiva 5, o se suma la diapositiva.

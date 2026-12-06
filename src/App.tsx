@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Camera, ChartColumn, Handshake, ListChecks, Map as IconoMapa, Monitor, Volume2, VolumeX, WifiOff } from 'lucide-react';
 import { useIdioma } from './i18n';
+import { SelectorIdioma } from './componentes/SelectorIdioma';
 import { cn } from './lib/utils';
 import { Casera } from './pantallas/Casera';
 import { MisLotes } from './pantallas/MisLotes';
@@ -34,7 +35,7 @@ function leerRuta(): Ruta {
 }
 
 export function App() {
-  const { t, cambiar } = useIdioma();
+  const { t } = useIdioma();
   const [ruta, setRuta] = useState<Ruta>(leerRuta);
   const [hash, setHash] = useState(location.hash);
   const [enLinea, setEnLinea] = useState(navigator.onLine);
@@ -112,15 +113,13 @@ export function App() {
               setVoz(!voz);
             }}
             className="grid size-12 place-items-center rounded-full text-tinta/80 active:bg-tinta/5"
-            aria-label={voz ? 'Silenciar la voz' : 'Activar la voz'}
+            aria-label={voz ? t.silenciarVoz : t.activarVoz}
             aria-pressed={voz}
           >
             {voz ? <Volume2 className="size-6" /> : <VolumeX className="size-6" />}
           </button>
-          <button onClick={cambiar} aria-label={t.idiomaLargo} className="grid size-12 place-items-center rounded-full text-sm font-bold text-tinta/80 active:bg-tinta/5">
-            {t.idioma}
-          </button>
-          <a href="#/escenario" className="grid size-12 place-items-center rounded-full text-tinta/70 active:bg-tinta/5" aria-label="Pantalla del escenario">
+          <SelectorIdioma />
+          <a href="#/escenario" className="grid size-12 place-items-center rounded-full text-tinta/70 active:bg-tinta/5" aria-label={t.pantallaEscenario}>
             <Monitor className="size-5" />
           </a>
         </div>

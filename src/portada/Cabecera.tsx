@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useSesion } from '@/datos/sesion';
+import { SelectorIdioma } from '@/componentes/SelectorIdioma';
+import { useIdioma } from '@/i18n';
+import { usePortada } from './textos';
 
 /** El símbolo: un garabato hecho de un solo trazo. Viene de la plantilla Margen. */
 export function Simbolo({ className }: { className?: string }) {
@@ -25,8 +28,9 @@ export function Simbolo({ className }: { className?: string }) {
  * entra (desde 1024 px) y en lo angosto queda el símbolo solo, para que entren el botón y el menú.
  */
 export function Logo({ enCapsula = false, nombreSiempre = false }: { enCapsula?: boolean; nombreSiempre?: boolean }) {
+  const tx = usePortada().cabecera;
   return (
-    <a href="#" className="flex min-h-11 min-w-11 items-center gap-2 text-tinta" aria-label="Rescate del Abasto, inicio">
+    <a href="#" className="flex min-h-11 min-w-11 items-center gap-2 text-tinta" aria-label={tx.inicio}>
       <Simbolo />
       <span
         className={cn(
@@ -45,13 +49,16 @@ export function Logo({ enCapsula = false, nombreSiempre = false }: { enCapsula?:
   );
 }
 
-/** Los enlaces llevan a las secciones de la portada; se cambian junto con ella (y con `secciones.ts`). */
-const ENLACES: [string, string][] = [
-  ['La demo', '#video'],
-  ['El recorrido', '#como-funciona'],
-  ['A dónde va', '#a-donde-va'],
-  ['Preguntas', '#preguntas'],
-];
+/**
+ * Los enlaces llevan a las secciones de la portada; se cambian junto con ella (y con `secciones.ts`).
+ * Sus nombres, en `textos`, `cabecera.enlaces`.
+ */
+const ENLACES = [
+  ['demo', '#video'],
+  ['recorrido', '#como-funciona'],
+  ['aDondeVa', '#a-donde-va'],
+  ['preguntas', '#preguntas'],
+] as const;
 
 /**
  * El encabezado. Arriba ocupa todo el ancho y no tiene fondo; al bajar se
@@ -64,8 +71,10 @@ const ENLACES: [string, string][] = [
  * compite con las dos puertas de la entrada, que son las acciones principales.
  */
 export function Cabecera() {
+  const tx = usePortada().cabecera;
+  const idiomaRotulo = useIdioma().t.elegirIdioma;
   const { sesion } = useSesion();
-  const entrar = sesion ? 'Mis ofertas' : 'Entrar';
+  const entrar = sesion ? tx.misOfertas : tx.entrar;
   const [flota, setFlota] = useState(false);
   const [abierto, setAbierto] = useState(false);
 
@@ -88,26 +97,28 @@ export function Cabecera() {
       >
         <Logo enCapsula={flota} />
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Principal">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label={tx.principal}>
           {ENLACES.map(([e, destino]) => (
             <a key={e} href={destino} className="flex min-h-11 items-center rounded-full px-3 text-[15px] text-tinta/80 transition-colors hover:bg-tinta/5 hover:text-tinta">
-              {e}
+              {tx.enlaces[e]}
             </a>
           ))}
         </nav>
 
         <div className="flex items-center gap-2">
+          {/* El idioma, en lo ancho: en lo angosto va en el menú, para que entren el botón y el menú. */}
+          <SelectorIdioma className="hidden text-[15px] font-medium text-tinta/80 hover:bg-tinta/5 hover:text-tinta sm:grid" />
           <a href="#/convenio" className="hidden min-h-11 items-center rounded-full px-3 text-[15px] font-medium whitespace-nowrap text-tinta transition-colors hover:bg-tinta/5 sm:flex">
             {entrar}
           </a>
           <a href="#/" className="boton-vivo flex min-h-11 items-center rounded-full bg-boton-suave px-4 text-[15px] font-medium whitespace-nowrap text-tinta">
-            Probar la app
+            {tx.probarApp}
           </a>
           <button
             type="button"
             className="grid size-11 place-items-center rounded-full hover:bg-tinta/5 lg:hidden"
             aria-expanded={abierto}
-            aria-label={abierto ? 'Cerrar el menú' : 'Abrir el menú'}
+            aria-label={abierto ? tx.cerrarMenu : tx.abrirMenu}
             onClick={() => setAbierto((a) => !a)}
           >
             {abierto ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -116,10 +127,10 @@ export function Cabecera() {
       </div>
 
       {abierto ? (
-        <nav className="absolute top-full right-3 left-3 mt-2 rounded-3xl bg-hoja p-2 shadow-[var(--sombra-flotante)] lg:hidden" aria-label="Principal">
+        <nav className="absolute top-full right-3 left-3 mt-2 rounded-3xl bg-hoja p-2 shadow-[var(--sombra-flotante)] lg:hidden" aria-label={tx.principal}>
           {ENLACES.map(([e, destino]) => (
             <a key={e} href={destino} className="flex min-h-12 items-center rounded-2xl px-4 text-base hover:bg-tinta/5" onClick={() => setAbierto(false)}>
-              {e}
+              {tx.enlaces[e]}
             </a>
           ))}
           {/* «Entrar» no entra en la barra del celular: va acá, separado de las secciones. */}
@@ -130,6 +141,11 @@ export function Cabecera() {
           >
             {entrar}
           </a>
+          {/* El idioma, en lo angosto: aquí, al final del menú. */}
+          <div className="mt-1 flex min-h-12 items-center justify-between gap-3 rounded-2xl border-t border-tinta/10 pr-1 pl-4">
+            <span className="text-base text-tinta/80">{idiomaRotulo}</span>
+            <SelectorIdioma className="text-base text-tinta hover:bg-tinta/5" />
+          </div>
         </nav>
       ) : null}
     </header>

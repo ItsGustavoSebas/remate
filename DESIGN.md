@@ -386,6 +386,9 @@ En `src/componentes/`:
 
 - **`Hoja`**: una hoja que sube desde abajo, al alcance del pulgar.
 - **`BotonVoz`**: el micrófono flotante. Muestra lo que entendió.
+- **`SelectorIdioma`**: la sigla del idioma actual («QU») abre una `Hoja` con los cinco idiomas (castellano,
+  quechua, aymara, guaraní e inglés), cada uno nombrado en su propia lengua. Va en la cabecera de la app, en el
+  escenario y en la portada. Abajo dice que las tres lenguas originarias están por revisar con hablantes.
 - **`FotoMarcada`**: la foto con un aro por fruta. El color dice el estado, el aro doble es
   moho, la línea cortada es «revisar» y la cruz es daño.
 - **`Recomendacion`**: a quién le sirve el lote, con su porqué, la cascada y lo que las reglas

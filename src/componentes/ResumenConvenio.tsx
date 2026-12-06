@@ -1,5 +1,5 @@
 import { Clock, FlaskConical, MapPin, TimerOff } from 'lucide-react';
-import { useIdioma } from '@/i18n';
+import { localeDe, useIdioma } from '@/i18n';
 import { bs, cn, kg } from '@/lib/utils';
 import type { Lote, Producto } from '@/tipos';
 import { pagoLote, type Convenio } from '@/destino/convenios';
@@ -59,7 +59,7 @@ export function ResumenConvenio({ lotes, yo, ahora, ventana }: { lotes: Lote[]; 
   }
   const pico = [...horas].sort((a, b) => b[1] - a[1])[0]?.[0];
 
-  const dia = (ms: number) => new Date(ms).toLocaleDateString(idioma === 'es' ? 'es-BO' : 'en-US', { weekday: 'short' }).replace('.', '');
+  const dia = (ms: number) => new Date(ms).toLocaleDateString(localeDe(idioma), { weekday: 'short' }).replace('.', '');
 
   if (recibidos.length === 0) return <p className="tarjeta p-6 text-center text-tinta/70">{t.sinResumen}</p>;
 

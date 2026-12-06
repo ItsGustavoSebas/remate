@@ -38,7 +38,7 @@ export function BotonVoz({ alOrdenar, alto }: { alOrdenar: (o: Orden) => boolean
       (error) => {
         setOyendo(false);
         if (error && error !== 'no-speech' && error !== 'aborted')
-          setDicho(idioma === 'es' ? 'No pudimos escucharte. Usa los botones.' : 'We could not hear you. Use the buttons.');
+          setDicho(t.noTeOimos);
       },
     );
   };

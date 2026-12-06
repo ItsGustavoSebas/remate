@@ -505,22 +505,18 @@ function Leyenda({ etapas, defectos }: { etapas: Record<Etapa, number>; defectos
 }
 
 function Comparacion({ res, frutas }: { res: Resultado; frutas: Fruta[] }) {
-  const { t, idioma } = useIdioma();
+  const { t } = useIdioma();
   const iguales = frutas.filter((f) => f.etapa === f.etapaRegla).length;
   if (res.metodo === 'regla')
     return (
       <p className="text-xs text-tinta/65">
-        {idioma === 'es'
-          ? `Clasificado con la regla de color en ${res.ms} ms, sin internet. La red propia se activa al cargar su modelo.`
-          : `Classified with the color rule in ${res.ms} ms, offline. Our network turns on once its model is loaded.`}
+        {t.clasificadoRegla(res.ms)}
       </p>
     );
   return (
     <p className="text-xs text-tinta/65">
       {t.red} · {res.ms} ms ·{' '}
-      {idioma === 'es'
-        ? `la ${t.comparacion.toLowerCase()} coincide en ${iguales} de ${frutas.length}`
-        : `the color rule agrees on ${iguales} of ${frutas.length}`}
+      {t.coincideRegla(iguales, frutas.length)}
     </p>
   );
 }
