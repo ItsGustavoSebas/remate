@@ -5,6 +5,14 @@ import { entrarConGoogle, entrarDePrueba, unirme } from '@/datos/sesion';
 import { cn } from '@/lib/utils';
 import { DibujoAbierto, Subrayado } from './AMano';
 import { OPCION } from './Ficha';
+import { Trama } from '@/portada/Trama';
+
+/** La trama de la portada detrás, suave y solo en la PC, como en las demás pantallas de la casera y el convenio. */
+function Fondo() {
+  return (
+    <Trama className="top-0 left-1/2 -z-10 hidden h-[560px] w-screen -translate-x-1/2 text-[var(--trama-suave)] [mask-image:linear-gradient(to_bottom,black_25%,transparent)] lg:block" />
+  );
+}
 
 /** Logo de Google para el botón de entrar (colores oficiales). */
 export function LogoGoogle() {
@@ -78,7 +86,8 @@ export function EntrarConvenio() {
   };
 
   return (
-    <section className="mx-auto flex w-full max-w-[34rem] flex-col items-center px-4 pt-6 text-center sm:pt-12">
+    <section className="relative isolate mx-auto flex w-full max-w-[34rem] flex-col items-center px-4 pt-6 text-center sm:pt-12">
+      <Fondo />
       <DibujoAbierto entrada={0} nombre="recibe-cajas" acento="var(--recibe)" className="w-[170px] -scale-x-100 sm:w-[210px]" />
       <div className="mt-6">
         <Titular partes={t.titularEntrarConvenio} />
@@ -118,13 +127,15 @@ export function UnirmeConvenio({ alTerminar }: { alTerminar?: () => void }) {
     else alTerminar?.();
   };
   return (
-    <section className="mx-auto grid w-full max-w-[1240px] grid-cols-1 gap-8 px-4 pt-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-16 lg:pt-10">
-      <div>
+    <section className="relative isolate mx-auto grid w-full max-w-[1240px] grid-cols-1 gap-8 px-4 pt-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-16 lg:pt-10">
+      <Fondo />
+      {/* El bloque mide lo que el titular: así el dibujo queda centrado debajo de él. */}
+      <div className="lg:w-fit">
         <Titular partes={t.titularUnirme} />
         <p className="mt-4 max-w-[40ch] text-lg text-tinta/80">{t.unirmeFrase}</p>
         {/* El dibujo de quien recibe, quieto (sin la caída de entrada, que pasaba por encima del texto), mirando a la
             derecha, hacia la lista. Solo en la PC. */}
-        <DibujoAbierto nombre="recibe-cajas" acento="var(--recibe)" className="mt-10 hidden w-[340px] lg:block" />
+        <DibujoAbierto nombre="recibe-cajas" acento="var(--recibe)" className="mx-auto mt-10 hidden w-[340px] lg:block" />
       </div>
       <div className="lg:pt-24">
         <div className="grid gap-2">
