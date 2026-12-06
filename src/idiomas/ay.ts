@@ -581,4 +581,6 @@ export const ay: Textos = {
   verOferta: (producto, puesto) => `Puesto ${puesto} ${producto} lote uñjaña`,
   estadoDominante: (etapa, pct) => `${pct} % ${etapa}`,
   tuCuenta: 'Cuentama',
+  cuentaPruebaLocal: "Yant'añ cuentampiw mantta, aka telefononkama",
+  modoPruebaAviso: "Yant'añ modo: katuqkta jan ukax janiw sta ukax aka telefononkiw qhipari. Caserax janiw yatkiti.",
 };

@@ -33,11 +33,11 @@ export function MarcoConvenio({
   children: ReactNode;
 }) {
   const { t } = useIdioma();
-  const { lista, sesion } = useSesion();
+  const { lista, dentro, pruebaLocal } = useSesion();
   const { actual, uniendo } = useConvenioActual();
   const [ajustes, setAjustes] = useState(false);
   // Las secciones, solo cuando ya hay a quién representar.
-  const adentro = (!conServidor || (lista && Boolean(sesion))) && Boolean(actual) && !uniendo;
+  const adentro = (!conServidor || (lista && dentro)) && Boolean(actual) && !uniendo;
   const secciones: { id: SeccionConvenio; texto: string; icono: string; href: string }[] = [
     { id: 'ofertas', texto: t.ofertas, icono: 'inbox', href: '#/convenio' },
     { id: 'recojo', texto: t.recojo, icono: 'map', href: '#/recojo' },
@@ -116,6 +116,14 @@ export function MarcoConvenio({
         </div>
       )}
 
+      {/* La cuenta de prueba local: que quede claro que sus respuestas no salen del teléfono. */}
+      {pruebaLocal && adentro && (
+        <div role="status" className="mx-auto mt-1 mb-2 flex w-[calc(100%-2rem)] max-w-[1240px] items-start gap-2.5 rounded-2xl bg-hoja/80 px-4 py-3 text-[15px] text-tinta ring-1 ring-tinta/15 sm:w-[calc(100%-3rem)]">
+          <DoodleIcon name="flask" size={20} className="mt-0.5 shrink-0" />
+          <span>{t.modoPruebaAviso}</span>
+        </div>
+      )}
+
       <main className={cn('flex-1', adentro && conBarra ? 'pb-28 lg:pb-16' : 'pb-8')}>{children}</main>
 
       {adentro && conBarra && (
@@ -152,7 +160,7 @@ export function MarcoConvenio({
  */
 function AjustesConvenio({ alCerrar }: { alCerrar: () => void }) {
   const { t, idioma, elegir } = useIdioma();
-  const { correo, prueba, sesion } = useSesion();
+  const { correo, prueba, pruebaLocal, dentro } = useSesion();
   const { disponibles, actual } = useConvenioActual();
   return (
     <Hoja titulo={t.tuConvenio} descripcion={t.tuConvenioDesc} alCerrar={alCerrar}>
@@ -174,7 +182,7 @@ function AjustesConvenio({ alCerrar }: { alCerrar: () => void }) {
         ))}
       </div>
       <p className="mt-2 text-[15px] text-tinta/70">({t.ejemplo})</p>
-      {conServidor && (
+      {conServidor && !pruebaLocal && (
         <button
           onClick={() => {
             setUniendo(true);
@@ -209,12 +217,12 @@ function AjustesConvenio({ alCerrar }: { alCerrar: () => void }) {
       </fieldset>
 
       <div className="mt-6 divide-y divide-tinta/10 border-t border-tinta/10">
-        {sesion && (
+        {dentro && (
           <div className="flex min-h-14 items-center gap-3 py-2">
             <DoodleIcon name="user" size={24} className="shrink-0" />
             <span className="min-w-0 flex-1 text-[17px]">
               {prueba ? (
-                t.cuentaPrueba
+                pruebaLocal ? t.cuentaPruebaLocal : t.cuentaPrueba
               ) : (
                 <>
                   {t.entrasteComo} <span className="font-semibold break-all">{correo}</span>

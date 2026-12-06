@@ -577,4 +577,6 @@ export const qu: Textos = {
   verOferta: (producto, puesto) => `${puesto} puestoq ${producto} quykusqanta qhaway`,
   estadoDominante: (etapa, pct) => `${pct} % ${etapa}`,
   tuCuenta: 'Cuentayki',
+  cuentaPruebaLocal: 'Pruebapaq cuentawan yaykurqanki, kay telefonopi',
+  modoPruebaAviso: 'Pruebapaq modo: chaskisqayki utaq mana nisqayki kay telefonollapi qhipakun. Caseramanqa mana chayanchu.',
 };

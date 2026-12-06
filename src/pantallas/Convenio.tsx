@@ -12,6 +12,7 @@ import { advertencias } from '@/destino/seguridad';
 import { situacion, type Situacion } from '@/destino/ordenador';
 import { conServidor, guardarLote, registrarRespuesta, useLotes, useOrdenador } from '@/datos/almacen';
 import { useSesion } from '@/datos/sesion';
+import { responderPrueba, useLotesConPrueba } from '@/datos/pruebaLocal';
 import { elegirConvenio, setUniendo, useConvenioActual } from '@/datos/convenioActual';
 import { useModoTarea } from '@/lib/tarea';
 import { Hoja } from '@/componentes/Hoja';
@@ -35,11 +36,12 @@ const SIN_DEFECTOS = Object.fromEntries(DEFECTOS.map((d) => [d, 0])) as Record<D
  */
 export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
   const { t } = useIdioma();
-  const lotes = useLotes();
+  const { lista, dentro, pruebaLocal } = useSesion();
+  // Con la cuenta de prueba local, sus respuestas (solo en este teléfono) van encima de los lotes de verdad.
+  const lotes = useLotesConPrueba(useLotes(), pruebaLocal);
   // Cada 5 s alcanza: no hay segundos que contar, solo ofertas que llegan o se van.
   const ahora = useAhora(5000);
   const { modelo } = useOrdenador(lotes, ahora);
-  const { lista, sesion } = useSesion();
   const { disponibles, actual: yo, uniendo } = useConvenioActual();
   const [rechazando, setRechazando] = useState<Lote | null>(null);
   const [elegida, setElegida] = useState<string | null>(null);
@@ -136,7 +138,7 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
     vista.current = { necesita: 'Cargando la sesión.' };
     return <p className="px-4 pt-16 text-center text-lg text-tinta/70">{t.cargando}</p>;
   }
-  if (conServidor && !sesion) {
+  if (conServidor && !dentro) {
     vista.current = { necesita: 'Entrar con Google o con la cuenta de prueba: quien responde por un convenio tiene que tocar el botón. El asistente no puede iniciar la sesión.' };
     return <EntrarConvenio />;
   }
@@ -162,7 +164,9 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
 
   const responder = async (l: Lote, acepta: boolean, motivo?: MotivoRechazo) => {
     setError(null);
-    if (conServidor) {
+    if (pruebaLocal) {
+      responderPrueba(l.id, { convenio: actual, acepta, en: Date.now(), ...(motivo ? { motivo } : {}) });
+    } else if (conServidor) {
       const e = await registrarRespuesta(l.id, { convenio: actual, acepta, ...(motivo ? { motivo } : {}) });
       if (e) return setError(e);
     } else {

@@ -575,4 +575,6 @@ export const gn: Textos = {
   verOferta: (producto, puesto) => `Emaë ${producto} lote puesto ${puesto} pegua`,
   estadoDominante: (etapa, pct) => `${pct} % ${etapa}`,
   tuCuenta: 'Nde cuenta',
+  cuentaPruebaLocal: 'Reike ñeaä cuenta ndive, kuae teléfono pe',
+  modoPruebaAviso: 'Ñeaä peguarä: mbae reipota térä mbaeti reipotavae opïta kuae teléfono pe. Casera pe mbaeti oo.',
 };

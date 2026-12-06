@@ -103,7 +103,7 @@ function Tarjeta({
 
 /** La tarjeta del convenio, según haya servidor y sesión: con sesión, a sus ofertas; sin ella, a Google. */
 function TarjetaConvenio() {
-  const { sesion, correo, prueba } = useSesion();
+  const { dentro, correo, prueba } = useSesion();
   const { t } = useIdioma();
   const [error, setError] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -116,7 +116,7 @@ function TarjetaConvenio() {
   if (!conServidor)
     return <Tarjeta lado="recibe" titulo={titulo} texto={texto} href="#/convenio" accion={<>{c.verOfertas} {flecha}</>} />;
 
-  if (sesion)
+  if (dentro)
     return (
       <Tarjeta
         lado="recibe"
@@ -177,8 +177,8 @@ function TarjetaConvenio() {
 
 export function Entrar() {
   const tx = usePortada();
-  const { sesion } = useSesion();
-  const conPrueba = conServidor && !sesion;
+  const { dentro } = useSesion();
+  const conPrueba = conServidor && !dentro;
   const e = tx.entrar;
   // Se llega desde la mitad de la portada: la vista empieza arriba.
   useEffect(() => {

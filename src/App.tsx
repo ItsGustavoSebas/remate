@@ -53,8 +53,8 @@ export function App() {
   const [ruta, setRuta] = useState<Ruta>(leerRuta);
   const [enLinea, setEnLinea] = useState(navigator.onLine);
   // Quien inició sesión es un convenio: solo ve lo suyo (ofertas y recojo), no la cámara de la casera.
-  const { sesion } = useSesion();
-  const modoConvenio = conServidor && Boolean(sesion);
+  const { dentro } = useSesion();
+  const modoConvenio = conServidor && dentro;
   const enTarea = useEnTarea();
 
   const rutaAnterior = useRef(ruta);

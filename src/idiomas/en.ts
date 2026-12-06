@@ -376,6 +376,8 @@ export const en: Textos = {
   verOferta: (producto, puesto) => `See the ${producto} offer from stall ${puesto}`,
   estadoDominante: (etapa, pct) => `${pct} % ${etapa}`,
   tuCuenta: 'Your account',
+  cuentaPruebaLocal: 'Signed in with the test account, on this phone',
+  modoPruebaAviso: 'Test mode: what you accept or decline stays on this phone. The vendor does not get it.',
   volver: 'Back',
   errorCuenta: (codigo) =>
     ({

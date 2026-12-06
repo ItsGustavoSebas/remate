@@ -368,7 +368,11 @@ quien recibe»). Antes de diseñar una, seguir los pasos de
   anónima de Supabase unida a los convenios de ejemplo que responden; acepta y rechaza de verdad. En «Entrar» va dentro de
   la tarjeta del convenio, como enlace debajo de «Entrar con Google» (la tarjeta entera sigue llevando a Google; en
   la PC, la de la casera guarda el mismo lugar abajo para que las dos píldoras queden parejas). Necesita «Allow anonymous sign-ins» prendido en
-  Supabase; si no, lo dice y deriva a Google. Con ella, la cuenta dice «Entraste con la cuenta de prueba».
+  Supabase. **Plan B**, si está apagado: la cuenta de prueba local (`pruebaLocal` en `sesion.ts` y
+  `src/datos/pruebaLocal.ts`): ve las ofertas de verdad, pero lo que acepta o rechaza queda solo en ese teléfono (no se
+  escribe en la base: a la casera no le llega y la cascada real no cambia). Una franja arriba lo dice («Modo prueba…»).
+  Cuando se prenda la anónima, el mismo botón entra con ella. Con cualquiera de las dos, la cuenta dice «Entraste con la
+  cuenta de prueba».
 
 **Las pantallas que ya existen** (`src/pantallas/`), todas en el mundo de la app:
 

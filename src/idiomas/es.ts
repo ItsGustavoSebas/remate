@@ -386,6 +386,8 @@ export const es = {
   verOferta: (producto: string, puesto: string) => `Ver la oferta de ${producto} del puesto ${puesto}`,
   estadoDominante: (etapa: string, pct: number) => `${pct} % ${etapa}`,
   tuCuenta: 'Tu cuenta',
+  cuentaPruebaLocal: 'Entraste con la cuenta de prueba, en este teléfono',
+  modoPruebaAviso: 'Modo prueba: lo que aceptes o rechaces queda en este teléfono. A la casera no le llega.',
   volver: 'Volver',
   errorCuenta: (codigo: string) =>
     ({
