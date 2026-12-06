@@ -210,6 +210,17 @@ export const gn: TextosPortada = {
     ejemplo: 'Convenio techaukarä, mbaeti romombeu ichupe.',
   },
 
+  entrar: {
+    volver: 'Ejeyi',
+    titular: ['¿Mbaeicha ', 'reike', '?'],
+    bajada: 'Eiporavo nde lado Abasto pe ha rogueraa ndeve jokuape.',
+    casera: 'Eike casera rami',
+    caseraTexto: 'Revende mercado pe ha opïta ndeve ïva. Cuenta mbaeti: nde puesto número año.',
+    sinCuenta: 'Eike cuenta mbaeti',
+    convenio: 'Eike convenio rami',
+    convenioTexto: 'Comedor, criadero térä compost. Reipïsï lote reta ha reecha mapa pe kiape puesto reo.',
+  },
+
   pie: {
     ejemplo: 'Pantalla, puesto, kilo ha convenio techaukarä, mbaeti romombeu ichupe.',
     dibujos: 'Ore dibujo ha',

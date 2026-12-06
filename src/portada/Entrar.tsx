@@ -7,6 +7,7 @@ import { conServidor } from '@/datos/almacen';
 import { entrarConGoogle, useSesion } from '@/datos/sesion';
 import { cn } from '@/lib/utils';
 import { Logo } from './Cabecera';
+import { usePortada } from './textos';
 import { Trama } from './Trama';
 
 /*
@@ -78,12 +79,14 @@ function TarjetaConvenio() {
   const { sesion, correo } = useSesion();
   const [error, setError] = useState(false);
   const [ocupado, setOcupado] = useState(false);
-  const titulo = 'Entrar como convenio';
-  const texto = 'Comedor, criadero o compost. Recibes las ofertas y ves en el mapa a qué puesto ir.';
+  const tx = usePortada();
+  const c = tx.cierre;
+  const titulo = tx.entrar.convenio;
+  const texto = tx.entrar.convenioTexto;
   const flecha = <ArrowUpRight className="size-5" />;
 
   if (!conServidor)
-    return <Tarjeta lado="recibe" titulo={titulo} texto={texto} href="#/convenio" accion={<>Ver las ofertas {flecha}</>} />;
+    return <Tarjeta lado="recibe" titulo={titulo} texto={texto} href="#/convenio" accion={<>{c.verOfertas} {flecha}</>} />;
 
   if (sesion)
     return (
@@ -94,10 +97,10 @@ function TarjetaConvenio() {
         href="#/convenio"
         nota={
           <span className="mt-3 block max-w-full truncate text-[15px] text-tinta/80">
-            Entraste como <span className="font-medium text-tinta">{correo}</span>
+            {c.entrasteComo} <span className="font-medium text-tinta">{correo}</span>
           </span>
         }
-        accion={<>Ver mis ofertas {flecha}</>}
+        accion={<>{c.verMisOfertas} {flecha}</>}
       />
     );
 
@@ -121,14 +124,14 @@ function TarjetaConvenio() {
         error ? (
           <span role="alert" className="mt-3 flex items-start gap-2 text-left text-[15px] text-tinta">
             <DoodleIcon name="warning" size={18} className="mt-0.5 shrink-0" />
-            No pudimos abrir Google. Revisa la señal y vuelve a intentar.
+            {c.errorGoogle}
           </span>
         ) : null
       }
       accion={
         <>
           <LogoGoogle />
-          {ocupado ? 'Abriendo Google…' : 'Entrar con Google'}
+          {ocupado ? c.abriendoGoogle : c.entrarGoogle}
         </>
       }
     />
@@ -136,6 +139,8 @@ function TarjetaConvenio() {
 }
 
 export function Entrar() {
+  const tx = usePortada();
+  const e = tx.entrar;
   // Se llega desde la mitad de la portada: la vista empieza arriba.
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -149,34 +154,36 @@ export function Entrar() {
         <Logo nombreSiempre />
         <a href="#" className="flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[15px] text-tinta/80 transition-colors hover:bg-tinta/5 hover:text-tinta">
           <ArrowLeft className="size-4" aria-hidden="true" />
-          Volver
+          {e.volver}
         </a>
       </header>
 
       <main className="mx-auto flex w-full max-w-[1000px] flex-1 flex-col px-4 pt-6 pb-10 sm:px-6 sm:pt-12">
         <div className="text-center">
           <h1 className="titular text-[clamp(2.4rem,6vw,4rem)]">
-            ¿Cómo <Subrayado>entras</Subrayado>?
+            {e.titular[0]}
+            <Subrayado>{e.titular[1]}</Subrayado>
+            {e.titular[2]}
           </h1>
-          <p className="mx-auto mt-4 max-w-[34ch] text-lg text-tinta/80">Elige tu lado del Abasto y te llevamos directo.</p>
+          <p className="mx-auto mt-4 max-w-[34ch] text-lg text-tinta/80">{e.bajada}</p>
         </div>
 
         <div className="mt-10 flex flex-col gap-4 sm:mt-14 sm:flex-row sm:gap-6">
           <Tarjeta
             lado="casera"
-            titulo="Entrar como casera"
-            texto="Vendes en el mercado y te sobró fruta. Sin cuenta: solo tu número de puesto."
+            titulo={e.casera}
+            texto={e.caseraTexto}
             href="#/"
             accion={
               <>
-                Entrar sin cuenta <ArrowUpRight className="size-5" />
+                {e.sinCuenta} <ArrowUpRight className="size-5" />
               </>
             }
           />
           <TarjetaConvenio />
         </div>
 
-        <p className="mt-6 text-center text-[15px] text-tinta/80">Convenios de ejemplo, sin contacto.</p>
+        <p className="mt-6 text-center text-[15px] text-tinta/80">{tx.cierre.ejemplo}</p>
       </main>
     </div>
   );

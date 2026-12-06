@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { DoodleIcon } from '@oreo-design/doodle-icons';
-import { useIdioma } from '@/i18n';
+import { textosDe, useIdioma } from '@/i18n';
 import { bs, cn, kg } from '@/lib/utils';
 import type { Destino, Lote } from '@/tipos';
 import { guardarLote, useLotes } from '@/datos/almacen';
@@ -117,8 +117,10 @@ export function MisLotes() {
     }
   };
   const documento = (l: Lote, s: Situacion) =>
-    pdf(l.id, async () => (await import('@/lib/pdf')).descargarDocumentoLote(l, s, t));
-  const reporte = () => pdf('dia', async () => (await import('@/lib/pdf')).descargarReporteDia(conSit, puesto, t, pagoDe));
+    // Los PDF van siempre en castellano: son un respaldo para el convenio y el municipio, y la letra del PDF
+    // no tiene las vocales nasales del guaraní.
+    pdf(l.id, async () => (await import('@/lib/pdf')).descargarDocumentoLote(l, s, textosDe('es')));
+  const reporte = () => pdf('dia', async () => (await import('@/lib/pdf')).descargarReporteDia(conSit, puesto, textosDe('es'), pagoDe));
 
   const fila = (c: ConSit, hijos?: ReactNode, oculto = false) => (
     <FilaLote key={c.l.id} {...c} armando={armando === c.l.id} oculto={oculto} alPdf={() => void documento(c.l, c.s)}>
