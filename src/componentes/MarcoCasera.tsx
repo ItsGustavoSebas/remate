@@ -188,12 +188,12 @@ function PuestoEnLinea() {
 
 /** El idioma, a la vista en la PC: dos botones, el elegido marcado. */
 /** El idioma: la sigla del actual («QU») abre la hoja con los cinco. */
-function Idioma() {
+export function Idioma() {
   return <SelectorIdioma className="min-h-11 min-w-11 bg-hoja/70 text-[15px] font-semibold text-tinta ring-1 ring-tinta/10 hover:bg-hoja" />;
 }
 
 /** Activar o silenciar la voz que lee el resumen. */
-function BotonVozGlobal() {
+export function BotonVozGlobal() {
   const { t } = useIdioma();
   const [voz, setVoz] = useState(vozActiva());
   // El asistente también puede prender o apagar la voz: el ícono lo sigue.

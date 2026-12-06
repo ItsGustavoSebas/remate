@@ -3,6 +3,8 @@ import { useIdioma } from '@/i18n';
 import { CONVENIOS } from '@/destino/convenios';
 import { entrarConGoogle, entrarDePrueba, unirme } from '@/datos/sesion';
 import { cn } from '@/lib/utils';
+import { DibujoAbierto, Subrayado } from './AMano';
+import { OPCION } from './Ficha';
 
 /** Logo de Google para el botón de entrar (colores oficiales). */
 export function LogoGoogle() {
@@ -18,7 +20,7 @@ export function LogoGoogle() {
 
 /**
  * La cuenta de prueba: entra sin Google, como los convenios de ejemplo. `className` viste el botón según dónde va
- * (en «Entrar», un enlace discreto debajo de las tarjetas; aquí, el botón claro).
+ * (en «Entrar», un enlace discreto debajo de las tarjetas; en la entrada del convenio, el botón secundario).
  */
 export function BotonPrueba({ className, volver }: { className?: string; volver?: string }) {
   const { t } = useIdioma();
@@ -45,7 +47,21 @@ export function BotonPrueba({ className, volver }: { className?: string; volver?
   );
 }
 
-/** Entrada de quien responde por un convenio: con Google o, para mirar, con la cuenta de prueba. */
+/** El titular de la entrada, con su palabra subrayada a mano. */
+function Titular({ partes }: { partes: readonly string[] }) {
+  return (
+    <h1 className="titular text-[clamp(2.4rem,5.5vw,3.8rem)] leading-[1.04] font-semibold tracking-[-0.025em]">
+      {partes[0]}
+      <Subrayado>{partes[1]}</Subrayado>
+      {partes[2]}
+    </h1>
+  );
+}
+
+/**
+ * La entrada de quien responde por un convenio, en el mundo de la portada: el dibujo de quien recibe, el titular,
+ * por qué hace falta entrar, «Entrar con Google» y, para mirar, la cuenta de prueba.
+ */
 export function EntrarConvenio() {
   const { t } = useIdioma();
   const [error, setError] = useState<string | null>(null);
@@ -62,29 +78,33 @@ export function EntrarConvenio() {
   };
 
   return (
-    <section className="tarjeta space-y-4 p-5">
-      <div>
-        <h2 className="text-xl font-extrabold">{t.entrarTitulo}</h2>
-        <p className="mt-1 text-sm text-tinta/70">{t.entrarFrase}</p>
+    <section className="mx-auto flex w-full max-w-[34rem] flex-col items-center px-4 pt-6 text-center sm:pt-12">
+      <DibujoAbierto entrada={0} nombre="recibe-cajas" acento="var(--recibe)" className="w-[170px] -scale-x-100 sm:w-[210px]" />
+      <div className="mt-6">
+        <Titular partes={t.titularEntrarConvenio} />
       </div>
-      <button className="boton-claro w-full" disabled={ocupado} onClick={() => void google()}>
-        <LogoGoogle />
+      <p className="mt-4 max-w-[40ch] text-lg text-tinta/80">{t.entrarFrase}</p>
+      <button className="boton-vivo boton-principal mt-8 w-full sm:w-auto sm:px-10" disabled={ocupado} aria-busy={ocupado} onClick={() => void google()}>
+        <span className="grid size-7 place-items-center rounded-full bg-hoja">
+          <LogoGoogle />
+        </span>
         {t.conGoogle}
       </button>
-      <div className="border-t border-regla pt-4">
-        <p className="mb-2 text-sm text-tinta/70">{t.pruebaNota}</p>
-        <BotonPrueba className="boton-claro w-full" />
-      </div>
       {error && (
-        <p role="alert" className="text-sm font-semibold text-alerta">
+        <p role="alert" className="mt-3 text-[15px] font-semibold text-alerta">
           {t.errorCuenta(error)}
         </p>
       )}
+      <div className="mt-8 w-full border-t border-tinta/10 pt-6">
+        <p className="text-[17px] text-tinta/80">{t.pruebaNota}</p>
+        <BotonPrueba className="boton-vivo boton-secundario mt-4 w-full sm:w-auto sm:px-8" />
+      </div>
+      <p className="mt-6 text-[15px] text-tinta/70">({t.ejemplo})</p>
     </section>
   );
 }
 
-/** Con la cuenta ya creada: a qué convenio representa. */
+/** Con la cuenta ya creada: a qué convenio representa. Para la demo elige la persona; en el mercado, quien administra. */
 export function UnirmeConvenio({ alTerminar }: { alTerminar?: () => void }) {
   const { t } = useIdioma();
   const [error, setError] = useState<string | null>(null);
@@ -94,27 +114,25 @@ export function UnirmeConvenio({ alTerminar }: { alTerminar?: () => void }) {
     else alTerminar?.();
   };
   return (
-    <section className="tarjeta space-y-3 p-5">
-      <div>
-        <h2 className="text-xl font-extrabold">{t.quienRepresentas}</h2>
-        <p className="mt-1 text-sm text-tinta/70">{t.unirmeFrase}</p>
-      </div>
-      <div className="grid gap-2">
+    <section className="mx-auto w-full max-w-[40rem] px-4 pt-6 sm:pt-12">
+      <Titular partes={t.titularUnirme} />
+      <p className="mt-4 max-w-[46ch] text-lg text-tinta/80">{t.unirmeFrase}</p>
+      <div className="mt-8 grid gap-2">
         {CONVENIOS.map((c) => (
-          <button key={c.id} className="boton-claro justify-between text-left" onClick={() => void elegir(c.id)}>
+          <button key={c.id} className={cn(OPCION, 'justify-between')} onClick={() => void elegir(c.id)}>
             <span>{c.nombre}</span>
-            <span className="text-sm font-normal text-tinta/65">{t.destinos[c.destino]}</span>
+            <span className="text-[15px] font-normal text-tinta/70">{t.destinos[c.destino]}</span>
           </button>
         ))}
       </div>
-      <p className="text-xs text-tinta/60">({t.ejemplo})</p>
+      <p className="mt-3 text-[15px] text-tinta/70">({t.ejemplo})</p>
       {error && (
-        <p role="alert" className="text-sm font-semibold text-alerta">
+        <p role="alert" className="mt-3 text-[15px] font-semibold text-alerta">
           {t.errorCuenta(error)}
         </p>
       )}
       {alTerminar && (
-        <button className="boton-claro w-full" onClick={alTerminar}>
+        <button className="boton-vivo boton-secundario mt-6" onClick={alTerminar}>
           {t.volver}
         </button>
       )}

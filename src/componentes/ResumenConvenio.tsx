@@ -1,10 +1,14 @@
-import { Clock, FlaskConical, MapPin, TimerOff } from 'lucide-react';
+import { DoodleIcon } from '@oreo-design/doodle-icons';
 import { localeDe, useIdioma } from '@/i18n';
 import { bs, cn, kg } from '@/lib/utils';
 import type { Lote, Producto } from '@/tipos';
 import { pagoLote, type Convenio } from '@/destino/convenios';
 import { situacion } from '@/destino/ordenador';
 import { hayDemo, useHistorial } from '@/datos/almacen';
+import { Bloque, PANEL_RECIBE } from './Ficha';
+
+/** Las barras, en nogal (la rampa de madera del tablero de la casera); hoy, en tinta. */
+const NOGAL = '#5a3a22';
 
 const DIA = 24 * 3600_000;
 
@@ -61,94 +65,103 @@ export function ResumenConvenio({ lotes, yo, ahora, ventana }: { lotes: Lote[]; 
 
   const dia = (ms: number) => new Date(ms).toLocaleDateString(localeDe(idioma), { weekday: 'short' }).replace('.', '');
 
-  if (recibidos.length === 0) return <p className="tarjeta p-6 text-center text-tinta/70">{t.sinResumen}</p>;
+  if (recibidos.length === 0)
+    return (
+      <div className="flex flex-col items-center px-4 py-8 text-center lg:py-14">
+        <img src="/doodles/recibe-cajas.svg" alt="" width={220} height={220} className="w-[180px] -scale-x-100 lg:w-[220px]" />
+        <p className="mt-6 max-w-[34ch] text-[1.3rem] leading-snug font-semibold tracking-[-0.02em]">{t.sinResumen}</p>
+      </div>
+    );
+
+  const nota = (icono: string, texto: string) => (
+    <li className="flex items-start gap-2.5">
+      <DoodleIcon name={icono} size={20} className="mt-0.5 shrink-0" />
+      {texto}
+    </li>
+  );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {hayDemo(semana.map(({ l }) => l)) && (
-        <p className="flex items-center gap-1.5 text-sm font-semibold text-accion">
-          <FlaskConical className="size-4" aria-hidden />
+        <p className="flex items-center gap-2 text-[15px] font-semibold text-tinta/80">
+          <DoodleIcon name="flask" size={20} className="shrink-0" />
           {t.datosDemo}
         </p>
       )}
 
-      <section className="tarjeta p-4">
-        <div className={cn('grid divide-x divide-regla', paga ? 'grid-cols-2' : 'grid-cols-1')}>
-          <div className="pr-4">
-            <p className="font-titular text-4xl font-extrabold tabular-nums">{Math.round(kilos).toLocaleString('es-BO')}</p>
-            <p className="text-sm font-semibold text-tinta/70">
-              {t.recibidos} · {t.lotesRecibidos(recibidos.length)}
-            </p>
-          </div>
-          {paga && (
-            <div className="pl-4">
-              <p className="font-titular text-4xl font-extrabold tabular-nums">{bs(pagado).replace('Bs ', '')}</p>
-              <p className="text-sm font-semibold text-tinta/70">{t.pagaste}</p>
-            </div>
-          )}
-        </div>
-        <p className="mt-3 text-sm text-tinta/75">{t.aceptaste(recibidos.length, tocados.length)}</p>
-      </section>
-
-      <section className="tarjeta p-4">
-        <h2 className="text-lg font-extrabold">{t.porDia}</h2>
-        <div className="mt-3 flex h-32 items-end gap-2" role="img" aria-label={dias.map((d) => `${dia(d.ini)}: ${kg(d.kg)}`).join(', ')}>
-          {dias.map((d, i) => (
-            <div key={d.ini} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-              <span className="text-[11px] font-semibold tabular-nums text-tinta/70">{d.kg ? Math.round(d.kg) : ''}</span>
-              <div className={cn('w-full rounded-t-lg', i === 6 ? 'bg-accion' : 'bg-tinta/70')} style={{ height: `${Math.max(d.kg ? 6 : 2, (d.kg / maxDia) * 100)}%` }} />
-              <span className={cn('text-xs capitalize', i === 6 ? 'font-bold' : 'text-tinta/70')}>{dia(d.ini)}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="tarjeta p-4">
-        <h2 className="text-lg font-extrabold">{t.porProducto}</h2>
-        <ul className="mt-3 space-y-3">
-          {productos.map(([p, k]) => (
-            <li key={p}>
-              <div className="flex justify-between text-sm font-semibold">
-                <span className="capitalize">{t.producto(p)}</span>
-                <span className="tabular-nums">{kg(k)}</span>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-8">
+        <div className="space-y-6">
+          {/* Lo grande: los kilos que recibió y lo que dejó a las caseras. */}
+          <section className={PANEL_RECIBE} aria-label={t.recibidos}>
+            <div className={cn('grid gap-5', paga && 'grid-cols-2')}>
+              <div>
+                <p className="text-[clamp(2.6rem,5vw,3.4rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums">{Math.round(kilos).toLocaleString('es-BO')}</p>
+                <p className="mt-2 text-[15px] text-tinta/80">
+                  {t.recibidos} · {t.lotesRecibidos(recibidos.length)}
+                </p>
               </div>
-              <div className="mt-1 h-3 rounded-full bg-tinta/10">
-                <div className="h-3 rounded-full bg-tinta" style={{ width: `${(k / maxProducto) * 100}%` }} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+              {paga && (
+                <div>
+                  <p className="text-[clamp(2.6rem,5vw,3.4rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums">{bs(pagado).replace('Bs ', '')}</p>
+                  <p className="mt-2 text-[15px] text-tinta/80">{t.pagaste}</p>
+                </div>
+              )}
+            </div>
+            <ul className="mt-5 space-y-2 border-t border-tinta/25 pt-4 text-[17px] text-tinta/80">
+              {nota('check', t.aceptaste(recibidos.length, tocados.length))}
+              {pico !== undefined && nota('bell', t.horaOfertas(pico))}
+              {sinContestar > 0 && nota('warning', t.sinContestar(sinContestar))}
+            </ul>
+          </section>
 
-      <section className="tarjeta p-4">
-        <h2 className="text-lg font-extrabold">{t.puestosFrecuentes}</h2>
-        <ol className="mt-2 divide-y divide-regla">
-          {puestos.map(([puesto, k]) => (
-            <li key={puesto} className="flex items-center justify-between py-2 text-sm">
-              <span className="flex items-center gap-1.5 font-semibold">
-                <MapPin className="size-4 text-accion" aria-hidden />
-                {t.puesto} {puesto}
-              </span>
-              <span className="tabular-nums">{kg(k)}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+          <Bloque id="semana-puestos" titulo={t.puestosFrecuentes}>
+            <ol>
+              {puestos.map(([puesto, k]) => (
+                <li key={puesto} className="flex min-h-12 items-center justify-between border-t border-tinta/10 py-2 text-[17px] first:border-t-0">
+                  <span className="flex items-center gap-2 font-semibold">
+                    <DoodleIcon name="map-pin" size={20} className="shrink-0" />
+                    {t.puesto} {puesto}
+                  </span>
+                  <span className="tabular-nums">{kg(k)}</span>
+                </li>
+              ))}
+            </ol>
+          </Bloque>
+        </div>
 
-      <ul className="space-y-2 text-sm text-tinta/80">
-        {pico !== undefined && (
-          <li className="flex items-start gap-2">
-            <Clock className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {t.horaOfertas(pico)}
-          </li>
-        )}
-        {sinContestar > 0 && (
-          <li className="flex items-start gap-2">
-            <TimerOff className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {t.sinContestar(sinContestar)}
-          </li>
-        )}
-      </ul>
+        <div className="space-y-6">
+          <Bloque id="semana-dias" titulo={t.porDia}>
+            <div className="mt-3 flex h-44 items-end gap-2 sm:gap-3" role="img" aria-label={dias.map((d) => `${dia(d.ini)}: ${kg(d.kg)}`).join(', ')}>
+              {dias.map((d, i) => (
+                <div key={d.ini} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
+                  <span className="text-[13px] font-semibold text-tinta/80 tabular-nums">{d.kg ? Math.round(d.kg) : ''}</span>
+                  <div
+                    className="w-full max-w-12 rounded-t-[4px]"
+                    style={{ height: `${Math.max(d.kg ? 4 : 1, (d.kg / maxDia) * 100)}%`, background: i === 6 ? 'var(--tinta)' : NOGAL, opacity: d.kg ? 1 : 0.25 }}
+                  />
+                  <span className={cn('text-[13px] capitalize', i === 6 ? 'font-semibold' : 'text-tinta/70')}>{dia(d.ini)}</span>
+                </div>
+              ))}
+            </div>
+          </Bloque>
+
+          <Bloque id="semana-productos" titulo={t.porProducto}>
+            <ul className="space-y-3 pt-2">
+              {productos.map(([p, k]) => (
+                <li key={p}>
+                  <div className="flex justify-between text-[17px]">
+                    <span className="font-semibold capitalize">{t.producto(p)}</span>
+                    <span className="tabular-nums">{kg(k)}</span>
+                  </div>
+                  <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-tinta/[0.07]">
+                    <div className="h-full rounded-full" style={{ width: `${(k / maxProducto) * 100}%`, background: NOGAL }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Bloque>
+        </div>
+      </div>
     </div>
   );
 }

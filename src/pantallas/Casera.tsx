@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AlertTriangle, ArrowUpRight, Ban, Check, ChevronDown, ChevronRight, Loader2, Minus, Plus } from 'lucide-react';
+import { ArrowUpRight, Ban, Check, ChevronDown, ChevronRight, Loader2, Minus, Plus } from 'lucide-react';
 import { useIdioma } from '@/i18n';
 import { bs, cn, kg } from '@/lib/utils';
 import type { Analisis, CausaDescarte, Defecto, Etapa, Fruta, Lote, Producto } from '@/tipos';
@@ -15,6 +15,7 @@ import { opciones, puedeElegir, rutaDe, situacion } from '@/destino/ordenador';
 import { aptitud, leerModeloAptitud } from '@/destino/aptitud';
 import { Recomendacion } from '@/componentes/Recomendacion';
 import { FotoMarcada, COLOR_ETAPA, COLOR_MOHO } from '@/componentes/FotoMarcada';
+import { Aviso, Bloque, EstadoCaja, OPCION, OPCION_ELEGIDA, PANEL_CASERA } from '@/componentes/Ficha';
 import { Hoja } from '@/componentes/Hoja';
 import { PasosLote } from '@/componentes/PasosLote';
 import { DoodleIcon } from '@oreo-design/doodle-icons';
@@ -847,11 +848,6 @@ export function Casera() {
 
 /* ---- Piezas ------------------------------------------------------------- */
 
-/** Una opción de una hoja (etapa, producto, motivo): clara, con borde fino; la elegida, en paja con borde en tinta. */
-const OPCION =
-  'flex min-h-14 w-full items-center gap-3 rounded-2xl bg-hoja px-4 text-left text-[17px] font-semibold ring-1 ring-tinta/15 transition-[box-shadow,background-color] hover:ring-tinta/40';
-const OPCION_ELEGIDA = 'bg-[color-mix(in_oklab,var(--casera)_55%,var(--hoja))] ring-2 ring-tinta hover:ring-tinta';
-
 /** La primera vez: el número de puesto. Con el dibujo de la casera y una palabra subrayada a mano. */
 function ElegirPuesto({ alGuardar }: { alGuardar: (p: string) => void }) {
   const { t } = useIdioma();
@@ -1055,15 +1051,6 @@ function PasosAnalisis({ enCurso }: { enCurso: EnCurso }) {
   );
 }
 
-function Aviso({ texto }: { texto: string }) {
-  return (
-    <p role="alert" className="flex items-start gap-2.5 rounded-2xl bg-alerta-suave px-4 py-3 text-[17px] font-semibold text-alerta ring-1 ring-alerta/15">
-      <AlertTriangle className="mt-1 size-5 shrink-0" aria-hidden />
-      {texto}
-    </p>
-  );
-}
-
 /**
  * En qué va el lote, en vivo: la línea Avisado → Aceptado → Recogido, quién lo tiene ahora y cuánto le falta
  * para responder, y a quién pasa si no responde. Se mira la situación cada segundo (la cuenta corre).
@@ -1152,90 +1139,6 @@ function ResumenLote({ lote }: { lote: Lote }) {
         </dl>
       </div>
     </section>
-  );
-}
-
-/**
- * Los paneles de la ficha, como los bloques de «Las dos historias» de la portada: tintados con el tono de cada
- * lado, un borde fino y la sombra flotante de la cápsula: hojas sobre el kraft, no tarjetas blancas. Lo que vimos en la caja, en el de la casera
- * (paja); a quién le sirve, en el de quien recibe (madera tostada).
- */
-const PANEL_CASERA = 'rounded-[28px] bg-[color-mix(in_oklab,var(--casera)_50%,var(--crema))] p-5 shadow-[var(--sombra-flotante)] ring-1 ring-tinta/10 sm:p-7';
-
-/** Un bloque de la ficha: el título con un dato al costado y una raya fina, precisa, debajo. */
-function Bloque({ id, titulo, meta, children }: { id: string; titulo: string; meta?: ReactNode; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className={PANEL_CASERA}>
-      <div className="mb-2 flex items-baseline justify-between gap-4 border-b border-tinta/25 pb-3">
-        <h2 id={id} className="text-[clamp(1.5rem,2.6vw,1.9rem)] font-semibold tracking-[-0.025em]">
-          {titulo}
-        </h2>
-        {meta && <span className="shrink-0 text-[15px] text-tinta/70 tabular-nums">{meta}</span>}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-/**
- * El estado de la caja como una tabla de distribución: cada etapa con su barra, cuántas frutas y qué parte
- * del total; debajo, los defectos. Las que están en cero también (más claras): «0 pasadas» es un dato. Los
- * colores de las etapas solo viven acá, en el análisis.
- */
-function EstadoCaja({ etapas, defectos }: { etapas: Record<Etapa, number>; defectos: Record<Defecto, number> }) {
-  const { t } = useIdioma();
-  const total = etapas.verde + etapas.punto + etapas.madura + etapas.pasada;
-  const conDefecto = DEFECTOS.filter((d) => defectos[d] > 0);
-  const fila = 'grid grid-cols-[7.5rem_minmax(0,1fr)_2.5rem_3.25rem] items-center gap-x-3 sm:grid-cols-[9rem_minmax(0,1fr)_3rem_3.5rem]';
-  return (
-    <Bloque id="titulo-estado" titulo={t.estadoCaja} meta={t.frutas(total)}>
-      <div role="table" aria-label={t.estadoCaja} className="text-[17px] tabular-nums">
-        <div role="row" className={cn(fila, 'py-2 text-[15px] text-tinta/70')}>
-          <span role="columnheader">{t.etapaCol}</span>
-          <span role="columnheader" aria-hidden />
-          <span role="columnheader" className="text-right">
-            {t.frutasCol}
-          </span>
-          <span role="columnheader" className="text-right">
-            %
-          </span>
-        </div>
-        {ETAPAS.map((e) => {
-          const parte = total ? Math.round((etapas[e] / total) * 100) : 0;
-          return (
-            <div key={e} role="row" className={cn(fila, 'border-t border-tinta/10 py-2.5', !etapas[e] && 'text-tinta/70')}>
-              <span role="cell" className="flex items-center gap-2">
-                <span className={cn('size-4 shrink-0 rounded-full border-[3px]', !etapas[e] && 'opacity-50')} style={{ borderColor: COLOR_ETAPA[e] }} aria-hidden />
-                {t.etapa[e]}
-              </span>
-              <span role="cell" className="h-2 overflow-hidden rounded-full bg-tinta/[0.07]" aria-hidden>
-                <span className="block h-full rounded-full" style={{ width: `${parte}%`, background: COLOR_ETAPA[e] }} />
-              </span>
-              <span role="cell" className={cn('text-right', etapas[e] && 'font-semibold')}>
-                {etapas[e]}
-              </span>
-              <span role="cell" className="text-right">
-                {parte} %
-              </span>
-            </div>
-          );
-        })}
-        <div className="flex items-baseline gap-x-5 border-t border-tinta/25 pt-3">
-          <span className="w-[7.5rem] shrink-0 font-semibold sm:w-[9rem]">{t.defectos}</span>
-          {conDefecto.length ? (
-            <span className="flex flex-wrap gap-x-4 gap-y-1 font-semibold text-alerta">
-              {conDefecto.map((d) => (
-                <span key={d}>
-                  {t.defecto[d]} · {defectos[d]}
-                </span>
-              ))}
-            </span>
-          ) : (
-            <span className="text-tinta/80">{t.ningunDefecto}</span>
-          )}
-        </div>
-      </div>
-    </Bloque>
   );
 }
 

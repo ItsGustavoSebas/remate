@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { cn } from '@/lib/utils';
 import type { Map as MapaML, Marker } from 'maplibre-gl';
 import { useIdioma } from '@/i18n';
 import { kg } from '@/lib/utils';
@@ -29,7 +30,7 @@ function pin(texto: string, tipo: Punto['tipo']) {
 }
 
 /** Mapa del recojo: el mercado en 3D y un pin por puesto, con el número de puesto encima. */
-export function MapaRecojo({ puntos, alto = 'h-80 sm:h-96' }: { puntos: Punto[]; alto?: string }) {
+export function MapaRecojo({ puntos, alto = 'h-80 sm:h-96', className }: { puntos: Punto[]; alto?: string; className?: string }) {
   const { t } = useIdioma();
   const caja = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaML | null>(null);
@@ -108,7 +109,7 @@ export function MapaRecojo({ puntos, alto = 'h-80 sm:h-96' }: { puntos: Punto[];
   if (error) return <p className="rounded-2xl bg-tinta/5 p-4 text-sm text-tinta/70">{t.mapaSinConexion}</p>;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-regla bg-[#e8e0d2]">
+    <div className={cn('relative overflow-hidden rounded-2xl border border-regla bg-[#e8e0d2]', className)}>
       <div ref={caja} className={`${alto} w-full`} role="region" aria-label={t.mapaRecojo} />
       <div className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1.5 text-xs font-semibold">
         <span className="flex items-center gap-1 rounded-full bg-hoja/95 px-2 py-1 shadow-sm">

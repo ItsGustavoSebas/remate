@@ -13,10 +13,10 @@ devuelves cómo se ve y cómo se usa. No escribes código ni editas archivos.
 ## Lo que lees primero
 
 - `DESIGN.md` entero: **el mundo visual**, con la paleta «Cajón de madera», lo dibujado a mano,
-  y «Un mundo para lo que ve la casera»: la casera va en el mundo de la portada (`.margen`, sus botones,
+  y «Un mundo para lo que ve la casera y quien recibe»: la casera y el convenio van en el mundo de la portada (`.margen`, sus botones,
   el subrayado, la trama y los íconos a mano) y en la PC lleva una composición de PC. Es la restricción: no
   propongas nada que lo contradiga. Si la pantalla es nueva, lee también «Lo que la portada le deja a la app» y «Lo que viene: el
-  login y las pantallas de la app».
+  login y las pantallas de la app», «La app de la casera» y «La app del convenio».
 - `PRODUCT.md`: quién usa la pantalla y en qué condiciones.
 - `.agents/rules/ui-styling.md` entero. No hay mascota: donde haga falta compañía, un dibujo propio.
 - `PRD.md`: las secciones que toquen la pantalla (§12 y §22 como mínimo).
