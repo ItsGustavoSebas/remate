@@ -328,3 +328,13 @@ Son reglas **duras**: la app no deja elegir un destino prohibido, aunque la case
 1. Si opera en Santa Cruz.
 2. Qué condiciones pide para recibir fruta fresca.
 3. Qué documento de entrega usa, dado que no hay una ley que proteja al donante.
+
+## Cómo quedó en la app (v0.3, 5-dic-2026)
+
+En `src/destino/seguridad.ts`:
+- **R3:** la cebolla no va a animales (motivo `cebolla`) y no figura en lo que reciben la lechería ni la lombricultura.
+- **R5:** la papa con verdeo o brotes no va a personas ni a animales (motivo `verdeo`).
+- **Plaga:** bichos o larvas bloquean a personas. Las normas Codex para frutas y hortalizas frescas piden, como requisito mínimo, que el producto esté «prácticamente libre de plagas» y de daño por plagas ([FAO, Codex](https://www.fao.org/4/a1389e/a1389e00.htm)). No encontramos una norma que lo prohíba para animales; queda permitido.
+- **Duda de la IA:** una unidad con moho, podredumbre o verdeo en duda bloquea personas y animales hasta que la casera la revise (motivo `revisar`).
+- **Papa a cerdos:** permitida si no está verdeada ni brotada (R5). Feedipedia (FAO) dice que puede darse cruda a cerdos, pero rinde mejor cocida; la papa cruda tiene inhibidores de proteasas que la cocción elimina (AHDB; SRUC). Por eso el criadero recibe la advertencia «mejor cocida y en trozos» (`cerdos-papa`).
+- **Papa a lombricultura:** permitida. La guía de vermicompostaje de NC State (2017), ya citada arriba, excluye cebolla, ajo y cítricos, pero no la papa.

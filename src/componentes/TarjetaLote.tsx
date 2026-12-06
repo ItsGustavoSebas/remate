@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useIdioma } from '@/i18n';
 import { bs, cn, kg } from '@/lib/utils';
 import type { EstadoLote, Lote } from '@/tipos';
-import { convenio } from '@/destino/convenios';
+import { convenio, pagoLote } from '@/destino/convenios';
 import { situacion, type Situacion } from '@/destino/ordenador';
 import { cuenta, ventana } from '@/datos/tiempo';
 
@@ -11,6 +11,7 @@ const COLOR_ESTADO: Record<EstadoLote, string> = {
   aceptado: 'bg-ok-suave text-ok',
   entregado: 'bg-ok text-white',
   'sin-destino': 'bg-alerta-suave text-alerta',
+  descartado: 'bg-tinta/10 text-tinta',
 };
 
 export function EtiquetaEstado({ estado }: { estado: EstadoLote }) {
@@ -22,11 +23,11 @@ export function useSituacion(l: Lote, ahora: number): Situacion {
   return situacion(l, ahora, ventana());
 }
 
-/** Bs que recibe la casera, según el convenio que aceptó. */
+/** Bs que le deja el lote a la casera: lo que paga el convenio que aceptó más el bono de la alcaldía. */
 export function pagoDe(l: Lote, s: Situacion): number {
   if (l.pago !== undefined) return l.pago;
   const c = convenio(s.convenio);
-  return s.estado === 'aceptado' || s.estado === 'entregado' ? Math.round(l.kilos * (c?.precioKg ?? 0)) : 0;
+  return (s.estado === 'aceptado' || s.estado === 'entregado') && c ? pagoLote(c, l.producto, l.kilos).total : 0;
 }
 
 export function TarjetaLote({ lote, ahora, grande, children }: { lote: Lote; ahora: number; grande?: boolean; children?: ReactNode }) {
@@ -49,13 +50,13 @@ export function TarjetaLote({ lote, ahora, grande, children }: { lote: Lote; aho
       <div className={cn('space-y-2 p-4', grande && 'p-5')}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className={cn('font-extrabold capitalize', grande ? 'text-2xl' : 'text-lg')}>{t.producto(lote.producto)}</h3>
+            <h3 className={cn('truncate font-extrabold capitalize', grande ? 'text-2xl' : 'text-lg')}>{t.producto(lote.producto)}</h3>
             <p className="text-sm text-tinta/70">
               {kg(lote.kilos)} · {t.cajas(lote.cajas)}
             </p>
           </div>
           {pago > 0 && (
-            <p className={cn('shrink-0 whitespace-nowrap font-titular font-extrabold tabular-nums', grande ? 'text-3xl' : 'text-xl')}>{bs(pago)}</p>
+            <p className={cn('shrink-0 whitespace-nowrap font-titular font-extrabold tabular-nums', grande ? 'text-2xl' : 'text-xl')}>{bs(pago)}</p>
           )}
         </div>
         {c && (

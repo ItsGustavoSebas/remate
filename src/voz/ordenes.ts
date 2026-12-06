@@ -61,5 +61,7 @@ export function interpretar(dicho: string): Orden {
   if (/\btomat\w*\b/.test(t)) return { tipo: 'producto', valor: 'tomate' };
   if (/\bmandarin\w*|tangerin\w*\b/.test(t)) return { tipo: 'producto', valor: 'mandarina' };
   if (/\bpapaya\w*\b/.test(t)) return { tipo: 'producto', valor: 'papaya' };
+  if (/\b(papas?|patatas?|potato\w*)\b/.test(t)) return { tipo: 'producto', valor: 'papa' };
+  if (/\b(cebolla\w*|onions?)\b/.test(t)) return { tipo: 'producto', valor: 'cebolla' };
   return { tipo: 'nada', texto: dicho };
 }

@@ -3,13 +3,14 @@
  * 1. Control de la foto (clásico): luz y nitidez.
  * 2. Separación (clásico): máscara de la fruta por saturación (Otsu), cierre, relleno de agujeros,
  *    transformada de distancia y círculos que no se pisan → una fruta por círculo.
- * 3. Rasgos por fruta (clásico): color medio, manchas oscuras, moho blanquecino.
- * 4. Estado (verde, en punto, madura, pasada o con moho): la red propia si está cargada; si no, la regla de color. La regla siempre se calcula,
- *    porque es la alternativa sin IA del criterio B.
+ * 3. Rasgos por fruta (clásico): color medio, manchas oscuras, moho blanquecino, y la superficie afectada.
+ * 4. Estado y defectos: la red propia si está cargada (qué defecto es); si no, la regla de color. La regla siempre
+ *    se calcula, porque es la alternativa sin IA del criterio B. Los píxeles dicen cuánto ocupa (afectado).
  */
-import type { Analisis, ControlFoto, Etapa, Fruta, Producto } from '@/tipos';
+import type { Analisis, ControlFoto, Defecto, Etapa, Fruta, Producto } from '@/tipos';
+import { PELIGROSOS, VERDURAS } from '@/tipos';
 import { abrir, aLienzo, cerrar, distancia, gris, hsv, otsu, rellenarAgujerosChicos, type Lienzo } from './imagen';
-import { clasificarConRed, recorte } from './modelo';
+import { clasificarConRed, defectosEntrenados, leerDefectos } from './modelo';
 
 const LADO = 480;
 /** Fracción blanquecina o gris dentro de la fruta a partir de la cual la regla dice «moho». [SUPUESTO] */
@@ -112,20 +113,53 @@ function colorListo(p: Producto, r: Rasgos): number {
       return r.h < 50 || r.h > 340 ? 0.5 - r.verde : (0.35 - r.verde) * 1.5;
     case 'papaya':
       return r.h < 55 ? 0.5 - r.verde : (0.4 - r.verde) * 1.5;
+    // Las verduras no maduran como la fruta: el verde de la papa es un defecto (verdeo), no una etapa.
+    case 'papa':
+    case 'cebolla':
+      return 1;
   }
 }
 
-export function reglaDeColor(p: Producto, r: Rasgos): { etapa: Etapa; dano: boolean; confianza: number } {
+/** Fracción verde a partir de la cual la regla dice que la papa está verdeada. [SUPUESTO] */
+export const UMBRAL_VERDEO = 0.15;
+
+/** Defectos que se ven como mancha: sin mancha en los píxeles, la red sola no alcanza para marcarlos. */
+const SE_VEN: Defecto[] = ['moho', 'podredumbre', 'golpe'];
+/** Fracción mínima de superficie manchada para creerle a la red. [SUPUESTO] calibrar con fotos del Abasto. */
+export const MANCHA_MINIMA = 0.05;
+/** Con la red así de segura, aunque los píxeles no vean mancha, queda en duda (la casera mira). */
+export const RED_SEGURA = 0.85;
+
+/**
+ * La red dice qué defecto es; los píxeles, si hay algo. La red se entrenó con fruta suelta y en una caja
+ * confunde sombras, tallos y etiquetas con podredumbre: si no hay mancha visible, no se marca.
+ */
+export function confirmarConPixeles(
+  l: { defectos: Defecto[]; dudas: Defecto[] },
+  p: Partial<Record<Defecto, number>>,
+  afectado: number,
+): { defectos: Defecto[]; dudas: Defecto[] } {
+  if (afectado >= MANCHA_MINIMA) return l;
+  const sinMancha = (d: Defecto) => SE_VEN.includes(d);
+  const dudas = [...l.dudas, ...l.defectos].filter((d) => !sinMancha(d) || ((p[d] ?? 0) >= RED_SEGURA && PELIGROSOS.includes(d)));
+  return { defectos: l.defectos.filter((d) => !sinMancha(d)), dudas: [...new Set(dudas.filter((d) => PELIGROSOS.includes(d)))] };
+}
+
+export function reglaDeColor(p: Producto, r: Rasgos): { etapa: Etapa; defectos: Defecto[]; dano: boolean; confianza: number } {
   // La banana con pintas sigue sirviendo: tolera más manchas antes de pasar a «pasada».
   const [enPunto, pasada] = p === 'banana' ? [0.06, 0.4] : [0.08, 0.3];
+  const defectos: Defecto[] = [];
   // Moho: pelusa blanca o gris. La regla no ve el moho azul verdoso de los cítricos: lo confunde con verde.
-  if (r.moho > UMBRAL_MOHO) return { etapa: 'moho', dano: true, confianza: Math.min(1, (r.moho - UMBRAL_MOHO) * 6 + 0.3) };
+  if (r.moho > UMBRAL_MOHO) defectos.push('moho');
   const dano = r.manchas > pasada + 0.15;
-  if (r.manchas >= pasada) return { etapa: 'pasada', dano, confianza: Math.min(1, (r.manchas - pasada) * 4 + 0.3) };
+  if (dano) defectos.push('golpe');
+  if (p === 'papa' && r.verde > UMBRAL_VERDEO) defectos.push('verdeo');
+  const verdura = VERDURAS.includes(p);
+  if (r.manchas >= pasada) return { etapa: 'pasada', defectos, dano, confianza: Math.min(1, (r.manchas - pasada) * 4 + 0.3) };
   const listo = colorListo(p, r);
-  if (listo < 0) return { etapa: 'verde', dano, confianza: Math.min(1, -listo * 2) };
-  if (r.manchas < enPunto) return { etapa: 'punto', dano, confianza: Math.min(1, Math.min(listo * 2, (enPunto - r.manchas) * 12)) };
-  return { etapa: 'madura', dano, confianza: Math.min(1, Math.min(r.manchas - enPunto, pasada - r.manchas) * 8) };
+  if (listo < 0) return { etapa: 'verde', defectos, dano, confianza: Math.min(1, -listo * 2) };
+  if (r.manchas < enPunto || verdura) return { etapa: 'punto', defectos, dano, confianza: Math.min(1, Math.min(listo * 2, Math.max(0.15, (enPunto - r.manchas) * 12))) };
+  return { etapa: 'madura', defectos, dano, confianza: Math.min(1, Math.min(r.manchas - enPunto, pasada - r.manchas) * 8) };
 }
 
 /** Producto más probable por el color dominante de la fruta. La casera lo corrige con un toque. */
@@ -223,27 +257,51 @@ export async function analizar(fuente: CanvasImageSource, productoFijo?: Product
   const producto = productoFijo ?? adivinarProducto(rasgos, circulos, l.ancho);
   if (producto === 'banana') rasgos = circulos.map((c) => rasgosDe(l, c.x, c.y, c.r, 1.6));
 
-  const regla = rasgos.map((r) => reglaDeColor(producto, r));
-  const red = await clasificarConRed(circulos.map((c) => recorte(l.canvas, c.x, c.y, c.r)), producto);
+  const red = await clasificarConRed(l.canvas, circulos);
+  // Producto: si la red está segura en la mayoría de las unidades, manda ella (el color no distingue la papa).
+  let productoFinal = producto;
+  if (!productoFijo && red?.[0]?.producto) {
+    const votos = new Map<Producto, number>();
+    for (const s of red) if (s.producto && s.producto.confianza > 0.6) votos.set(s.producto.p, (votos.get(s.producto.p) ?? 0) + 1);
+    const [mejor, n] = [...votos].sort((a, b) => b[1] - a[1])[0] ?? [];
+    if (mejor && n > red.length / 2) productoFinal = mejor;
+  }
+  if (productoFinal !== producto) rasgos = circulos.map((c) => rasgosDe(l, c.x, c.y, c.r, productoFinal === 'banana' ? 1.6 : 0.85));
+  const regla = rasgos.map((r) => reglaDeColor(productoFinal, r));
 
   const frutas: Fruta[] = circulos.map((c, i) => {
     const deRed = red?.[i];
-    const etapa = deRed?.etapa ?? regla[i].etapa;
+    const verdura = VERDURAS.includes(productoFinal);
+    // En las verduras la «madurez» de la red solo distingue fresca de vieja.
+    const etapaRed = deRed && verdura && deRed.etapa !== 'pasada' ? 'punto' : deRed?.etapa;
+    const etapa = etapaRed ?? regla[i].etapa;
     const confianza = deRed?.confianza ?? regla[i].confianza;
+    // De la red, solo los defectos que aprendió; el resto (p. ej. el moho, sin fotos públicas) sigue con la regla.
+    const aprendidos = defectosEntrenados();
+    const afectado = rasgos[i].manchas + rasgos[i].moho;
+    const deLaRed = deRed ? confirmarConPixeles(leerDefectos(deRed.pDefectos), deRed.pDefectos, afectado) : null;
+    const defectos = deLaRed
+      ? [...deLaRed.defectos.filter((d) => !aprendidos || aprendidos.includes(d)), ...(aprendidos ? regla[i].defectos.filter((d) => !aprendidos.includes(d)) : [])]
+      : regla[i].defectos;
+    const dudas = deLaRed ? deLaRed.dudas.filter((d) => !aprendidos || aprendidos.includes(d)) : [];
     return {
       x: c.x,
       y: c.y,
       r: c.r,
       etapa,
       etapaRegla: regla[i].etapa,
-      dano: deRed?.dano ?? regla[i].dano,
+      defectos,
+      dudas,
+      defectosRegla: regla[i].defectos,
+      afectado: Math.round(afectado * 100) / 100,
+      dano: deRed ? defectos.some((d) => d === 'golpe' || d === 'herida' || d === 'podredumbre') : regla[i].dano,
       confianza,
-      revisar: confianza < (deRed ? 0.55 : 0.12),
+      revisar: confianza < (deRed ? 0.55 : 0.12) || dudas.length > 0,
     };
   });
 
   return {
-    producto,
+    producto: productoFinal,
     frutas,
     ancho: l.ancho,
     alto: l.alto,

@@ -19,3 +19,6 @@ assert.deepEqual(interpretar('son plátanos'), { tipo: 'producto', valor: 'banan
 assert.deepEqual(interpretar('léelo de nuevo'), { tipo: 'leer' });
 assert.equal(interpretar('hola qué tal').tipo, 'nada');
 console.log('órdenes de voz: todo bien');
+assert.deepEqual(interpretar('son papas'), { tipo: 'producto', valor: 'papa' });
+assert.deepEqual(interpretar('cebollas'), { tipo: 'producto', valor: 'cebolla' });
+assert.deepEqual(interpretar('papaya'), { tipo: 'producto', valor: 'papaya' });

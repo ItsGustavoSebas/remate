@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useSesion } from '@/datos/sesion';
 
 /** El símbolo: un garabato hecho de un solo trazo. Viene de la plantilla Margen. */
 export function Simbolo({ className }: { className?: string }) {
@@ -58,10 +59,13 @@ const ENLACES: [string, string][] = [
  * contenido**: el logo, los enlaces y el botón, uno al lado del otro y sin huecos. En lo angosto, el
  * logo queda solo con el símbolo.
  *
- * Sin «Entrar» hasta que haya cuentas. «Probar la app» va en el gris cálido: no compite con las dos
- * puertas de la entrada, que son las acciones principales.
+ * «Entrar» lleva a la entrada de los convenios (con Google) y, con la sesión iniciada, dice «Mis ofertas».
+ * Va como enlace, igual que las secciones: «Probar la app» va en el gris cálido y ninguno de los dos
+ * compite con las dos puertas de la entrada, que son las acciones principales.
  */
 export function Cabecera() {
+  const { sesion } = useSesion();
+  const entrar = sesion ? 'Mis ofertas' : 'Entrar';
   const [flota, setFlota] = useState(false);
   const [abierto, setAbierto] = useState(false);
 
@@ -93,6 +97,9 @@ export function Cabecera() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <a href="#/convenio" className="hidden min-h-11 items-center rounded-full px-3 text-[15px] font-medium whitespace-nowrap text-tinta transition-colors hover:bg-tinta/5 sm:flex">
+            {entrar}
+          </a>
           <a href="#/" className="boton-vivo flex min-h-11 items-center rounded-full bg-boton-suave px-4 text-[15px] font-medium whitespace-nowrap text-tinta">
             Probar la app
           </a>
@@ -115,6 +122,14 @@ export function Cabecera() {
               {e}
             </a>
           ))}
+          {/* «Entrar» no entra en la barra del celular: va acá, separado de las secciones. */}
+          <a
+            href="#/convenio"
+            className="mt-1 flex min-h-12 w-full items-center rounded-2xl border-t border-tinta/10 px-4 text-left text-base font-medium hover:bg-tinta/5"
+            onClick={() => setAbierto(false)}
+          >
+            {entrar}
+          </a>
         </nav>
       ) : null}
     </header>

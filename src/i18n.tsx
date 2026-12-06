@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import type { Destino, Etapa, EstadoLote, MotivoRechazo, Producto, VidaUtil } from './tipos';
+import type { CausaDescarte, Defecto, Destino, Etapa, EstadoLote, MotivoRechazo, Producto, VidaUtil } from './tipos';
+import { PRODUCTOS } from './tipos';
 import { NOMBRE_PRODUCTO } from './reglas';
+import { bs } from './lib/utils';
 import type { Advertencia, Motivo } from './destino/seguridad';
 import type { NombreRasgo } from './destino/ordenador';
 
@@ -36,6 +38,11 @@ const es = {
   noPuede: 'No puede ir',
   motivos: {
     moho: 'tiene moho',
+    podredumbre: 'tiene podredumbre',
+    revisar: 'hay unidades en duda: revísalas primero',
+    verdeo: 'papa verde o brotada (solanina)',
+    plaga: 'tiene bichos o larvas',
+    cebolla: 'la cebolla daña a los animales',
     pasada: 'hay fruta pasada',
     dano: 'mucha fruta golpeada',
     verde: 'tomate verde, dañino para animales',
@@ -43,17 +50,23 @@ const es = {
     lleno: 'ya llenó su cupo de hoy',
   } satisfies Record<Motivo, string>,
   descartado: 'casi nunca acepta lotes así: no se le ofrece',
-  pago: (bs: number) => (bs > 0 ? `te paga Bs ${bs}` : 'sin pago'),
-  acepta: (p: number) => `acepta ${p} %`,
-  aprendio: (n: number) => (n ? `según ${n === 1 ? '1 respuesta' : `${n} respuestas`}` : 'sin respuestas todavía'),
+  teDeja: (total: number) => `Te deja ${bs(total)}`,
+  desglose: (criador: number, bono: number) =>
+    [criador > 0 ? `${bs(criador)} del convenio` : null, bono > 0 ? `${bs(bono)} de descuento en tu tasa de aseo` : null, criador > 0 ? null : 'constancia de entrega']
+      .filter(Boolean)
+      .join(' + '),
+  recoge: (hora: string) => `Recoge: ${hora}`,
+  siLoBotas: 'Si lo botas: Bs 0',
+  soloSiNo: 'Solo si personas no lo recibe',
   razon: (r: NombreRasgo, signo: 1 | -1, producto: (p: Producto) => string) => {
-    if (r === 'banana' || r === 'tomate' || r === 'mandarina' || r === 'papaya') return signo > 0 ? `suele aceptar ${producto(r)}` : `suele rechazar ${producto(r)}`;
+    if (PRODUCTOS.includes(r as Producto)) return signo > 0 ? `suele aceptar ${producto(r as Producto)}` : `suele rechazar ${producto(r as Producto)}`;
     const textos: Partial<Record<NombreRasgo, [string, string]>> = {
       verde: ['prefiere fruta verde', 'rechaza fruta verde'],
       punto: ['prefiere fruta en punto', 'rechaza fruta en punto'],
       madura: ['acepta fruta madura', 'rechaza fruta madura'],
       pasada: ['acepta fruta pasada', 'rechaza fruta pasada'],
       dano: ['acepta fruta golpeada', 'rechaza fruta golpeada'],
+      afectado: ['acepta fruta con manchas', 'rechaza fruta con manchas'],
       kilos: ['prefiere lotes grandes', 'prefiere lotes chicos'],
       hora: ['acepta más a última hora', 'prefiere temprano'],
     };
@@ -61,9 +74,7 @@ const es = {
   },
   porQue: 'Por qué este orden',
   explicacion:
-    'Primero las personas, después los animales y al final el compost. Dentro de eso, va primero quien más probablemente acepte un lote así: lo aprende de cada sí, no o silencio.',
-  mohoAviso: (n: number) =>
-    `${n === 1 ? '1 fruta tiene' : `${n} frutas tienen`} moho. Sácalas de la caja y toma otra foto: así lo demás puede ir a personas o a animales.`,
+    'Lo que sirve para comer va primero a personas, después a animales y al final al compost. Por cada kilo que no va a la basura, la alcaldía te descuenta de la tasa de aseo, y más si es para personas. Dentro de cada grupo va primero quien más seguro acepta un lote así.',
   pasadaAviso: (n: number) => `${n === 1 ? '1 fruta está pasada' : `${n} frutas están pasadas`}. Si las separas y tomas otra foto, lo demás puede donarse.`,
   confirmar: 'Confirmar y avisar',
   otraFoto: 'Otra foto',
@@ -73,7 +84,7 @@ const es = {
   tituloLotes: 'Tus lotes de hoy.',
   fraseLotes: 'A quién se ofreció cada uno y en qué quedó.',
   sinLotes: 'Todavía no mandaste nada hoy.',
-  estados: { ofrecido: 'Ofrecido', aceptado: 'Aceptado', entregado: 'Recogido', 'sin-destino': 'Sin destino' } satisfies Record<EstadoLote, string>,
+  estados: { ofrecido: 'Ofrecido', aceptado: 'Aceptado', entregado: 'Recogido', 'sin-destino': 'Sin destino', descartado: 'Al relleno' } satisfies Record<EstadoLote, string>,
   esperando: 'Esperando a',
   respondeEn: 'responde en',
   recogeEn: 'Recoge',
@@ -105,6 +116,7 @@ const es = {
     'cerdos-vegetal': 'Cerdos: solo residuo vegetal, separado en el puesto. Nada de restos de comida con carne.',
     'citricos-poco': 'Cítricos en poca cantidad y sin semillas.',
     'compost-plastico': 'Sin bolsas ni etiquetas. Mezclar con material seco.',
+    'cerdos-papa': 'Papa: mejor cocida y en trozos; cruda se digiere peor. Nunca verde ni brotada.',
   } satisfies Record<Advertencia, string>,
   tituloEscenario: 'El rescate de hoy.',
   escaneaConvenio: 'Escanea y responde como un convenio',
@@ -121,13 +133,53 @@ const es = {
   visibles: 'a la vista',
   idioma: 'EN',
   idiomaLargo: 'Cambiar a inglés',
-  etapa: { verde: 'Verde', punto: 'En punto', madura: 'Madura', pasada: 'Pasada', moho: 'Con moho' } satisfies Record<Etapa, string>,
-  destinos: { personas: 'Personas', animales: 'Animales', compost: 'Compost' } satisfies Record<Destino, string>,
+  etapa: { verde: 'Verde', punto: 'En punto', madura: 'Madura', pasada: 'Pasada' } satisfies Record<Etapa, string>,
+  defecto: { moho: 'Moho', podredumbre: 'Podredumbre', golpe: 'Golpe', herida: 'Herida', plaga: 'Bichos', verdeo: 'Verdeo', brote: 'Brotes' } satisfies Record<Defecto, string>,
+  destinos: { personas: 'Personas', animales: 'Animales', compost: 'Compost', descarte: 'Relleno' } satisfies Record<Destino, string>,
+  defectos: 'Defectos',
+  afectado: (p: number) => `${p} % de la superficie con manchas`,
+  dudaAviso: (n: number) =>
+    `La IA no está segura de ${n === 1 ? '1 unidad' : `${n} unidades`} (moho, podredumbre o verdeo). Tócalas y dime si lo tienen: hasta entonces no van a personas ni a animales.`,
+  peligroAviso: (n: number, d: string) =>
+    `${n === 1 ? '1 unidad tiene' : `${n} unidades tienen`} ${d}. ${n === 1 ? 'Sácala' : 'Sácalas'} de la caja y toma otra foto: así lo demás puede ir a personas o a animales.`,
+  noSirve: 'No sirve ni para compost',
+  causaDescarte: '¿Por qué va al relleno?',
+  causas: { quimico: 'Tiene químicos o aceite', 'no-organico': 'Está mezclada con plástico o vidrio', otro: 'Otro motivo' } satisfies Record<CausaDescarte, string>,
+  avisoDescarte: 'La cámara no ve químicos: esto lo decides tú. El lote no se ofrece a ningún convenio.',
+  descartadoListo: 'Anotado: va al relleno.',
   vidas: { dias: 'Aguanta unos días', hoy: 'Para hoy', 'no-personas': 'Ya no es para personas' } satisfies Record<VidaUtil, string>,
   producto: (p: Producto, n = 2) => (n === 1 ? NOMBRE_PRODUCTO[p].uno : NOMBRE_PRODUCTO[p].varios),
   leerAnalisis: (conteo: number, p: string, vida: string, convenio: string, pago: string) =>
     `Encontramos ${conteo} ${p}. ${vida}. Te recomendamos ${convenio}, ${pago}. Di confirmar o elige otro.`,
   leerAvisado: (convenio: string) => `Listo. Avisamos a ${convenio}.`,
+  entrarTitulo: 'Entra como convenio',
+  entrarFrase: 'La casera no necesita cuenta. Quien responde por un convenio entra con su cuenta de Google, para que nadie más acepte o rechace en su nombre.',
+  conGoogle: 'Entrar con Google',
+  volver: 'Volver',
+  errorCuenta: (codigo: string) =>
+    ({
+      '42501': 'No representas a ese convenio.',
+      'sin-conexion': 'Sin conexión: tu respuesta no se mandó.',
+    })[codigo] ?? 'No se pudo. Intenta de nuevo.',
+  quienRepresentas: '¿A qué convenio representas?',
+  unirmeFrase: 'Para la demo eliges tú. En el mercado lo aprobaría quien administra los convenios.',
+  otroConvenio: 'Representar otro convenio',
+  entrasteComo: 'Entraste como',
+  salir: 'Salir',
+  cargando: 'Cargando…',
+  ofertas: 'Ofertas',
+  entregadoMapa: 'Entregado',
+  datosDemo: 'Datos de demostración (simulados)',
+  mapaEscenario: 'Hoy en el Nuevo Abasto',
+  tituloRecojo: 'Para recoger.',
+  fraseRecojo: 'Los puestos con lo que aceptaste, en el mapa del mercado.',
+  recojo: 'Recojo',
+  mapaRecojo: 'Mapa de recojo',
+  porRecoger: 'Por recoger',
+  teOfrecen: 'Te ofrecen',
+  sinUbicacion: 'sin ubicación',
+  comoLlegar: 'Cómo llegar',
+  mapaSinConexion: 'No se pudo cargar el mapa. La lista de puestos sigue abajo.',
 };
 
 type Textos = typeof es;
@@ -163,6 +215,11 @@ const en: Textos = {
   noPuede: 'Cannot go',
   motivos: {
     moho: 'it has mold',
+    podredumbre: 'it has rot',
+    revisar: 'some items are uncertain: check them first',
+    verdeo: 'green or sprouted potato (solanine)',
+    plaga: 'it has bugs or larvae',
+    cebolla: 'onion harms animals',
     pasada: 'some fruit is overripe',
     dano: 'too much bruised fruit',
     verde: 'green tomato, harmful to animals',
@@ -170,17 +227,23 @@ const en: Textos = {
     lleno: 'already full for today',
   },
   descartado: 'almost never accepts lots like this: skipped',
-  pago: (bs) => (bs > 0 ? `pays you Bs ${bs}` : 'no payment'),
-  acepta: (p) => `accepts ${p} %`,
-  aprendio: (n) => (n ? `based on ${n === 1 ? '1 answer' : `${n} answers`}` : 'no answers yet'),
+  teDeja: (total) => `You get ${bs(total)}`,
+  desglose: (criador, bono) =>
+    [criador > 0 ? `${bs(criador)} from the partner` : null, bono > 0 ? `${bs(bono)} off your cleaning fee` : null, criador > 0 ? null : 'delivery receipt']
+      .filter(Boolean)
+      .join(' + '),
+  recoge: (hora) => `Pick-up: ${hora}`,
+  siLoBotas: 'If you throw it away: Bs 0',
+  soloSiNo: 'Only if people do not take it',
   razon: (r, signo, producto) => {
-    if (r === 'banana' || r === 'tomate' || r === 'mandarina' || r === 'papaya') return signo > 0 ? `usually takes ${producto(r)}` : `usually turns down ${producto(r)}`;
+    if (PRODUCTOS.includes(r as Producto)) return signo > 0 ? `usually takes ${producto(r as Producto)}` : `usually turns down ${producto(r as Producto)}`;
     const textos: Partial<Record<NombreRasgo, [string, string]>> = {
       verde: ['prefers unripe fruit', 'turns down unripe fruit'],
       punto: ['prefers ripe fruit', 'turns down ripe fruit'],
       madura: ['takes very ripe fruit', 'turns down very ripe fruit'],
       pasada: ['takes overripe fruit', 'turns down overripe fruit'],
       dano: ['takes bruised fruit', 'turns down bruised fruit'],
+      afectado: ['takes spotted fruit', 'turns down spotted fruit'],
       kilos: ['prefers large lots', 'prefers small lots'],
       hora: ['takes more late in the day', 'prefers early'],
     };
@@ -188,8 +251,7 @@ const en: Textos = {
   },
   porQue: 'Why this order',
   explicacion:
-    'People first, then animals, compost last. Within that, whoever is most likely to accept a lot like this goes first: it learns from every yes, no or silence.',
-  mohoAviso: (n) => `${n === 1 ? '1 fruit has' : `${n} fruits have`} mold. Take them out and retake the photo, so the rest can go to people or animals.`,
+    'Food fit to eat goes to people first, then animals, compost last. For every kilo kept out of the landfill, the city takes it off your cleaning fee, more if it goes to people. Within each group, whoever is most likely to accept a lot like this goes first.',
   pasadaAviso: (n) => `${n === 1 ? '1 fruit is' : `${n} fruits are`} overripe. Set them apart and retake the photo, so the rest can be donated.`,
   confirmar: 'Confirm and notify',
   otraFoto: 'New photo',
@@ -199,7 +261,7 @@ const en: Textos = {
   tituloLotes: 'Your lots today.',
   fraseLotes: 'Who each one was offered to and how it went.',
   sinLotes: 'Nothing sent today yet.',
-  estados: { ofrecido: 'Offered', aceptado: 'Accepted', entregado: 'Picked up', 'sin-destino': 'No destination' },
+  estados: { ofrecido: 'Offered', aceptado: 'Accepted', entregado: 'Picked up', 'sin-destino': 'No destination', descartado: 'To landfill' },
   esperando: 'Waiting for',
   respondeEn: 'answers in',
   recogeEn: 'Pick-up',
@@ -231,6 +293,7 @@ const en: Textos = {
     'cerdos-vegetal': 'Pigs: plant waste only, separated at the stall. No food scraps with meat.',
     'citricos-poco': 'Citrus in small amounts, without seeds.',
     'compost-plastico': 'No bags or stickers. Mix with dry material.',
+    'cerdos-papa': 'Potato: best cooked and cut; raw is poorly digested. Never green or sprouted.',
   },
   tituloEscenario: "Today's rescue.",
   escaneaConvenio: 'Scan and answer as a partner',
@@ -247,12 +310,51 @@ const en: Textos = {
   visibles: 'in sight',
   idioma: 'ES',
   idiomaLargo: 'Switch to Spanish',
-  etapa: { verde: 'Unripe', punto: 'Ripe', madura: 'Very ripe', pasada: 'Overripe', moho: 'Moldy' },
-  destinos: { personas: 'People', animales: 'Animals', compost: 'Compost' },
+  etapa: { verde: 'Unripe', punto: 'Ripe', madura: 'Very ripe', pasada: 'Overripe' },
+  defecto: { moho: 'Mold', podredumbre: 'Rot', golpe: 'Bruise', herida: 'Cut', plaga: 'Bugs', verdeo: 'Greening', brote: 'Sprouts' },
+  destinos: { personas: 'People', animales: 'Animals', compost: 'Compost', descarte: 'Landfill' },
+  defectos: 'Defects',
+  afectado: (p) => `${p} % of the surface spotted`,
+  dudaAviso: (n) =>
+    `The AI is not sure about ${n === 1 ? '1 item' : `${n} items`} (mold, rot or greening). Tap them and tell us: until then they won't go to people or animals.`,
+  peligroAviso: (n, d) => `${n === 1 ? '1 item has' : `${n} items have`} ${d}. Take ${n === 1 ? 'it' : 'them'} out and retake the photo, so the rest can go to people or animals.`,
+  noSirve: 'Not even for compost',
+  causaDescarte: 'Why does it go to the landfill?',
+  causas: { quimico: 'It has chemicals or oil', 'no-organico': 'Mixed with plastic or glass', otro: 'Other reason' },
+  avisoDescarte: 'The camera cannot see chemicals: you decide this. The lot is not offered to any partner.',
+  descartadoListo: 'Noted: it goes to the landfill.',
   vidas: { dias: 'Lasts a few days', hoy: 'Use today', 'no-personas': 'Not for people anymore' },
   producto: (p, n = 2) => (n === 1 ? NOMBRE_PRODUCTO[p].en.replace(/e?s$/, '') : NOMBRE_PRODUCTO[p].en),
   leerAnalisis: (conteo, p, vida, convenio, pago) => `We found ${conteo} ${p}. ${vida}. We recommend ${convenio}, ${pago}. Say confirm or pick another.`,
   leerAvisado: (convenio) => `Done. We notified ${convenio}.`,
+  entrarTitulo: 'Sign in as a partner',
+  entrarFrase: 'Vendors need no account. Whoever answers for a partner signs in with Google, so nobody else can accept or decline on its behalf.',
+  conGoogle: 'Continue with Google',
+  volver: 'Back',
+  errorCuenta: (codigo) =>
+    ({
+      '42501': 'You do not represent that partner.',
+      'sin-conexion': 'Offline: your answer was not sent.',
+    })[codigo] ?? 'Something went wrong. Try again.',
+  quienRepresentas: 'Which partner do you represent?',
+  unirmeFrase: 'For the demo you choose. At the market, an administrator would approve it.',
+  otroConvenio: 'Represent another partner',
+  entrasteComo: 'Signed in as',
+  salir: 'Sign out',
+  cargando: 'Loading…',
+  ofertas: 'Offers',
+  entregadoMapa: 'Delivered',
+  datosDemo: 'Demo data (simulated)',
+  mapaEscenario: 'Today at Nuevo Abasto',
+  tituloRecojo: 'To pick up.',
+  fraseRecojo: 'The stalls with what you accepted, on the market map.',
+  recojo: 'Pickup',
+  mapaRecojo: 'Pickup map',
+  porRecoger: 'To pick up',
+  teOfrecen: 'Offered',
+  sinUbicacion: 'no location',
+  comoLlegar: 'Directions',
+  mapaSinConexion: 'The map could not load. The stall list is below.',
 };
 
 const TEXTOS: Record<Idioma, Textos> = { es, en };

@@ -9,16 +9,16 @@
  * Utilidades, prior y umbral son [SUPUESTO].
  */
 import type { Destino, EstadoLote, Lote, Rasgos, Respuesta } from '../tipos.ts';
-import { CONVENIOS, convenio, type Convenio } from './convenios.ts';
+import { CONVENIOS, convenio, pagoLote, type Convenio } from './convenios.ts';
 import { impedimento, partes, type Motivo } from './seguridad.ts';
 
-export const UTILIDAD: Record<Destino, number> = { personas: 1, animales: 0.6, compost: 0.25 };
+export const UTILIDAD: Record<Destino, number> = { personas: 1, animales: 0.6, compost: 0.25, descarte: 0 };
 /** Probabilidad de aceptar antes de ver respuestas. */
 export const PRIOR = 0.6;
 /** Por debajo de esta probabilidad ya no se le ofrece: se perdería la ventana esperando un «no». */
 export const UMBRAL = 0.15;
 
-export const NOMBRES_RASGO = ['base', 'banana', 'tomate', 'mandarina', 'papaya', 'verde', 'punto', 'madura', 'pasada', 'dano', 'kilos', 'hora'] as const;
+export const NOMBRES_RASGO = ['base', 'banana', 'tomate', 'mandarina', 'papaya', 'papa', 'cebolla', 'verde', 'punto', 'madura', 'pasada', 'dano', 'afectado', 'kilos', 'hora'] as const;
 export type NombreRasgo = (typeof NOMBRES_RASGO)[number];
 
 export function vector(r: Rasgos): number[] {
@@ -29,11 +29,14 @@ export function vector(r: Rasgos): number[] {
     r.producto === 'tomate' ? 1 : 0,
     r.producto === 'mandarina' ? 1 : 0,
     r.producto === 'papaya' ? 1 : 0,
+    r.producto === 'papa' ? 1 : 0,
+    r.producto === 'cebolla' ? 1 : 0,
     p.verde,
     p.punto,
     p.madura,
     p.pasada,
     r.dano,
+    r.afectado ?? 0,
     Math.log1p(r.kilos) / Math.log1p(100),
     (r.hora - 12) / 6,
   ];
@@ -91,7 +94,7 @@ export function aprenderUno(m: Modelo, e: Ejemplo, todos: Ejemplo[]) {
   m.si[e.convenio] = nuevo.si[e.convenio];
 }
 
-function dot(a: number[], b: number[]) {
+export function dot(a: number[], b: number[]) {
   let s = 0;
   for (let i = 0; i < a.length; i++) s += a[i] * b[i];
   return s;
@@ -109,7 +112,13 @@ export interface Opcion {
   impedimento: Motivo | null;
   p: number;
   puntaje: number;
-  pago: number;
+  /** Lo que le deja a la casera: lo que paga el convenio más el bono de la alcaldía. */
+  pago: ReturnType<typeof pagoLote>;
+  /**
+   * Escalón de la jerarquía: personas 0, animales 1, compost 2. Lo apto para personas se ofrece primero a
+   * personas, sin elegir (docs/analisis-pago-destinos.md §4.1): la casera solo elige dentro del primer escalón.
+   */
+  nivel: number;
   /** Lo que más empuja la probabilidad hacia arriba o hacia abajo, en rasgos con nombre. */
   razones: { rasgo: NombreRasgo; signo: 1 | -1 }[];
   respuestas: number;
@@ -117,7 +126,17 @@ export interface Opcion {
   descartado: boolean;
 }
 
-export function opciones(r: Rasgos, m: Modelo | null, kilosHoy: Record<string, number> = {}): Opcion[] {
+const JERARQUIA: Destino[] = ['personas', 'animales', 'compost'];
+
+/**
+ * `apt`: aptitud de este lote para cada destino, del modelo de aptitud (src/destino/aptitud.ts). Si existe, el
+ * destino más apto entre los permitidos pasa al primer escalón: el modelo puede bajar un lote (de personas a
+ * animales), nunca subirlo a algo que las reglas de seguridad no dejan.
+ */
+export function opciones(r: Rasgos, m: Modelo | null, kilosHoy: Record<string, number> = {}, apt?: Record<Destino, number> | null): Opcion[] {
+  const permitidos = new Set(CONVENIOS.filter((c) => !impedimento(r, c, kilosHoy[c.id] ?? 0)).map((c) => c.destino));
+  const masApto = apt ? JERARQUIA.filter((d) => permitidos.has(d)).sort((a, b) => apt[b] - apt[a])[0] : undefined;
+  const nivel = (d: Destino) => (d === masApto ? -1 : JERARQUIA.indexOf(d));
   const lista = CONVENIOS.map((c): Opcion => {
     const imp = impedimento(r, c, kilosHoy[c.id] ?? 0);
     const p = probabilidad(m, c, r);
@@ -127,14 +146,16 @@ export function opciones(r: Rasgos, m: Modelo | null, kilosHoy: Record<string, n
       impedimento: imp,
       p,
       puntaje: imp ? 0 : UTILIDAD[c.destino] * p * cercania,
-      pago: Math.round(r.kilos * c.precioKg),
+      pago: pagoLote(c, r.producto, r.kilos),
+      nivel: nivel(c.destino),
       razones: razones(m, c, r),
       respuestas: m?.n[c.id] ?? 0,
       descartado: !imp && !c.autoAcepta && p < UMBRAL,
     };
   });
-  // Primero los permitidos por puntaje; el que recibe todo (planta) siempre al final, como red de seguridad.
-  return lista.sort((a, b) => rango(a) - rango(b) || b.puntaje - a.puntaje);
+  // Primero los permitidos, escalón por escalón de la jerarquía y por puntaje dentro de cada uno; el que recibe
+  // todo (planta) siempre al final, como red de seguridad.
+  return lista.sort((a, b) => rango(a) - rango(b) || a.nivel - b.nivel || b.puntaje - a.puntaje);
 }
 
 function rango(o: Opcion) {
@@ -146,9 +167,17 @@ function rango(o: Opcion) {
 
 /** Ruta de la cascada: los permitidos y no descartados, en orden, terminando en el que recibe todo. */
 export function rutaDe(ops: Opcion[], primero?: string): string[] {
-  const validos = ops.filter((o) => !o.impedimento && !o.descartado).map((o) => o.convenio.id);
-  if (primero && validos.includes(primero)) return [primero, ...validos.filter((v) => v !== primero)];
-  return validos;
+  const validos = ops.filter((o) => !o.impedimento && !o.descartado);
+  const ids = validos.map((o) => o.convenio.id);
+  if (primero && puedeElegir(validos, primero)) return [primero, ...ids.filter((v) => v !== primero)];
+  return ids;
+}
+
+/** La casera puede pasar al frente un convenio solo si está en el primer escalón de la jerarquía (personas primero). */
+export function puedeElegir(ops: Opcion[], id: string): boolean {
+  const validos = ops.filter((o) => !o.impedimento && !o.descartado);
+  const o = validos.find((x) => x.convenio.id === id);
+  return !!o && o.nivel === validos[0]?.nivel;
 }
 
 function razones(m: Modelo | null, c: Convenio, r: Rasgos): Opcion['razones'] {
@@ -180,6 +209,7 @@ export interface Situacion {
 
 export function situacion(l: Lote, ahora: number, ventana: number): Situacion {
   let t = l.creado;
+  if (l.causaDescarte) return { estado: 'descartado', desde: t, pasos: [] };
   const pasos: Paso[] = [];
   for (const id of l.ruta) {
     const c = convenio(id);

@@ -285,8 +285,9 @@ madera**: kraft de fondo y la tinta y la hoja de la app. Sus colores viven en `.
   guardado sin uso) y el nombre con un trazo a mano que temblaba debajo (robaba la atención); se
   volvió al garabato (también se probó convertirlo en una «R»). La pestaña del navegador lleva el mismo garabato (`public/marca/favicon.svg`, en tinta y en crema si la
   pestaña está en modo oscuro). La app instalada sigue con su ícono (`public/icono.svg`, en el manifiesto).
-- **La cabecera** no tiene «Entrar» (vuelve cuando haya cuentas) y «Probar la app» va en
-  `boton-suave`: no compite con las dos puertas.
+- **La cabecera** tiene «Entrar» como enlace, igual que las secciones: lleva a la entrada de los
+  convenios con Google (`#/convenio`) y, con la sesión iniciada, dice «Mis ofertas». «Probar la app»
+  va en `boton-suave`: ninguno de los dos compite con las dos puertas.
   Sus enlaces: «La demo» (el video del funcionamiento), «El recorrido» (cómo funciona), «A dónde
   va» y «Preguntas». Cuando flota, la cápsula es del ancho de su contenido (nombre completo desde 1024 px, enlaces y
   botón, sin huecos).
@@ -314,8 +315,9 @@ Secciones, en orden:
    abre en su columna. Los textos salen de `seguridad.ts`, `i18n.tsx` y el PRD §22.3.
 6. **Preguntas** en dos grupos: «Si vendes» y «Si recibes», con el dibujo de los dos conversando.
 7. **Cierre:** centrado y sin dibujo. El titular y dos mitades con la misma forma (título, una
-   frase y una sola acción): «Probar la app» para quien vende y el **registro por correo** para
-   quien recibe, en una sola píldora. El registro todavía no guarda nada y lo dice.
+   frase y una sola acción): «Probar la app» para quien vende y **«Entrar con Google»** para
+   quien recibe (`EntradaRecibe`; con la sesión iniciada, «Ver mis ofertas», y sin servidor, «Ver las
+   ofertas»). Debajo, «Convenios de ejemplo, sin contacto».
 
 **La portada no lleva fotos reales:** todo es dibujado. «Preguntas» lleva a la casera y quien
 recibe conversando (`conversan`), con el acento partido: el delantal en `casera` y el chaleco en
@@ -359,12 +361,13 @@ Las pantallas nuevas van en el mundo de **la app** («Cajón de madera»), no en
 aunque se llegue a ellas desde una de sus puertas. Antes de diseñar una, seguir los pasos de
 `.agents/rules/ui-styling.md` (o pedírsela al agente `disenador`).
 
-**El login (propuesta, nada decidido todavía).** Hoy no hay cuentas y la portada no tiene «Entrar». Lo que ya está decidido y no cambia:
+**La entrada.** Lo que ya está decidido:
 - **La casera no inicia sesión.** La app le pide el número de puesto una sola vez
   (`ElegirPuesto` en `Casera.tsx`, PRD §4: «sin registrarse»).
-- **Quien recibe** hoy entra a sus lotes con un enlace (`#/convenio?id=`). Si se suma un login, es
-  para este lado, y la pantalla de entrar es la puerta de una herramienta: tarjeta en `hoja`
-  sobre `papel`, un solo botón nogal y, como mucho, un dibujo al margen.
+- **Quien recibe** entra con Google (`EntrarConvenio` en `src/componentes/`, sesión en
+  `src/datos/sesion.ts`), desde «Entrar» de la cabecera o desde el cierre de la portada. La pantalla
+  de entrar es la puerta de una herramienta: tarjeta en `hoja` sobre `papel`, un solo botón y, como
+  mucho, un dibujo al margen.
 
 **Las pantallas que ya existen** (`src/pantallas/`), todas en el mundo de la app:
 
