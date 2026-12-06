@@ -73,7 +73,8 @@ export function Escenario() {
     <div className="min-h-dvh bg-papel p-6 lg:p-10">
       <header className="mb-6 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <a href="#/convenio" className="grid size-12 place-items-center rounded-full bg-hoja" aria-label="Volver">
+          {/* Vuelve a donde se estaba (si se abrió directo, al inicio de la app). */}
+          <a href={sessionStorage.getItem('remate:antes-escenario') ?? '#/'} className="grid size-12 place-items-center rounded-full bg-hoja" aria-label="Volver">
             <ArrowLeft className="size-5" />
           </a>
           <img src="/icono.svg" width={48} height={48} alt="" className="size-12" />

@@ -395,10 +395,11 @@ pantalla; **ya están todas:** la cámara, «revisando → el resultado», «Avi
 
 **El marco (`MarcoCasera`), sin barra lateral (son dos lugares):**
 - **En la PC, una cabecera con todo a la vista:** el logo (garabato y nombre), «Tomar foto» y «Mis lotes»,
-  el puesto (un toque lo vuelve un campo: Enter guarda, Esc deja como estaba), ES/EN, «Escenario» y la voz.
-  En la PC no se esconde nada detrás de un menú.
+  el puesto (un toque lo vuelve un campo: Enter guarda, Esc deja como estaba), el idioma y la voz.
+  En la PC no se esconde nada detrás de un menú. **Sin «Escenario»:** la pantalla grande es del jurado y del
+  equipo, no del puesto; está en el convenio.
 - **En el celular, la cabecera compacta:** el garabato, «Puesto 112» (abre la hoja `AjustesCasera`: el
-  puesto, el idioma, «Entrar como convenio» y el escenario) y la voz. Abajo, **la cápsula flotante de la
+  puesto, el idioma y «Entrar como convenio») y la voz. Abajo, **la cápsula flotante de la
   landing** con «Tomar foto» y «Mis lotes» (íconos a mano; la sección actual en tinta).
 - **Modo tarea** (`useModoTarea`): mientras analiza y en el resultado, la cápsula se esconde y la pantalla
   lleva su barra de acción. Nada flota encima de lo que se lee.
@@ -575,7 +576,8 @@ mira la oferta, decide rápido y sabe dónde recoger. Va en el mismo mundo que l
 
 **El marco** (`MarcoConvenio`, hermano de `MarcoCasera`): en la PC, la cabecera con el logo, las tres secciones
 (Ofertas, Recojo, Resumen), el convenio que representa como píldora («Comedor popular · Personas ▾»), el idioma y la
-voz. En el celular, el logo, el convenio y la voz arriba, y la cápsula de la landing abajo con las tres secciones
+voz, y «Escenario» (la pantalla grande del jurado: su «Volver» lleva a la pantalla de donde se vino). En el celular,
+el logo, el convenio y la voz arriba, y la cápsula de la landing abajo con las tres secciones
 (íconos a mano `inbox`, `map` y `calendar`). Sin sesión o sin convenio elegido no hay secciones ni cápsula.
 **«Tu convenio»** (la píldora): una hoja con a quién representa (`OPCION`), «Representar otro convenio», el idioma,
 la cuenta con «Salir» y la pantalla del escenario. El convenio elegido vive en `src/datos/convenioActual.ts`

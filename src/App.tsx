@@ -66,8 +66,13 @@ export function App() {
   }, [ruta]);
 
   useEffect(() => {
-    const alCambiar = () => {
+    const alCambiar = (e?: HashChangeEvent) => {
       setRuta(leerRuta());
+      // Al abrir el escenario se recuerda de dónde se vino, para que «Volver» lleve ahí (no a otra pantalla).
+      if (e && leerRuta() === 'escenario') {
+        const antes = new URL(e.oldURL).hash;
+        if (!antes.startsWith('#/escenario')) sessionStorage.setItem('remate:antes-escenario', antes || '#');
+      }
     };
     const on = () => setEnLinea(true), off = () => setEnLinea(false);
     window.addEventListener('hashchange', alCambiar);

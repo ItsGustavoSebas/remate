@@ -100,6 +100,14 @@ export function MarcoConvenio({
                 </button>
               )}
               <Idioma />
+              {/* La pantalla grande del escenario (para el jurado y el público): con el convenio, a la vista en la PC. */}
+              <a
+                href="#/escenario"
+                className="flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[15px] text-tinta/80 transition-colors hover:bg-tinta/5 hover:text-tinta"
+              >
+                <DoodleIcon name="monitor" boilId="temblor" size={20} />
+                {t.escenario}
+              </a>
             </div>
             <BotonVozGlobal />
           </div>
