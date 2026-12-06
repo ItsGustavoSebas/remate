@@ -198,3 +198,15 @@ export function Separador({ className }: { className?: string }) {
     </div>
   );
 }
+
+/**
+ * Una raya a mano, quieta: la que va encima de cada bloque, como las tablas de «A dónde va» de la portada.
+ * Sin el temblor: en las pantallas de la casera nada se mueve detrás de lo que se lee.
+ */
+export function RayaAMano({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 300 12" preserveAspectRatio="none" className={cn('block h-3 w-full text-tinta', className)} aria-hidden="true">
+      <path d="M2 7C60 3 140 9 200 5S280 6 298 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}

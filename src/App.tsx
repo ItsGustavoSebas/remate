@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Camera, Handshake, ListChecks, Map as IconoMapa, Monitor, Volume2, VolumeX, WifiOff } from 'lucide-react';
+import { Handshake, Map as IconoMapa, Monitor, Volume2, VolumeX, WifiOff } from 'lucide-react';
 import { useIdioma } from './i18n';
 import { cn } from './lib/utils';
 import { Casera } from './pantallas/Casera';
@@ -13,17 +13,23 @@ import { cambiarVoz, vozActiva } from './voz/voz';
 import { conServidor, pendientes } from './datos/almacen';
 import { useSesion } from './datos/sesion';
 import { esLaPortada } from './portada/secciones';
+import { useEnTarea } from './lib/tarea';
+import { Simbolo } from './componentes/Simbolo';
+import { MarcoCasera } from './componentes/MarcoCasera';
 
 // La portada se carga aparte: la app de trabajo no carga GSAP ni Lenis.
 const Portada = lazy(() => import('./portada/Portada').then((m) => ({ default: m.Portada })));
+// «Entrar» elige el lado (casera o convenio) y va en el mundo de la portada, también aparte.
+const Entrar = lazy(() => import('./portada/Entrar').then((m) => ({ default: m.Entrar })));
 
-type Ruta = 'portada' | 'casera' | 'lotes' | 'convenio' | 'recojo' | 'escenario' | 'prueba' | 'lab' | 'economia';
+type Ruta = 'portada' | 'entrar' | 'casera' | 'lotes' | 'convenio' | 'recojo' | 'escenario' | 'prueba' | 'lab' | 'economia';
 
 function leerRuta(): Ruta {
   // Sin nada en la dirección (o con una sección de la portada): la portada. La app empieza en `#/`.
   if (esLaPortada(location.hash)) return 'portada';
   const h = location.hash.replace(/^#\/?/, '').split('?')[0];
   if (h === 'pizarra') return 'convenio'; // enlaces y QR viejos
+  if (h === 'entrar') return 'entrar';
   if (h === 'lotes' || h === 'convenio' || h === 'recojo' || h === 'escenario' || h === 'prueba' || h === 'lab' || h === 'economia') return h;
   return 'casera';
 }
@@ -37,6 +43,7 @@ export function App() {
   // Quien inició sesión es un convenio: solo ve lo suyo (ofertas y recojo), no la cámara de la casera.
   const { sesion } = useSesion();
   const modoConvenio = conServidor && Boolean(sesion);
+  const enTarea = useEnTarea();
 
   const rutaAnterior = useRef(ruta);
 
@@ -68,31 +75,50 @@ export function App() {
         <Portada />
       </Suspense>
     );
+  if (ruta === 'entrar')
+    return (
+      <Suspense fallback={<div className="min-h-dvh bg-crema" />}>
+        <Entrar />
+      </Suspense>
+    );
   if (ruta === 'escenario') return <Escenario />;
   if (ruta === 'prueba') return <Prueba />;
   if (ruta === 'lab') return <Laboratorio />;
   if (ruta === 'economia') return <Economia />;
 
-  const nav = modoConvenio
-    ? [
-        { ruta: 'convenio' as const, icono: Handshake, texto: t.ofertas, href: '#/convenio' },
-        { ruta: 'recojo' as const, icono: IconoMapa, texto: t.recojo, href: '#/recojo' },
-      ]
-    : [
-        { ruta: 'casera' as const, icono: Camera, texto: t.tomarFoto, href: '#/' },
-        { ruta: 'lotes' as const, icono: ListChecks, texto: t.misLotes, href: '#/lotes' },
-        { ruta: 'convenio' as const, icono: Handshake, texto: t.convenios, href: '#/convenio' },
-      ];
-  // Sin sesión, «recojo» es parte de la vista del convenio; con sesión, la cámara y «mis lotes» llevan a las ofertas.
-  const vista: Ruta = modoConvenio ? (ruta === 'recojo' ? 'recojo' : 'convenio') : ruta === 'recojo' ? 'convenio' : ruta;
+  // Cada lado tiene su marco. El lado lo da la ruta (o la sesión: quien entró como convenio no ve la cámara).
+  // «Convenios» no está en la barra de la casera: se llega por el selector «Entrar» o desde sus ajustes.
+  const ladoConvenio = modoConvenio || ruta === 'convenio' || ruta === 'recojo';
+
+  // La casera va en el mundo de la portada, con su propio marco (cabecera completa en la PC). Mientras revisa
+  // una caja (modo tarea), su pantalla lleva la barra de acción en lugar de la de abajo.
+  if (!ladoConvenio)
+    return (
+      <MarcoCasera seccion={ruta === 'lotes' ? 'lotes' : 'casera'} conBarra={!enTarea} enLinea={enLinea}>
+        {ruta === 'lotes' ? (
+          <MisLotes />
+        ) : (
+          <Casera />
+        )}
+      </MarcoCasera>
+    );
+
+  // El convenio: sus ofertas y el recojo, en el mundo de la app («Cajón de madera»).
+  const nav = [
+    { ruta: 'convenio' as const, icono: Handshake, texto: t.ofertas, href: '#/convenio' },
+    { ruta: 'recojo' as const, icono: IconoMapa, texto: t.recojo, href: '#/recojo' },
+  ];
+  const vista: Ruta = ruta === 'recojo' ? 'recojo' : 'convenio';
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col pb-28">
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-papel/95 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
-        <a href={modoConvenio ? '#/convenio' : '#/'} className="flex min-w-0 items-center gap-2">
-          <img src="/icono.svg" width={32} height={32} alt="" className="size-8 shrink-0" />
-          <span className="whitespace-nowrap font-titular text-base font-extrabold tracking-tight sm:text-lg">{t.app}</span>
-        </a>
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-papel/95 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 backdrop-blur">
+        <div className="flex min-w-0 items-center gap-1">
+          <a href="#/convenio" className="flex min-h-12 min-w-12 items-center gap-2 text-tinta" aria-label={t.app}>
+            <Simbolo className="size-8" />
+            <span className="font-titular text-base font-extrabold tracking-tight whitespace-nowrap sm:text-lg">{t.app}</span>
+          </a>
+        </div>
         <div className="flex items-center gap-1">
           <button
             onClick={() => {
@@ -125,30 +151,28 @@ export function App() {
       )}
 
       <main className="flex-1 px-4">
-        {vista === 'casera' && <Casera />}
-        {vista === 'lotes' && <MisLotes />}
-        {vista === 'convenio' && <Convenio key={hash} seccion={modoConvenio ? 'ofertas' : 'todo'} />}
+        {vista === 'convenio' && <Convenio key={hash} seccion="ofertas" />}
         {vista === 'recojo' && <Convenio key={hash} seccion="recojo" />}
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-xl px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="flex rounded-3xl border border-regla bg-hoja p-1.5 shadow-lg shadow-tinta/10">
-          {nav.map((n) => (
-            <a
-              key={n.ruta}
-              href={n.href}
-              aria-current={vista === n.ruta ? 'page' : undefined}
-              className={cn(
-                'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold text-tinta/70',
-                vista === n.ruta && 'bg-accion-suave text-accion',
-              )}
-            >
-              <n.icono className="size-6" aria-hidden />
-              {n.texto}
-            </a>
-          ))}
-        </div>
-      </nav>
+          <div className="flex rounded-3xl border border-regla bg-hoja p-1.5 shadow-lg shadow-tinta/10">
+            {nav.map((n) => (
+              <a
+                key={n.ruta}
+                href={n.href}
+                aria-current={vista === n.ruta ? 'page' : undefined}
+                className={cn(
+                  'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-[13px] font-semibold text-tinta/70',
+                  vista === n.ruta && 'bg-accion-suave text-accion',
+                )}
+              >
+                <n.icono className="size-6" aria-hidden />
+                {n.texto}
+              </a>
+            ))}
+          </div>
+        </nav>
     </div>
   );
 }
