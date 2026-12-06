@@ -39,8 +39,8 @@
 @theme {
   --color-crema: #f3e8d6;
   --color-boton-suave: #e8d9c2;
-  --color-casera: #f6d5b3;
-  --color-recibe: #d6e2bd;
+  --color-casera: #f1dfb6;
+  --color-recibe: #dfc596;
 }
 
 @font-face { font-family: 'Archivo'; src: url('/fuentes/archivo-600-800.woff2') format('woff2'); font-weight: 600 800; font-display: swap; }
@@ -58,20 +58,28 @@ body { font-family: var(--font-texto); -webkit-tap-highlight-color: transparent;
 
 /* ---- La portada: Margen hecho de madera --------------------------------------------------
    Lo dibujado a mano y el aire de la plantilla «Margen», sobre kraft y con la tinta y la hoja de
-   la app. Cada público tiene su color: mandarina suave la casera, verde hoja quien recibe. Todo
-   vive dentro de `.margen` (lo pone `Portada`). Contraste (tinta/70 como piso): 5,6:1 sobre
-   crema, 5,2:1 sobre casera, 5,3:1 sobre recibe. */
+   la app. Cada público tiene su tono, los dos de la misma madera y distintos por la luz (no por el
+   color: dos tonos opuestos se leían como semáforo): paja clara la casera, madera tostada quien
+   recibe. Todo vive dentro de `.margen` (lo pone `Portada`). Contraste: tinta 12,5:1 y 9,9:1;
+   tinta/70 (el piso) 5,3:1 y 4,7:1. */
 .margen {
   --crema: #f3e8d6;
   --hoja: #fffcf6;
   --tinta: #2a1c12;
   --boton-suave: #e8d9c2;
-  --casera: #f6d5b3;
-  --recibe: #d6e2bd;
+  --casera: #f1dfb6;
+  --recibe: #dfc596;
   --pino: #e6c79c;
-  --resplandor-casera: rgb(246 196 150 / 0.34);
-  --resplandor-recibe: rgb(196 216 164 / 0.32);
+  --resplandor-casera: rgb(241 223 182 / 0.5);
+  --resplandor-recibe: rgb(223 197 150 / 0.4);
   --resplandor-pino: rgb(230 199 156 / 0.3);
+  /* El fondo del recorrido: los mismos tonos con más presencia, para que la paja no se pierda en el kraft. */
+  --fondo-casera: rgb(241 223 182 / 0.85);
+  --fondo-recibe: rgb(223 197 150 / 0.6);
+  /* La trama que se mueve (`Trama`): apenas más oscura que el kraft y apenas más clara que la tinta.
+     Se siente más de lo que se ve. */
+  --trama-papel: #ebdcc3;
+  --trama-tinta: #35261b;
   --sombra-apoyada: 0 1px 2px rgb(42 28 18 / 0.07), 0 8px 24px -12px rgb(42 28 18 / 0.22);
   --sombra-flotante: 0 2px 6px rgb(42 28 18 / 0.07), 0 18px 40px -18px rgb(42 28 18 / 0.32);
   /* Lo que leen las clases de Tailwind (`bg-crema`, `bg-casera`…). */
@@ -118,6 +126,73 @@ body { font-family: var(--font-texto); -webkit-tap-highlight-color: transparent;
   from { stroke-dashoffset: 1; opacity: 0; }
   1% { opacity: 1; }
   to { stroke-dashoffset: 0; opacity: 1; }
+}
+
+/* Los dibujos de la portada caen a su lugar la primera vez que se ven: bajan 90 px inclinados, se pasan
+   apenas y se asientan, con un solo rebote suave. Con «Reducir movimiento»,
+   aparecen quietos. Las clases de Tailwind que dan vuelta un dibujo usan `scale`, no `transform`:
+   no chocan. */
+@keyframes caer {
+  0% { opacity: 0; transform: translateY(-90px) rotate(-6deg); }
+  20% { opacity: 1; }
+  65% { transform: translateY(5px) rotate(0.8deg); }
+  100% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dibujo-cae { animation: none !important; opacity: 1 !important; }
+}
+
+/* Los botones de la portada: al pasar el mouse suben 3 px y, mientras siguen en el aire, su fondo tiembla
+   con el mismo filtro que los dibujos (`temblor`), como trazado a mano. El texto queda quieto: el fondo
+   pasa a una capa propia detrás (`::before`, que hereda el color del botón) y solo esa capa lleva el
+   filtro; el del botón queda recortado al texto, debajo de las letras, donde no se ve. La sombra y el
+   borde fino también pasan a esa capa (con las variables de Tailwind, que la capa hereda), así no se
+   pierden al levantarse. Al sacar el mouse vuelve todo a su lugar. En el celular, lo mismo mientras el
+   dedo está apoyado. */
+.margen .boton-vivo {
+  position: relative;
+  isolation: isolate;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Las sombras que arma Tailwind en el botón (`shadow-*` y `ring-*`). Sus variables no se heredan, así
+     que se copian acá, ya resueltas, en una propia que sí pasa a la capa del fondo. */
+  --sombra-del-boton:
+    var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
+}
+.margen .boton-vivo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: inherit;
+  box-shadow: var(--sombra-del-boton);
+  opacity: 0;
+}
+@media (hover: hover) {
+  .margen .boton-vivo:hover {
+    transform: translateY(-3px);
+    -webkit-background-clip: text;
+    background-clip: text;
+    box-shadow: none;
+  }
+  .margen .boton-vivo:hover::before {
+    opacity: 1;
+    filter: url(#temblor);
+  }
+}
+.margen .boton-vivo:active {
+  transform: translateY(-3px);
+  -webkit-background-clip: text;
+  background-clip: text;
+  box-shadow: none;
+}
+.margen .boton-vivo:active::before {
+  opacity: 1;
+  filter: url(#temblor);
+}
+@media (prefers-reduced-motion: reduce) {
+  .margen .boton-vivo:is(:hover, :active)::before { filter: none; }
 }
 
 /* Lo que entra al cambiar de pestaña: sube un poco y aparece. */

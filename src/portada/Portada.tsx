@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, ArrowUpRight, Camera, Handshake, ListChecks, Play, Plus } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Camera, ChevronDown, Handshake, ListChecks, Play, Plus } from 'lucide-react';
 import { DoodleIcon } from '@oreo-design/doodle-icons';
 import { DibujoAbierto, NotaAMano, Separador as LineaAMano, Subrayado } from '@/componentes/AMano';
 import { cn } from '@/lib/utils';
 import { Cabecera, Logo } from './Cabecera';
 import { ScrollSuave } from './ScrollSuave';
+import { Trama } from './Trama';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,13 +15,12 @@ gsap.registerPlugin(ScrollTrigger);
  * La portada de Rescate del Abasto. Cuenta dos historias en paralelo: la de la casera que
  * tiene fruta de sobra y la de quien la recibe (comedor, criadero o compost). Viene de la
  * plantilla «Margen» (lo dibujado a mano, el aire y la cabecera que flota), hecha de madera:
- * los colores están en `.margen` de `estilos.css`. Cada público tiene su color: `casera`
- * (mandarina suave) y `recibe` (verde hoja).
+ * los colores están en `.margen` de `estilos.css`. Cada público tiene su tono, de la misma madera:
+ * `casera` (paja clara) y `recibe` (madera tostada).
  *
  * Orden: entrada con dos puertas, video, cómo funciona, las dos historias, a dónde va,
  * preguntas y cierre. Sin mascota por ahora: cada escena lleva un dibujo de Open Doodles
  * (catálogo en `recursos/doodles/`). Pantallas, puestos, kilos y convenios de ejemplo.
- * Fotos del Abasto: Wikimedia Commons (`public/ejemplos/CREDITOS.md`).
  */
 
 type Lado = 'casera' | 'recibe';
@@ -31,76 +31,12 @@ type Lado = 'casera' | 'recibe';
  */
 const VIDEO: { src: string; portada: string } | null = null;
 
-/** Las fotos del Abasto, con su ficha para el crédito. */
-const FOTOS = {
-  puesto: {
-    src: '/portada/abasto-02.webp',
-    alt: 'Una casera en su puesto de mandarinas y naranjas, en la sección frutas del Mercado Abasto de Santa Cruz.',
-    ficha: 'https://commons.wikimedia.org/wiki/File:Mercado_Abasto,_Santa_Cruz_02.jpg',
-  },
-  verduras: {
-    src: '/portada/abasto-01.webp',
-    alt: 'Lechugas apiladas y colgadas en la sección verduras del Mercado Abasto de Santa Cruz.',
-    ficha: 'https://commons.wikimedia.org/wiki/File:Mercado_Abasto,_Santa_Cruz_01.jpg',
-  },
-} as const;
-const LICENCIA = 'https://creativecommons.org/licenses/by-sa/4.0';
-
 /** El corte entre dos secciones: la línea a mano, con el aire de arriba. */
 function Separador() {
   return (
     <div className="px-4 pt-20 sm:px-6 sm:pt-24">
       <LineaAMano className="mx-auto max-w-[1100px]" />
     </div>
-  );
-}
-
-/**
- * El filtro de las fotos: un duotono de madera. Pasa la foto a grises y lleva lo oscuro a la tinta
- * (`#2a1c12`) y lo claro al kraft (`#f3e8d6`). Uno para toda la portada, como el temblor.
- */
-function FiltroMadera() {
-  return (
-    <svg width="0" height="0" className="absolute" aria-hidden="true">
-      <filter id="madera" colorInterpolationFilters="sRGB">
-        <feColorMatrix type="matrix" values="0.3 0.59 0.11 0 0  0.3 0.59 0.11 0 0  0.3 0.59 0.11 0 0  0 0 0 1 0" />
-        <feComponentTransfer>
-          <feFuncR type="table" tableValues="0.165 0.953" />
-          <feFuncG type="table" tableValues="0.110 0.910" />
-          <feFuncB type="table" tableValues="0.071 0.839" />
-        </feComponentTransfer>
-      </filter>
-    </svg>
-  );
-}
-
-/** Una foto «pegada» en la hoja: borde de papel, sombra corta y un poco torcida. Con su crédito. */
-function FotoPegada({ foto, giro, className, perezosa = true }: { foto: keyof typeof FOTOS; giro: number; className?: string; perezosa?: boolean }) {
-  const f = FOTOS[foto];
-  return (
-    <figure className={cn('shrink-0', className)} style={{ rotate: `${giro}deg` }}>
-      <img
-        src={f.src}
-        alt={f.alt}
-        width={640}
-        height={800}
-        loading={perezosa ? 'lazy' : 'eager'}
-        decoding="async"
-        // El duotono de madera (`FiltroMadera`): la foto queda impresa en la misma hoja que los dibujos.
-        style={{ filter: 'url(#madera)' }}
-        className="aspect-[4/5] w-full rounded-lg border-[6px] border-hoja bg-boton-suave object-cover shadow-[var(--sombra-apoyada)]"
-      />
-      <figcaption className="mt-2 text-xs leading-snug text-tinta/70">
-        Mercado Abasto, Santa Cruz. Foto:{' '}
-        <a href={f.ficha} className="underline decoration-tinta/30 underline-offset-2 hover:text-tinta">
-          Wawitasny7
-        </a>
-        ,{' '}
-        <a href={LICENCIA} className="underline decoration-tinta/30 underline-offset-2 hover:text-tinta">
-          CC BY-SA 4.0
-        </a>
-      </figcaption>
-    </figure>
   );
 }
 
@@ -116,14 +52,14 @@ function Puerta({ lado }: { lado: Lado }) {
     <a
       href={casera ? '#/' : '#empezar'}
       className={cn(
-        'flex min-h-16 flex-1 items-center gap-3 rounded-2xl px-4 py-3 text-left shadow-[inset_0_-3px_0_0_rgb(42_28_18/0.18)] transition active:translate-y-px active:shadow-none',
+        'boton-vivo flex min-h-16 flex-1 items-center gap-3 rounded-2xl px-4 py-3 text-left shadow-[inset_0_-3px_0_0_rgb(42_28_18/0.18)] ring-1 ring-tinta/10',
         casera ? 'bg-casera' : 'bg-recibe',
       )}
     >
       <DoodleIcon name={casera ? 'camera' : 'inbox'} boilId="temblor" size={28} className="shrink-0" />
       <span className="min-w-0 flex-1">
         <span className="block text-[17px] font-semibold">{casera ? 'Vendo en el mercado' : 'Quiero recibir fruta'}</span>
-        <span className="block text-sm text-tinta/70">{casera ? 'Toma la foto de tu caja' : 'Comedor, criadero o compost'}</span>
+        <span className="block text-[15px] text-tinta/80">{casera ? 'Toma la foto de tu caja' : 'Comedor, criadero o compost'}</span>
       </span>
       {casera ? <ArrowUpRight className="size-5 shrink-0" /> : <ArrowDown className="size-5 shrink-0" />}
     </a>
@@ -134,35 +70,39 @@ function Puerta({ lado }: { lado: Lado }) {
  * La entrada, centrada: el titular, la bajada y las dos puertas al medio. A los costados (desde
  * 1024 px), un dibujo por lado: la casera con su caja a la izquierda y quien recibe a la derecha,
  * mirando hacia el centro. En lo angosto, los dos van juntos debajo de las puertas.
+ * Los dos son propios del equipo (`recursos/doodles/`).
  */
 function Entrada() {
   return (
-    <section className="relative overflow-x-clip px-4 pt-32 pb-12 sm:px-6 sm:pt-40">
+    <section className="relative isolate overflow-x-clip px-4 pt-32 pb-12 sm:px-6 sm:pt-40">
+      {/* La trama que se mueve, de lado a lado y desvaneciéndose abajo. Vuelve en el cierre. */}
+      <Trama className="top-0 left-1/2 h-full w-screen -translate-x-1/2 text-[var(--trama-papel)] [mask-image:linear-gradient(to_bottom,black_80%,transparent)]" />
       <div className="resplandor absolute inset-x-0 top-[30%] h-[80%]" aria-hidden="true" />
       <div className="relative mx-auto max-w-[1100px]">
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="titular text-[clamp(2.6rem,6.5vw,4.8rem)]">
             La fruta que sobra en el Abasto, a quien la <Subrayado>aprovecha</Subrayado>.
           </h1>
-          <p className="mx-auto mt-6 max-w-[34rem] text-lg text-tinta/70 sm:text-xl">
+          <p className="mx-auto mt-6 max-w-[34rem] text-lg text-tinta/80 sm:text-xl">
             Si vendes, una foto de tu caja basta. Si recibes, te avisamos qué hay, cuánto y en qué estado.
           </p>
           <div className="mx-auto mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row">
             <Puerta lado="casera" />
             <Puerta lado="recibe" />
           </div>
-          <p className="mt-3 text-sm text-tinta/70">Para la casera es gratis y sin registro.</p>
+          <p className="mt-3 text-base text-tinta/80">Para la casera es gratis y sin registro.</p>
           {/* Hasta 1024 px no hay costados libres: los dos dibujos van debajo, juntos. */}
           <div className="mt-10 flex items-end justify-center gap-4 lg:hidden">
-            <DibujoAbierto nombre="casera-puesto" acento="var(--casera)" className="w-[150px] sm:w-[200px]" />
-            <DibujoAbierto nombre="plant" acento="var(--recibe)" className="w-[150px] sm:w-[200px]" />
+            <DibujoAbierto entrada={0} nombre="casera-puesto" acento="var(--casera)" className="w-[150px] sm:w-[200px]" />
+            <DibujoAbierto entrada={150} nombre="recibe-cajas" acento="var(--recibe)" className="w-[150px] -scale-x-100 sm:w-[200px]" />
           </div>
         </div>
 
         {/* A los costados del titular, cada lado con su dibujo y su color. */}
         {/* La casera es apaisada (ella y sus cajones): va un poco más ancha para que se vea del alto de la otra. */}
-        <DibujoAbierto nombre="casera-puesto" acento="var(--casera)" className="absolute -left-12 bottom-0 hidden w-[220px] lg:block xl:-left-20 xl:w-[270px]" />
-        <DibujoAbierto nombre="plant" acento="var(--recibe)" className="absolute -right-10 bottom-0 hidden w-[200px] lg:block xl:-right-16 xl:w-[240px]" />
+        <DibujoAbierto entrada={0} nombre="casera-puesto" acento="var(--casera)" className="absolute -left-12 bottom-0 hidden w-[220px] lg:block xl:-left-20 xl:w-[270px]" />
+        {/* Quien recibe viene con sus cajones hacia el centro (el dibujo camina a la derecha: se espeja). */}
+        <DibujoAbierto entrada={150} nombre="recibe-cajas" acento="var(--recibe)" className="absolute -right-12 bottom-0 hidden w-[220px] -scale-x-100 lg:block xl:-right-20 xl:w-[270px]" />
       </div>
     </section>
   );
@@ -170,23 +110,15 @@ function Entrada() {
 
 /* ---- Cómo funciona: el recorrido ---------------------------------------- */
 
-const PARADAS: { titulo: string; texto: string; quien: string; lado: Lado; iconos?: string[] }[] = [
-  { titulo: 'Una foto de la caja', texto: 'Al cierre, en tu puesto. Sin registrarte.', quien: 'En el puesto', lado: 'casera' },
-  { titulo: 'Vemos cada fruta', texto: 'Cuántas hay, cómo está cada una y si alguna tiene moho. En el teléfono y sin internet.', quien: 'En el puesto', lado: 'casera' },
-  {
-    titulo: 'Te decimos a quién le sirve',
-    texto: 'Personas, animales o compost, con su porqué y lo que paga cada uno. Lo oyes en voz alta y confirmas tú.',
-    quien: 'En el puesto',
-    lado: 'casera',
-    iconos: ['users', 'paw-print', 'potted-plant'],
-  },
-  {
-    titulo: 'Pasan a recoger',
-    texto: 'Quien recibe acepta y pasa por los puestos en su horario. Si no responde, el lote pasa al siguiente.',
-    quien: 'Quien recibe',
-    lado: 'recibe',
-    iconos: ['map-pin', 'clipboard-check'],
-  },
+/**
+ * Las paradas: un título y un renglón corto. El detalle lo muestran las pantallas de «Las dos historias»;
+ * de qué lado es cada parada lo dice el color de su punto en la línea.
+ */
+const PARADAS: { titulo: string; texto: string; lado: Lado; iconos?: string[] }[] = [
+  { titulo: 'Una foto de la caja', texto: 'Al cierre, sin registrarte.', lado: 'casera' },
+  { titulo: 'Vemos cada fruta', texto: 'Moho incluido, sin internet.', lado: 'casera', iconos: ['eye', 'check'] },
+  { titulo: 'Te decimos a quién le sirve', texto: 'Y lo oyes en voz alta.', lado: 'casera' },
+  { titulo: 'Pasan a recoger', texto: 'Quien recibe, en su horario.', lado: 'recibe', iconos: ['map-pin', 'clipboard-check'] },
 ];
 
 /** En la pantalla grande, las paradas en zigzag: arriba y abajo de la línea. */
@@ -194,7 +126,8 @@ const LUGAR_EN_GRANDE = ['lg:col-start-1 lg:row-start-1 lg:self-end', 'lg:col-st
 const PUNTO_EN_GRANDE = ['lg:col-start-1', 'lg:col-start-2', 'lg:col-start-3', 'lg:col-start-4'];
 
 /**
- * Cómo funciona: una línea a mano de la caja al destino, que se dibuja al bajar. En el
+ * Cómo funciona: una línea a mano de la caja al destino, que se dibuja al bajar. Ritmo fijo: las
+ * paradas de arriba de la línea (1 y 3) llevan un dibujo; las de abajo (2 y 4), íconos. En el
  * celular va vertical, a la izquierda; en la pantalla grande, horizontal, con las paradas
  * arriba y abajo. El fondo pasa de la casera a quien recibe en la última parada: ahí la
  * fruta cambia de manos.
@@ -205,15 +138,20 @@ function ComoFunciona() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const trazos = seccion.current?.querySelectorAll<SVGPathElement>('[data-recorrido]');
     if (!trazos?.length) return;
-    const animacion = gsap.fromTo(
-      trazos,
-      { strokeDashoffset: 1 },
-      { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: seccion.current, start: 'top 70%', end: 'bottom 75%', scrub: 0.6 } },
-    );
-    return () => {
-      animacion.scrollTrigger?.kill();
-      animacion.kill();
-    };
+    // Se dibuja al bajar y no se borra al subir: avanza hasta lo más lejos que llegó el scroll.
+    gsap.set(trazos, { strokeDashoffset: 1 });
+    let alcanzado = 0;
+    const disparo = ScrollTrigger.create({
+      trigger: seccion.current,
+      start: 'top 70%',
+      end: 'bottom 75%',
+      onUpdate: ({ progress }) => {
+        if (progress <= alcanzado) return;
+        alcanzado = progress;
+        gsap.to(trazos, { strokeDashoffset: 1 - alcanzado, duration: 0.4, ease: 'power1.out', overwrite: true });
+      },
+    });
+    return () => disparo.kill();
   }, []);
 
   return (
@@ -223,9 +161,10 @@ function ComoFunciona() {
           De la caja que sobra a quien la <Subrayado>recibe</Subrayado>
         </h2>
 
-        <div className="relative mt-12 rounded-[32px] bg-[linear-gradient(180deg,var(--resplandor-casera)_0%,var(--resplandor-casera)_66%,var(--resplandor-recibe)_80%)] p-6 sm:mt-14 sm:p-10 lg:bg-[linear-gradient(90deg,var(--resplandor-casera)_0%,var(--resplandor-casera)_68%,var(--resplandor-recibe)_80%)]">
+        <div className="relative mt-12 rounded-[32px] bg-[linear-gradient(180deg,var(--fondo-casera)_0%,var(--fondo-casera)_66%,var(--fondo-recibe)_80%)] p-6 ring-1 ring-tinta/10 sm:mt-14 sm:p-10 lg:bg-[linear-gradient(90deg,var(--fondo-casera)_0%,var(--fondo-casera)_68%,var(--fondo-recibe)_80%)]">
           {/* En el celular: la línea vertical a la izquierda. */}
-          <svg viewBox="0 0 24 1000" preserveAspectRatio="none" className="absolute top-10 bottom-10 left-6 w-6 sm:left-10 lg:hidden" aria-hidden="true">
+          {/* Con alto explícito: un `<svg>` no se estira con `top` y `bottom`, y se salía 240 px de la caja. */}
+          <svg viewBox="0 0 24 1000" preserveAspectRatio="none" className="absolute top-10 left-6 h-[calc(100%-5rem)] w-6 sm:left-10 lg:hidden" aria-hidden="true">
             <path data-recorrido d="M12 0C4 120 20 240 12 360S4 600 12 720S20 900 12 1000" pathLength={1} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{ strokeDasharray: 1 }} />
           </svg>
 
@@ -246,8 +185,11 @@ function ComoFunciona() {
               <li key={p.titulo} className={cn('relative pl-10 lg:pl-0', LUGAR_EN_GRANDE[i])}>
                 {/* El punto sobre la línea del celular. */}
                 <span className={cn('absolute top-1.5 left-[4px] size-4 rounded-full border-2 border-tinta lg:hidden', p.lado === 'casera' ? 'bg-casera' : 'bg-recibe')} aria-hidden="true" />
-                {i === 0 ? <FotoPegada foto="puesto" giro={1.5} className="mb-5 w-[180px] lg:w-[170px]" /> : null}
-                {i === 1 ? <DibujoAbierto nombre="reading" acento="var(--hoja)" className="mb-3 w-[150px] lg:w-[160px]" /> : null}
+                {/* La casera le saca la foto a su caja: la misma de la entrada (propio, `recursos/doodles/`). */}
+                {i === 0 ? <DibujoAbierto entrada={0} nombre="foto-caja" acento="var(--hoja)" className="mb-3 w-[200px] lg:w-[210px]" /> : null}
+                {/* La caja y sus tres destinos: personas, animales y compost. Acento en tinta: el chancho lleva
+                    manchas oscuras, como en la escalera. Arriba de la línea, dibujos; abajo, íconos. */}
+                {i === 2 ? <DibujoAbierto entrada={0} nombre="decide-destino" acento="var(--tinta)" className="mb-3 w-[200px] lg:w-[210px]" /> : null}
                 {p.iconos ? (
                   <span className="mb-3 flex gap-2" aria-hidden="true">
                     {p.iconos.map((icono) => (
@@ -256,8 +198,7 @@ function ComoFunciona() {
                   </span>
                 ) : null}
                 <h3 className="titular text-[clamp(1.3rem,2vw,1.6rem)]">{p.titulo}</h3>
-                <p className="mt-2 max-w-[34ch] text-tinta/70">{p.texto}</p>
-                <p className="mt-3 text-sm font-semibold text-tinta/70">{p.quien}</p>
+                <p className="mt-2 max-w-[34ch] text-lg text-tinta/80">{p.texto}</p>
               </li>
             ))}
           </ol>
@@ -290,7 +231,7 @@ function Video() {
           <h2 className="titular max-w-[18ch] text-[clamp(1.9rem,4vw,2.8rem)]">
             Míralo funcionar, en <Subrayado>un minuto</Subrayado>
           </h2>
-          <p className="max-w-[30ch] text-crema/70">De la foto de la caja al lote aceptado, sin cortes.</p>
+          <p className="max-w-[30ch] text-crema/80">De la foto de la caja al lote aceptado, sin cortes.</p>
         </div>
         {/* En el celular, vertical (9:16), como se ve un video en el teléfono. */}
         <div className="relative mx-auto aspect-[9/16] w-full max-w-[360px] overflow-hidden rounded-3xl bg-crema sm:aspect-video sm:max-w-[1180px]">
@@ -301,12 +242,12 @@ function Video() {
               <div className="absolute inset-6 rounded-2xl border-2 border-dashed border-tinta/25" aria-hidden="true" />
               <button
                 type="button"
-                className="relative z-10 grid size-20 place-items-center rounded-full bg-tinta text-crema shadow-[var(--sombra-flotante)] sm:size-24"
+                className="boton-vivo relative z-10 grid size-20 place-items-center rounded-full bg-tinta text-crema shadow-[var(--sombra-flotante)] sm:size-24"
                 aria-label="Reproducir el video (todavía no está)"
               >
                 <Play className="ml-1 size-8 fill-current" />
               </button>
-              <DibujoAbierto nombre="selfie" acento="var(--casera)" className="absolute bottom-8 left-8 w-[45%] sm:bottom-[8%] sm:left-[7%] sm:w-[26%]" />
+              <DibujoAbierto entrada={0} nombre="selfie" acento="var(--casera)" className="absolute bottom-8 left-8 w-[45%] sm:bottom-[8%] sm:left-[7%] sm:w-[26%]" />
               <NotaAMano className="top-[16%] right-[10%] hidden md:flex">aquí va el video de la demo</NotaAMano>
             </div>
           )}
@@ -345,16 +286,17 @@ const BARRA = [
 ];
 
 /** Un celular con una pantalla de muestra de la app adentro, en sus colores de verdad (`papel`, `accion`…). */
-function Celular({ children, activa }: { children: ReactNode; activa: number }) {
+function Celular({ children, activa, descripcion }: { children: ReactNode; activa: number; descripcion: string }) {
   // En lo angosto se achica entero (`zoom`): así la pantalla de adentro queda igual, solo más chica.
   return (
-    <div className="relative w-[280px] shrink-0 rounded-[44px] bg-tinta p-2.5 text-left shadow-[var(--sombra-flotante)] max-sm:[zoom:0.8]">
+    // Es una ilustración, no la app: el lector de pantalla oye la descripción y no los botones de adentro.
+    <div role="img" aria-label={descripcion} className="relative w-[280px] shrink-0 rounded-[44px] bg-tinta p-2.5 text-left shadow-[var(--sombra-flotante)] max-sm:[zoom:0.8]">
       <div className="relative aspect-[9/19] overflow-hidden rounded-[36px] bg-papel">
         <span className="absolute top-2.5 left-1/2 z-10 h-6 w-24 -translate-x-1/2 rounded-full bg-tinta" />
         <div className="h-full px-4 pt-12 pb-24 text-[13px] leading-snug">{children}</div>
         <div className="absolute inset-x-3 bottom-3 flex rounded-2xl border border-regla bg-hoja p-1">
           {BARRA.map((b, i) => (
-            <span key={b.texto} className={cn('flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold text-tinta/70', i === activa && 'bg-accion-suave text-accion')}>
+            <span key={b.texto} className={cn('flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold text-tinta/80', i === activa && 'bg-accion-suave text-accion')}>
               <b.icono className="size-4" aria-hidden />
               {b.texto}
             </span>
@@ -381,12 +323,14 @@ const CONTEO = [
  * Las pantallas de muestra, en el orden de MOMENTOS: la de la casera y la de quien recibe.
  * Textos tal como están en la app (`i18n.tsx`). Puestos, kilos y convenios de ejemplo.
  */
-const PANTALLAS: { casera: () => ReactNode; recibe: () => ReactNode; barraCasera: number }[] = [
+const PANTALLAS: { casera: () => ReactNode; recibe: () => ReactNode; barraCasera: number; descCasera: string; descRecibe: string }[] = [
   {
     barraCasera: 0,
+    descCasera: 'Pantalla de la casera: su caja de mandarinas, con las frutas contadas por estado y el aviso de que 2 tienen moho.',
+    descRecibe: 'Pantalla de quien recibe: todavía no hay lotes para su convenio.',
     casera: () => (
       <>
-        <p className="text-xs text-tinta/70">Puesto 112 · Mandarinas</p>
+        <p className="text-xs text-tinta/80">Puesto 112 · Mandarinas</p>
         <p className="font-titular text-xl font-extrabold">Tu caja que sobró.</p>
         <img src="/ejemplos/mandarinas.jpg" alt="" width={240} height={110} className="mt-3 h-24 w-full rounded-xl object-cover" />
         <div className="mt-3 flex h-2.5 overflow-hidden rounded-full">
@@ -394,36 +338,38 @@ const PANTALLAS: { casera: () => ReactNode; recibe: () => ReactNode; barraCasera
             <span key={c.nombre} className={c.color} style={{ flexGrow: c.n }} />
           ))}
         </div>
-        <p className="mt-1.5 text-[11px] text-tinta/70">{CONTEO.map((c) => `${c.n} ${c.nombre}`).join(' · ')}</p>
+        <p className="mt-1.5 text-[11px] text-tinta/80">{CONTEO.map((c) => `${c.n} ${c.nombre}`).join(' · ')}</p>
         <div className="mt-3 rounded-xl bg-alerta-suave p-2.5 text-[12px] text-tinta">
           2 frutas tienen moho. Sácalas de la caja y toma otra foto: así lo demás puede ir a personas o a animales.
         </div>
-        <p className="mt-2 text-[12px] text-tinta/70">1 caja · 18 kg · Aguanta unos días</p>
+        <p className="mt-2 text-[12px] text-tinta/80">1 caja · 18 kg · Aguanta unos días</p>
       </>
     ),
     recibe: () => (
       <>
         <p className="font-titular text-xl font-extrabold">Lotes para ti.</p>
-        <p className="mt-1 text-[12px] text-tinta/70">Acepta lo que te sirve. Lo que no, pasa al siguiente convenio.</p>
+        <p className="mt-1 text-[12px] text-tinta/80">Acepta lo que te sirve. Lo que no, pasa al siguiente convenio.</p>
         <div className="mt-6 grid place-items-center gap-2 rounded-2xl border border-dashed border-regla bg-hoja px-4 py-8 text-center">
-          <DoodleIcon name="inbox" size={32} className="text-tinta/70" />
-          <p className="text-tinta/70">No hay lotes para ti ahora. Te avisamos cuando llegue uno.</p>
+          <DoodleIcon name="inbox" size={32} className="text-tinta/80" />
+          <p className="text-tinta/80">No hay lotes para ti ahora. Te avisamos cuando llegue uno.</p>
         </div>
       </>
     ),
   },
   {
     barraCasera: 0,
+    descCasera: 'Pantalla de la casera: le recomendamos el banco de alimentos y, si no responde, el comedor o el criadero, con lo que paga cada uno.',
+    descRecibe: 'Pantalla de quien recibe: un lote de 18 kg de mandarinas del puesto 112, para aceptar o rechazar.',
     casera: () => (
       <>
-        <p className="text-xs text-tinta/70">Otra foto · 28 mandarinas, sin moho</p>
+        <p className="text-xs text-tinta/80">Otra foto · 28 mandarinas, sin moho</p>
         <p className="font-titular text-xl font-extrabold">¿A quién le sirve?</p>
         <div className="mt-3 rounded-xl border-2 border-accion bg-hoja p-2.5">
           <p className="text-[11px] font-semibold text-accion">Recomendado · Personas</p>
           <p className="font-titular text-base font-extrabold">Banco de alimentos</p>
-          <p className="text-[11px] text-tinta/70">sin pago</p>
+          <p className="text-[11px] text-tinta/80">sin pago</p>
         </div>
-        <p className="mt-3 text-[11px] font-semibold text-tinta/70">Si no responde, pasa a</p>
+        <p className="mt-3 text-[11px] font-semibold text-tinta/80">Si no responde, pasa a</p>
         <ul className="mt-1 divide-y divide-regla rounded-xl border border-regla bg-hoja">
           {[
             ['Comedor popular · Personas', 'sin pago'],
@@ -431,7 +377,7 @@ const PANTALLAS: { casera: () => ReactNode; recibe: () => ReactNode; barraCasera
           ].map(([n, p]) => (
             <li key={n} className="flex items-center justify-between gap-2 px-2.5 py-2 text-[12px]">
               <span className="truncate">{n}</span>
-              <span className="shrink-0 text-tinta/70">{p}</span>
+              <span className="shrink-0 text-tinta/80">{p}</span>
             </li>
           ))}
         </ul>
@@ -448,11 +394,11 @@ const PANTALLAS: { casera: () => ReactNode; recibe: () => ReactNode; barraCasera
           <div className="p-2.5">
             <div className="flex items-center justify-between gap-2">
               <Etiqueta>Ofrecido</Etiqueta>
-              <span className="text-[11px] text-tinta/70">responde en 14:20</span>
+              <span className="text-[11px] text-tinta/80">responde en 14:20</span>
             </div>
             <p className="mt-1.5 font-semibold">Puesto 112 · Mandarinas</p>
-            <p className="text-[12px] text-tinta/70">18 kg · 1 caja</p>
-            <p className="mt-2 text-[11px] text-tinta/70">Revisamos solo por el aspecto: mira la fruta antes de repartirla.</p>
+            <p className="text-[12px] text-tinta/80">18 kg · 1 caja</p>
+            <p className="mt-2 text-[11px] text-tinta/80">Revisamos solo por el aspecto: mira la fruta antes de repartirla.</p>
             <div className="mt-2.5 flex gap-1.5">
               <span className="flex min-h-9 flex-1 items-center justify-center rounded-xl border-2 border-tinta/15 text-[12px] font-semibold">No me sirve</span>
               <span className="flex min-h-9 flex-1 items-center justify-center rounded-xl bg-accion text-[12px] font-semibold text-white">Aceptar</span>
@@ -464,17 +410,19 @@ const PANTALLAS: { casera: () => ReactNode; recibe: () => ReactNode; barraCasera
   },
   {
     barraCasera: 1,
+    descCasera: 'Pantalla de la casera: su lote fue aceptado por el banco de alimentos y lo recogen de 16:00 a 18:00.',
+    descRecibe: 'Pantalla de quien recibe: la lista de recojo de cuatro puestos, 63 kg, que ya vale el viaje.',
     casera: () => (
       <>
         <p className="font-titular text-xl font-extrabold">Tus lotes de hoy.</p>
         <div className="mt-3 rounded-2xl border border-regla bg-hoja p-2.5">
           <div className="flex items-center justify-between gap-2">
             <Etiqueta ok>Aceptado</Etiqueta>
-            <span className="text-[11px] text-tinta/70">Puesto 112</span>
+            <span className="text-[11px] text-tinta/80">Puesto 112</span>
           </div>
           <p className="mt-1.5 font-semibold">Mandarinas · 18 kg</p>
-          <p className="text-[12px] text-tinta/70">→ Banco de alimentos · Personas</p>
-          <p className="mt-1 text-[12px] text-tinta/70">Recoge 16:00–18:00</p>
+          <p className="text-[12px] text-tinta/80">→ Banco de alimentos · Personas</p>
+          <p className="mt-1 text-[12px] text-tinta/80">Recoge 16:00–18:00</p>
         </div>
       </>
     ),
@@ -494,11 +442,11 @@ const PANTALLAS: { casera: () => ReactNode; recibe: () => ReactNode; barraCasera
           ].map(([p, k]) => (
             <li key={p} className="flex justify-between px-2.5 py-2 text-[12px]">
               <span>{p}</span>
-              <span className="text-tinta/70">{k}</span>
+              <span className="text-tinta/80">{k}</span>
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[11px] text-tinta/70">Recoge 16:00–18:00 · Cupo de hoy: 63 / 300 kg</p>
+        <p className="mt-2 text-[11px] text-tinta/80">Recoge 16:00–18:00 · Cupo de hoy: 63 / 300 kg</p>
       </>
     ),
   },
@@ -583,7 +531,7 @@ function Historias() {
                 aria-controls="detalle-momento"
                 tabIndex={activa ? 0 : -1}
                 onClick={() => elegir(i)}
-                className={cn('flex min-h-12 items-center transition-colors', activa ? 'text-tinta' : 'text-tinta/70 hover:text-tinta')}
+                className={cn('flex min-h-12 items-center transition-colors', activa ? 'text-tinta' : 'text-tinta/80 hover:text-tinta')}
               >
                 <span className="titular relative text-[clamp(1.2rem,1.9vw,1.5rem)]">
                   {m.nombre}
@@ -618,21 +566,33 @@ function Historias() {
         {(['casera', 'recibe'] as const).map((lado) => {
           const casera = lado === 'casera';
           return (
-            <div key={lado} className={cn('flex flex-col items-center rounded-[32px] px-5 py-8 text-center sm:px-10 sm:py-10', casera ? 'bg-casera' : 'bg-recibe')}>
+            <div
+              key={lado}
+              className={cn(
+                'flex flex-col items-center rounded-[32px] px-5 py-8 text-center ring-1 ring-tinta/10 sm:px-10 sm:py-10',
+                casera ? 'bg-[color-mix(in_oklab,var(--casera)_55%,var(--hoja))]' : 'bg-[color-mix(in_oklab,var(--recibe)_55%,var(--hoja))]',
+              )}
+            >
               <h3 className="titular text-[clamp(1.6rem,3vw,2.2rem)]">{casera ? 'Si vendes en el Abasto' : 'Si recibes fruta'}</h3>
               {/* El mismo alto en los dos bloques (dos renglones): así los celulares quedan a la par. */}
-              <p className="mt-2 max-w-[34ch] text-tinta/70 lg:min-h-12">{casera ? 'Al cierre, con una mano y sin señal.' : 'Bancos de alimentos, comedores, criaderos, lecherías y compost.'}</p>
+              <p className="mt-2 max-w-[34ch] text-tinta/80 lg:min-h-12">{casera ? 'Al cierre, con una mano y sin señal.' : 'Bancos de alimentos, comedores, criaderos, lecherías y compost.'}</p>
               <div className="mt-8">
-                <Celular activa={casera ? pantalla.barraCasera : 2}>
+                <Celular activa={casera ? pantalla.barraCasera : 2} descripcion={casera ? pantalla.descCasera : pantalla.descRecibe}>
                   <div key={actual} className="h-full" style={entrar}>
                     {casera ? pantalla.casera() : pantalla.recibe()}
                   </div>
                 </Celular>
               </div>
-              <p key={actual} className="mt-8 min-h-[3em] max-w-[34ch] text-tinta/70" style={entrar}>
+              <p key={actual} className="mt-8 min-h-[3em] max-w-[34ch] text-tinta/80" style={entrar}>
                 {MOMENTOS[actual][lado]}
               </p>
-              <a href={casera ? '#/' : '#empezar'} className="mt-5 inline-flex min-h-12 items-center gap-1.5 rounded-full bg-tinta px-5 text-[15px] font-medium text-crema">
+              <a
+                href={casera ? '#/' : '#empezar'}
+                className={cn(
+                  'boton-vivo mt-5 inline-flex min-h-12 items-center gap-1.5 rounded-full px-5 text-[15px] font-semibold text-tinta shadow-[inset_0_-3px_0_0_rgb(42_28_18/0.18)] ring-1 ring-tinta/15',
+                  casera ? 'bg-casera' : 'bg-recibe',
+                )}
+              >
                 {casera ? (
                   <>
                     Probar la app <ArrowUpRight className="size-4" />
@@ -647,38 +607,55 @@ function Historias() {
           );
         })}
       </div>
-      <p className="mt-4 text-center text-sm text-tinta/70">Pantallas, puestos, kilos y convenios de ejemplo, sin contacto.</p>
+      <p className="mt-4 text-center text-[15px] text-tinta/80">Pantallas, puestos, kilos y convenios de ejemplo, sin contacto.</p>
     </section>
   );
 }
 
 /* ---- A dónde va: la escalera -------------------------------------------- */
 
-const ESCALONES: { icono: string; nombre: string; quienes: string; recibe: string; nunca: string; ojo: string; cascada?: string }[] = [
+/**
+ * Los escalones: a la vista, quién recibe, «Recibe» y «Nunca»; el resto, en «Ver reglas». Los textos
+ * salen de las reglas de la app (`destino/seguridad.ts`, `i18n.tsx`) y del PRD §22.3, sin cambiar lo
+ * que dicen.
+ */
+const ESCALONES: { icono: string; nombre: string; quienes: string; recibe: string; nunca: string; reglas: string[]; cascada?: string }[] = [
   {
     icono: 'users',
     nombre: 'Personas',
-    quienes: 'Bancos de alimentos y comedores. No pagan.',
-    recibe: 'Fruta verde, en punto o madura, sin moho.',
-    nunca: 'Fruta pasada ni con moho. Con golpes, hasta el 20 % del lote (cifra por confirmar).',
-    ojo: 'Revisamos solo por el aspecto: mira la fruta antes de repartirla. La entrega va con acta del convenio.',
+    quienes: 'Bancos de alimentos y comedores · no pagan',
+    recibe: 'Verde, en punto o madura, sin moho.',
+    nunca: 'Pasada ni con moho.',
+    reglas: [
+      'Con golpes, hasta el 20 % del lote (cifra por confirmar).',
+      'Revisamos solo por el aspecto: mira la fruta antes de repartirla.',
+      'La entrega va con acta del convenio.',
+    ],
   },
   {
     icono: 'paw-print',
     nombre: 'Animales',
-    quienes: 'Criaderos y lecherías. Pagan un precio fijo por kilo, acordado en el convenio.',
+    quienes: 'Criaderos y lecherías · pagan un precio fijo por kilo',
     recibe: 'Lo que no fue a personas, sin moho.',
-    nunca: 'Tomate verde, por la tomatina y la solanina. A los cerdos, nada de restos de comida con carne: solo residuo vegetal separado en el puesto.',
-    ojo: 'Cítricos en poca cantidad. A las vacas, cortados, de a poco, con forraje y nunca a libre acceso.',
+    nunca: 'Tomate verde. A los cerdos, restos de comida con carne.',
+    reglas: [
+      'El tomate verde, por la tomatina y la solanina.',
+      'A los cerdos, solo residuo vegetal separado en el puesto.',
+      'Cítricos en poca cantidad y sin semillas.',
+      'A las vacas, cortados, de a poco, con forraje y nunca a libre acceso.',
+    ],
     cascada: '¿no puede ir a personas, o nadie la recibe a tiempo? baja un escalón',
   },
   {
     icono: 'potted-plant',
     nombre: 'Compost',
-    quienes: 'Lombricultura del mercado y planta municipal. No pagan.',
+    quienes: 'Lombricultura del mercado y planta municipal · no pagan',
     recibe: 'Lo que tiene moho o está podrido, y lo que nadie más recibe.',
-    nunca: 'Cítricos a la lombricultura. Bolsas ni etiquetas: va mezclado con material seco.',
-    ojo: 'En nuestra propuesta, la planta municipal (7 t por día, según Swisscontact) cierra la ruta: ningún lote se queda sin destino.',
+    nunca: 'Cítricos a la lombricultura, bolsas ni etiquetas.',
+    reglas: [
+      'Va mezclado con material seco.',
+      'En nuestra propuesta, la planta municipal (hasta 7 t por día, según Swisscontact) cierra la ruta: ningún lote se queda sin destino.',
+    ],
     cascada: '¿tampoco? va al compost',
   },
 ];
@@ -687,8 +664,9 @@ const ESCALONES: { icono: string; nombre: string; quienes: string; recibe: strin
 const BAJADA = ['', 'lg:mt-[88px]', 'lg:mt-[176px]'];
 
 /**
- * A dónde va la fruta: la escalera personas → animales → compost, con las reglas de seguridad
- * a la vista. Cada escalón es una tabla dibujada a mano con su texto apoyado encima.
+ * A dónde va la fruta: la escalera personas → animales → compost. Cada escalón es una tabla
+ * dibujada a mano con dos renglones encima («Recibe» y «Nunca»); el resto de las reglas, en «Ver
+ * reglas». Así, en el celular no es una pared de texto.
  */
 function ADondeVa() {
   return (
@@ -697,13 +675,13 @@ function ADondeVa() {
         <h2 className="titular max-w-[18ch] text-balance text-[clamp(2.1rem,5vw,3.4rem)]">
           A dónde va la fruta, y a dónde <Subrayado>nunca</Subrayado>
         </h2>
-        <p className="mt-4 max-w-[40ch] text-lg text-tinta/70">Bajamos un escalón solo cuando el de arriba no puede recibirla.</p>
+        <p className="mt-4 max-w-[40ch] text-lg text-tinta/80">Bajamos un escalón solo cuando el de arriba no puede recibirla.</p>
 
         <ol className="mt-12 grid gap-10 sm:mt-14 lg:mt-20 lg:grid-cols-3 lg:gap-8">
           {ESCALONES.map((e, i) => (
             <li key={e.nombre} className={cn('relative', BAJADA[i], i === 1 && 'pl-4 lg:pl-0', i === 2 && 'pl-8 lg:pl-0')}>
               {/* En la pantalla grande, la frase va encima de su tabla sin empujarla: los escalones bajan parejo. */}
-              {e.cascada ? <p className="mb-3 font-mano text-xl leading-tight text-tinta/70 lg:absolute lg:bottom-full lg:mb-2">↘ {e.cascada}</p> : null}
+              {e.cascada ? <p className="mb-3 font-mano text-xl leading-snug text-tinta/80 lg:absolute lg:bottom-full lg:mb-2">↘ {e.cascada}</p> : null}
               {/* La tabla del escalón, a mano. */}
               <svg viewBox="0 0 300 12" preserveAspectRatio="none" className="h-3 w-full text-tinta" style={{ filter: 'url(#temblor)' }} aria-hidden="true">
                 <path d="M2 7C60 3 140 9 200 5S280 6 298 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
@@ -712,34 +690,36 @@ function ADondeVa() {
                 <DoodleIcon name={e.icono} boilId="temblor" size={30} className="shrink-0" />
                 {e.nombre}
               </h3>
-              <p className="mt-2 text-tinta/70">{e.quienes}</p>
-              <dl className="mt-4 space-y-3 text-[15px] leading-snug">
-                <div>
-                  <dt className="font-semibold">Recibe</dt>
-                  <dd className="text-tinta/70">{e.recibe}</dd>
-                </div>
-                <div>
-                  <dt className="flex items-center gap-1.5 font-bold">
-                    <DoodleIcon name="warning" size={18} className="shrink-0" />
-                    Nunca
-                  </dt>
-                  <dd className="text-tinta/70">{e.nunca}</dd>
-                </div>
-                <div>
-                  <dt className="font-semibold">Ojo</dt>
-                  <dd className="text-tinta/70">{e.ojo}</dd>
-                </div>
+              <p className="mt-2 text-tinta/80">{e.quienes}</p>
+              <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-base leading-snug">
+                <dt className="font-semibold">Recibe</dt>
+                <dd className="text-tinta/80">{e.recibe}</dd>
+                <dt className="font-semibold">Nunca</dt>
+                <dd className="text-tinta/80">{e.nunca}</dd>
               </dl>
+              {/* El detalle y los porqués, a un toque: se abre dentro de su columna. */}
+              <details className="group mt-2">
+                <summary className="flex min-h-12 w-fit cursor-pointer list-none items-center gap-1.5 font-semibold underline decoration-tinta/30 underline-offset-4 [&::-webkit-details-marker]:hidden">
+                  Ver reglas
+                  <ChevronDown className="size-4 transition-transform duration-200 group-open:rotate-180" aria-hidden />
+                </summary>
+                <ul className="mt-1 list-disc space-y-1.5 pl-5 text-base leading-snug text-tinta/80">
+                  {e.reglas.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
+              </details>
             </li>
           ))}
         </ol>
 
         <div className="mt-12 flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <p className="flex max-w-[52ch] items-start gap-3 text-tinta/70">
+          <p className="flex max-w-[52ch] items-start gap-3 text-tinta/80">
             <DoodleIcon name="shield-check" boilId="temblor" size={28} className="shrink-0 text-tinta" />
             Estas reglas están escritas con su fuente: no las decide la IA. Falta revisarlas con un veterinario y con el SENASAG.
           </p>
-          <DibujoAbierto nombre="petting" acento="var(--recibe)" className="w-[160px] shrink-0 self-end sm:w-[200px]" />
+          {/* Un chancho y dos gallinas comiendo cáscaras: lo que no fue a personas (propio, `recursos/doodles/`). */}
+          <DibujoAbierto entrada={0} nombre="animales-fruta" acento="var(--tinta)" className="w-[200px] shrink-0 self-end sm:w-[260px]" />
         </div>
       </div>
     </section>
@@ -747,9 +727,6 @@ function ADondeVa() {
 }
 
 /* ---- Preguntas ---------------------------------------------------------- */
-
-/** El correo de contacto. De ejemplo: cambiarlo por el del equipo. */
-const CONTACTO = 'mailto:hola@ejemplo.com';
 
 const PREGUNTAS: { lado: Lado; titulo: string; lista: [string, string][] }[] = [
   {
@@ -769,7 +746,7 @@ const PREGUNTAS: { lado: Lado; titulo: string; lista: [string, string][] }[] = [
     lado: 'recibe',
     titulo: 'Si recibes',
     lista: [
-      ['¿Cómo me sumo?', 'Déjanos tu correo al final de la página. Es una demo: todavía no hay convenios firmados y el correo no se guarda.'],
+      ['¿Cómo me sumo?', 'Te registras con tu correo al final de la página. Es una demo: todavía no hay convenios firmados y el correo no se guarda.'],
       [
         '¿Cómo sé en qué estado viene la fruta?',
         'Cada lote llega con su foto, los kilos y cuántas frutas están verdes, en punto, maduras o pasadas. Lo revisamos solo por el aspecto: mira la fruta antes de repartirla.',
@@ -790,19 +767,14 @@ function Preguntas() {
           <h2 className="titular max-w-[12ch] text-[clamp(2.1rem,5vw,3.4rem)]">
             Lo que suelen <Subrayado>preguntar</Subrayado>
           </h2>
-          <p className="mt-4 max-w-[30ch] text-tinta/70">
-            ¿Te falta algo?{' '}
-            <a href={CONTACTO} className="underline decoration-tinta/30 underline-offset-4 hover:text-tinta">
-              Escríbenos
-            </a>
-            .
-          </p>
-          <FotoPegada foto="verduras" giro={-2} className="mt-10 hidden w-[240px] lg:block" />
+          {/* «¿Te falta algo? Escríbenos» vuelve cuando haya un correo del equipo (no uno de ejemplo). */}
+          {/* La casera y quien recibe conversando: las dudas de los dos lados (propio, `recursos/doodles/`). */}
+          <DibujoAbierto entrada={0} nombre="conversan" acento="var(--casera)" className="mt-8 w-[260px] sm:w-[300px] lg:mt-10 lg:w-full lg:max-w-[340px]" />
         </div>
         <div className="space-y-12">
           {PREGUNTAS.map((g) => (
             <div key={g.lado}>
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-tinta/70">
+              <h3 className="flex items-center gap-2 text-base font-semibold text-tinta/80">
                 <span className={cn('h-1.5 w-6 rounded-full', g.lado === 'casera' ? 'bg-casera' : 'bg-recibe')} aria-hidden="true" />
                 {g.titulo}
               </h3>
@@ -820,7 +792,7 @@ function Preguntas() {
                         <Plus className="size-5" />
                       </span>
                     </summary>
-                    <p className="max-w-[60ch] pb-6 text-lg text-tinta/70">{r}</p>
+                    <p className="max-w-[60ch] pb-6 text-lg text-tinta/80">{r}</p>
                   </details>
                 ))}
               </div>
@@ -834,9 +806,10 @@ function Preguntas() {
 
 /* ---- El cierre ---------------------------------------------------------- */
 
-const QUE_RECIBE = ['Personas', 'Animales', 'Compost'];
-
-/** El formulario de quien recibe. Todavía no guarda nada, y lo dice. */
+/**
+ * El registro de quien recibe, por correo: una sola píldora con el correo y el botón, para que pese lo mismo que
+ * «Probar la app» del otro lado. Todavía no guarda nada, y lo dice.
+ */
 function Formulario() {
   const [estado, setEstado] = useState<'reposo' | 'error' | 'enviado'>('reposo');
   const campo = useRef<HTMLInputElement>(null);
@@ -853,40 +826,31 @@ function Formulario() {
 
   return (
     <form id="empezar" noValidate onSubmit={enviar} className="scroll-mt-28">
-      <fieldset>
-        <legend className="text-[15px] font-medium text-crema">¿Qué recibes? (opcional)</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {QUE_RECIBE.map((q) => (
-            <label key={q} className="relative">
-              <input type="checkbox" name="recibe" value={q} className="peer sr-only" />
-              <span className="flex min-h-12 cursor-pointer items-center rounded-full border-2 border-crema/30 px-4 text-[15px] text-crema transition peer-checked:border-recibe peer-checked:bg-recibe peer-checked:text-tinta peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-crema">
-                {q}
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <label htmlFor="correo" className="mt-5 block text-[15px] font-medium text-crema">
+      <label htmlFor="correo" className="sr-only">
         Correo de tu comedor, criadero o compost
       </label>
-      <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+      <div className="flex items-center gap-1 rounded-full bg-hoja p-1.5">
         <input
           ref={campo}
           id="correo"
           type="email"
           inputMode="email"
           autoComplete="email"
-          placeholder="nombre@correo.com"
+          placeholder="Tu correo"
           aria-invalid={estado === 'error'}
           aria-describedby="mensaje-correo"
           onInput={() => estado !== 'reposo' && setEstado('reposo')}
-          className="min-h-12 min-w-0 flex-1 rounded-full bg-hoja px-5 text-base text-tinta outline-none placeholder:text-tinta/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema"
+          className="min-h-11 min-w-0 flex-1 rounded-full bg-transparent px-4 text-base text-tinta outline-none placeholder:text-tinta/60"
         />
-        <button type="submit" className="flex min-h-12 shrink-0 items-center justify-center rounded-full bg-recibe px-6 text-[15px] font-semibold text-tinta">
-          {estado === 'enviado' ? '¡Gracias!' : 'Quiero recibir fruta'}
+        <button type="submit" className="boton-vivo flex min-h-11 shrink-0 items-center justify-center rounded-full bg-recibe px-5 text-[15px] font-semibold whitespace-nowrap text-tinta">
+          {estado === 'enviado' ? (
+            '¡Gracias!'
+          ) : (
+            'Registrarme'
+          )}
         </button>
       </div>
-      <p id="mensaje-correo" className="mt-3 flex items-start gap-2 text-sm text-crema/70" aria-live="polite">
+      <p id="mensaje-correo" className="mt-3 flex items-start justify-center gap-2 text-[15px] text-crema/80" aria-live="polite">
         {estado === 'error' ? (
           <>
             <DoodleIcon name="warning" size={18} className="shrink-0 text-crema" />
@@ -902,31 +866,30 @@ function Formulario() {
   );
 }
 
-/** El cierre: la franja oscura con las dos puertas otra vez, y alguien que sale corriendo a empezar. */
+/** El cierre: la franja oscura con las dos puertas otra vez, centrada y sin dibujo. */
 function Cierre() {
   return (
     <section className="px-2 pt-20 pb-6 sm:px-4 sm:pt-24">
-      <div className="mx-auto max-w-[1800px] rounded-[32px] bg-tinta px-6 py-12 text-crema sm:px-14 sm:py-16 lg:px-24 lg:py-20">
+      <div className="relative isolate mx-auto max-w-[1800px] overflow-hidden rounded-[32px] bg-tinta px-6 py-12 text-crema sm:px-14 sm:py-16 lg:px-24 lg:py-20">
+        <Trama className="inset-0 size-full text-[var(--trama-tinta)]" />
         <div className="mx-auto max-w-[1100px]">
-          <div className="flex flex-col-reverse items-start justify-between gap-6 sm:flex-row sm:items-center">
-            <h2 className="titular max-w-[16ch] text-[clamp(2.2rem,5vw,3.6rem)]">
-              La caja que sobra hoy ya tiene <Subrayado>destino</Subrayado>.
-            </h2>
-            {/* Directo sobre la tinta: trazo crema y camisa mandarina, a pleno. Corre hacia los botones. */}
-            <DibujoAbierto nombre="sprinting" acento="var(--casera)" trazo="var(--crema)" className="w-[220px] shrink-0 -scale-x-100 self-end sm:w-[280px] sm:self-auto lg:w-[340px]" />
-          </div>
+          <h2 className="titular mx-auto max-w-[16ch] text-center text-[clamp(2.2rem,5vw,3.6rem)]">
+            La caja que sobra hoy ya tiene <Subrayado>destino</Subrayado>.
+          </h2>
 
-          <div className="mt-12 grid gap-10 lg:grid-cols-2 lg:gap-0">
-            <div className="lg:pr-12">
+          {/* `grid-cols-1` (minmax(0,1fr)): sin eso, en el celular la columna se estira al ancho del campo de correo. */}
+          <div className="mt-12 grid grid-cols-1 gap-10 text-center lg:grid-cols-2 lg:gap-0">
+            <div className="flex flex-col items-center lg:pr-12">
               <h3 className="titular text-[clamp(1.5rem,2.4vw,1.9rem)]">Si vendes</h3>
-              <p className="mt-2 max-w-[34ch] text-crema/70">Toma la foto de tu caja al cierre. Te decimos a quién le sirve.</p>
-              <a href="#/" className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-casera px-6 text-base font-semibold text-tinta">
+              <p className="mt-2 max-w-[34ch] text-crema/80">Toma la foto de tu caja al cierre. Te decimos a quién le sirve.</p>
+              <a href="#/" className="boton-vivo mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-casera px-6 text-base font-semibold text-tinta">
                 Probar la app <ArrowUpRight className="size-5" />
               </a>
             </div>
-            <div className="border-t border-crema/20 pt-10 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
+            <div className="flex flex-col items-center border-t border-crema/20 pt-10 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
               <h3 className="titular text-[clamp(1.5rem,2.4vw,1.9rem)]">Si recibes</h3>
-              <div className="mt-4">
+              <p className="mt-2 max-w-[34ch] text-crema/80">Comedor, criadero o compost: regístrate con tu correo.</p>
+              <div className="mt-6 w-full max-w-md">
                 <Formulario />
               </div>
             </div>
@@ -938,35 +901,26 @@ function Cierre() {
 }
 
 function Pie() {
-  const enlace = 'underline decoration-tinta/30 underline-offset-4 hover:text-tinta';
+  // Los enlaces del pie, con 44 px de alto para el dedo aunque vayan dentro del texto.
+  const enlace = 'inline-flex min-h-11 items-center underline decoration-tinta/30 underline-offset-4 hover:text-tinta';
   return (
     <footer className="px-4 pt-10 pb-12 sm:px-6">
-      <div className="mx-auto flex max-w-[1100px] flex-col gap-6 text-sm text-tinta/70 sm:flex-row sm:items-start sm:justify-between">
+      <div className="mx-auto flex max-w-[1100px] flex-col gap-6 text-[15px] text-tinta/80 sm:flex-row sm:items-start sm:justify-between">
         <Logo nombreSiempre />
-        <p className="max-w-[70ch]">
-          Pantallas, puestos, kilos y convenios de ejemplo, sin contacto. Fotos del Mercado Abasto de Santa Cruz: Wawitasny7, Wikimedia Commons,{' '}
-          <a href={LICENCIA} className={enlace}>
-            CC BY-SA 4.0
-          </a>
-          , recortadas (
-          {Object.values(FOTOS).map((f, i) => (
-            <span key={f.ficha}>
-              {i > 0 ? ', ' : ''}
-              <a href={f.ficha} className={enlace}>
-                ficha {i + 1}
-              </a>
-            </span>
-          ))}
-          ). Dibujos de{' '}
-          <a href="https://www.opendoodles.com" className={enlace}>
-            Open Doodles
-          </a>{' '}
-          (CC0) e íconos de{' '}
-          <a href="https://doodle.oreoui.com" className={enlace}>
-            Oreo Doodle Icons
-          </a>{' '}
-          (MIT).
-        </p>
+        <div className="max-w-[60ch] space-y-1">
+          <p>Pantallas, puestos, kilos y convenios de ejemplo, sin contacto.</p>
+          <p>
+            Dibujos propios y de{' '}
+            <a href="https://www.opendoodles.com" className={enlace}>
+              Open Doodles
+            </a>{' '}
+            (CC0) e íconos de{' '}
+            <a href="https://doodle.oreoui.com" className={enlace}>
+              Oreo Doodle Icons
+            </a>{' '}
+            (MIT).
+          </p>
+        </div>
       </div>
     </footer>
   );
@@ -981,9 +935,15 @@ export function Portada() {
     if (id) document.getElementById(id)?.scrollIntoView();
   }, []);
 
+  // En iOS, el hundido de los botones al tocarlos (`:active`) solo funciona si la página escucha el dedo.
+  useEffect(() => {
+    const nada = () => {};
+    document.addEventListener('touchstart', nada, { passive: true });
+    return () => document.removeEventListener('touchstart', nada);
+  }, []);
+
   return (
     <div className="margen min-h-dvh">
-      <FiltroMadera />
       <ScrollSuave />
       <Cabecera />
       <main>
