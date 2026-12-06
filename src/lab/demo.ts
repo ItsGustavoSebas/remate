@@ -152,7 +152,7 @@ export function generarDemo(ahora = Date.now(), semilla = 2026): Lote[] {
       estado: 'aceptado',
       aceptadoPor,
       aceptadoEn: respuestas.at(-1)?.en ?? creado,
-      pago: Math.round(r.kilos * c.precioKg),
+      pago: Math.round(r.kilos * (c.precioKg[r.producto] ?? 0)),
       ubicacion: { lat: lugar.lat, lng: lugar.lng, precision: 8 + Math.round(rnd() * 20) },
       demo: true,
     };
