@@ -7,7 +7,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useMemo, useState } from 'react';
 import type { Lote, Respuesta } from '@/tipos';
-import { convenio } from '@/destino/convenios';
+import { convenio, pagoLote } from '@/destino/convenios';
 import { ejemplosDe, entrenarOrdenador, kilosAceptadosHoy, type Modelo } from '@/destino/ordenador';
 import { ventana } from './tiempo';
 
@@ -171,7 +171,7 @@ function aplicar<T extends Omit<Lote, 'foto'>>(l: T): T {
       estado: l.estado === 'entregado' ? 'entregado' : 'aceptado',
       aceptadoPor: acepto.convenio,
       aceptadoEn: acepto.en,
-      pago: Math.round(l.kilos * (c?.precioKg ?? 0)),
+      pago: c ? pagoLote(c, l.producto, l.kilos).total : 0,
     };
   }
   // La planta municipal recibe sin responder: eso lo resuelve situacion(), no hace falta aceptadoPor.
