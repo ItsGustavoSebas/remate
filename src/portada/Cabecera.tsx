@@ -20,16 +20,23 @@ export function Simbolo({ className }: { className?: string }) {
   );
 }
 
-/** El símbolo y el nombre, en texto vivo. */
-export function Logo({ conNombre = true, nombreSiempre = false }: { conNombre?: boolean; nombreSiempre?: boolean }) {
+/**
+ * El símbolo y el nombre, en texto vivo. `enCapsula`: la cabecera flota; el nombre se queda solo donde
+ * entra (desde 1024 px) y en lo angosto queda el símbolo solo, para que entren el botón y el menú.
+ */
+export function Logo({ enCapsula = false, nombreSiempre = false }: { enCapsula?: boolean; nombreSiempre?: boolean }) {
   return (
-    <a href="#" className="flex min-h-11 items-center gap-2 text-tinta" aria-label="Rescate del Abasto, inicio">
+    <a href="#" className="flex min-h-11 min-w-11 items-center gap-2 text-tinta" aria-label="Rescate del Abasto, inicio">
       <Simbolo />
       <span
         className={cn(
           'overflow-hidden text-lg font-semibold tracking-[-0.03em] whitespace-nowrap transition-[max-width,opacity] duration-300',
-          // En un celular angosto, solo el símbolo: si no, los botones no entran.
-          nombreSiempre ? 'max-w-48' : conNombre ? 'max-w-0 opacity-0 min-[480px]:max-w-48 min-[480px]:opacity-100' : 'max-w-0 opacity-0',
+          // En un celular angosto, arriba, solo el símbolo: si no, el botón y el menú no entran.
+          nombreSiempre
+            ? 'max-w-48'
+            : enCapsula
+              ? 'max-w-0 opacity-0 lg:max-w-48 lg:opacity-100'
+              : 'max-w-0 opacity-0 min-[480px]:max-w-48 min-[480px]:opacity-100',
         )}
       >
         Rescate del Abasto
@@ -40,18 +47,21 @@ export function Logo({ conNombre = true, nombreSiempre = false }: { conNombre?: 
 
 /** Los enlaces llevan a las secciones de la portada; se cambian junto con ella (y con `secciones.ts`). */
 const ENLACES: [string, string][] = [
-  ['Video', '#video'],
-  ['Cómo funciona', '#como-funciona'],
+  ['La demo', '#video'],
+  ['El recorrido', '#como-funciona'],
   ['A dónde va', '#a-donde-va'],
   ['Preguntas', '#preguntas'],
 ];
 
 /**
  * El encabezado. Arriba ocupa todo el ancho y no tiene fondo; al bajar se
- * despega de los bordes y queda flotando como una píldora blanca con sombra,
- * y el logo se queda solo con el símbolo.
+ * despega de los bordes y queda flotando como una cápsula clara con sombra, **del ancho de su
+ * contenido**: el logo, los enlaces y el botón, uno al lado del otro y sin huecos. En lo angosto, el
+ * logo queda solo con el símbolo.
  *
- * «Entrar» lleva a la entrada de los convenios (con Google); con la sesión iniciada dice «Mis ofertas».
+ * «Entrar» lleva a la entrada de los convenios (con Google) y, con la sesión iniciada, dice «Mis ofertas».
+ * Va como enlace, igual que las secciones: «Probar la app» va en el gris cálido y ninguno de los dos
+ * compite con las dos puertas de la entrada, que son las acciones principales.
  */
 export function Cabecera() {
   const { sesion } = useSesion();
@@ -70,13 +80,13 @@ export function Cabecera() {
     <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3">
       <div
         className={cn(
-          'flex w-full items-center justify-between gap-4 transition-[max-width,margin,padding,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          'flex items-center transition-[margin,padding,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
           flota
-            ? 'mt-3 max-w-3xl rounded-full border border-hoja/70 bg-hoja/55 py-1.5 pr-1.5 pl-4 shadow-[var(--sombra-flotante)] backdrop-blur-xl backdrop-saturate-150'
-            : 'mt-0 max-w-[1240px] rounded-none border border-transparent bg-transparent px-4 py-4 sm:px-6',
+            ? 'mt-3 w-auto gap-2 rounded-full border border-hoja/70 bg-hoja/55 py-1.5 pr-1.5 pl-4 shadow-[var(--sombra-flotante)] backdrop-blur-xl backdrop-saturate-150'
+            : 'mt-0 w-full max-w-[1240px] justify-between gap-4 rounded-none border border-transparent bg-transparent px-4 py-4 sm:px-6',
         )}
       >
-        <Logo conNombre={!flota} />
+        <Logo enCapsula={flota} />
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Principal">
           {ENLACES.map(([e, destino]) => (
@@ -87,10 +97,10 @@ export function Cabecera() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <a href="#/convenio" className="hidden min-h-11 items-center rounded-full bg-boton-suave px-4 text-[15px] font-medium whitespace-nowrap sm:flex">
+          <a href="#/convenio" className="hidden min-h-11 items-center rounded-full px-3 text-[15px] font-medium whitespace-nowrap text-tinta transition-colors hover:bg-tinta/5 sm:flex">
             {entrar}
           </a>
-          <a href="#/" className="flex min-h-11 items-center rounded-full bg-tinta px-4 text-[15px] font-medium whitespace-nowrap text-crema">
+          <a href="#/" className="boton-vivo flex min-h-11 items-center rounded-full bg-boton-suave px-4 text-[15px] font-medium whitespace-nowrap text-tinta">
             Probar la app
           </a>
           <button
