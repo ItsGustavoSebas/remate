@@ -70,7 +70,8 @@ export function simular(lotes: { r: Rasgos; u: Record<string, number> }[], apren
   const tramos: number[] = [];
   let enTramo = 0;
   lotes.forEach(({ r, u }, i) => {
-    const ruta = rutaDe(opciones(r, modelo));
+    // Sin el mínimo de convenios (regla de producto): aquí se mide solo lo que aprende el ordenador.
+    const ruta = rutaDe(opciones(r, modelo, {}, undefined, 0));
     let intentos = 0;
     for (const id of ruta) {
       const c = convenio(id)!;

@@ -23,6 +23,12 @@ export const UMBRAL = 0.15;
  * la demo casi todos los lotes vencían sin respuesta, y el ordenador terminaba sin ofrecerle nada a nadie.
  */
 export const MINIMO_RESPUESTAS = 3;
+/**
+ * Cada lote se ofrece al menos a estos convenios (sin contar la planta, que recibe sola), si la seguridad los deja:
+ * si el ordenador descartó de más, vuelven los mejores descartados, marcados como «no recomendado». Así siempre
+ * llegan ofertas a varios convenios (decisión del equipo del 6-dic-2026, para la defensa). La seguridad no se salta.
+ */
+export const MINIMO_OFRECER = 3;
 
 export const NOMBRES_RASGO = ['base', 'banana', 'tomate', 'mandarina', 'papaya', 'papa', 'cebolla', 'verde', 'punto', 'madura', 'pasada', 'dano', 'afectado', 'kilos', 'hora'] as const;
 export type NombreRasgo = (typeof NOMBRES_RASGO)[number];
@@ -130,6 +136,8 @@ export interface Opcion {
    * personas, sin elegir (docs/analisis-pago-destinos.md §4.1): la casera solo elige dentro del primer escalón.
    */
   nivel: number;
+  /** El ordenador lo había descartado, pero vuelve a la ruta para que el lote llegue al menos a `MINIMO_OFRECER`. */
+  noRecomendado?: boolean;
   /** Lo que más empuja la probabilidad hacia arriba o hacia abajo, en rasgos con nombre. */
   razones: { rasgo: NombreRasgo; signo: 1 | -1 }[];
   respuestas: number;
@@ -144,7 +152,17 @@ const JERARQUIA: Destino[] = ['personas', 'animales', 'compost'];
  * destino más apto entre los permitidos pasa al primer escalón: el modelo puede bajar un lote (de personas a
  * animales), nunca subirlo a algo que las reglas de seguridad no dejan.
  */
-export function opciones(r: Rasgos, m: Modelo | null, kilosHoy: Record<string, number> = {}, apt?: Record<Destino, number> | null): Opcion[] {
+/**
+ * `minimo`: a cuántos convenios llega el lote como mínimo (`MINIMO_OFRECER` en la app). La simulación usa 0 para medir
+ * solo lo que aprende el ordenador, sin la regla de producto.
+ */
+export function opciones(
+  r: Rasgos,
+  m: Modelo | null,
+  kilosHoy: Record<string, number> = {},
+  apt?: Record<Destino, number> | null,
+  minimo = MINIMO_OFRECER,
+): Opcion[] {
   const permitidos = new Set(CONVENIOS.filter((c) => !impedimento(r, c, kilosHoy[c.id] ?? 0)).map((c) => c.destino));
   const masApto = apt ? JERARQUIA.filter((d) => permitidos.has(d)).sort((a, b) => apt[b] - apt[a])[0] : undefined;
   const nivel = (d: Destino) => (d === masApto ? -1 : JERARQUIA.indexOf(d));
@@ -164,6 +182,17 @@ export function opciones(r: Rasgos, m: Modelo | null, kilosHoy: Record<string, n
       descartado: !imp && !c.autoAcepta && p < UMBRAL && (m?.respondidas?.[c.id] ?? 0) >= MINIMO_RESPUESTAS,
     };
   });
+  // Al menos MINIMO_OFRECER convenios en la ruta: si faltan, vuelven los descartados con más chance de aceptar.
+  const enRuta = lista.filter((o) => !o.impedimento && !o.descartado && !o.convenio.autoAcepta).length;
+  if (enRuta < minimo)
+    lista
+      .filter((o) => o.descartado)
+      .sort((a, b) => a.nivel - b.nivel || b.p - a.p)
+      .slice(0, minimo - enRuta)
+      .forEach((o) => {
+        o.descartado = false;
+        o.noRecomendado = true;
+      });
   // Primero los permitidos, escalón por escalón de la jerarquía y por puntaje dentro de cada uno; el que recibe
   // todo (planta) siempre al final, como red de seguridad.
   return lista.sort((a, b) => rango(a) - rango(b) || a.nivel - b.nivel || b.puntaje - a.puntaje);
@@ -172,6 +201,8 @@ export function opciones(r: Rasgos, m: Modelo | null, kilosHoy: Record<string, n
 function rango(o: Opcion) {
   if (o.impedimento) return 3;
   if (o.convenio.autoAcepta) return 2;
+  // Los que vuelven solo para llegar a MINIMO_OFRECER, después de los recomendados (no le quitan el primer aviso a nadie).
+  if (o.noRecomendado) return 1.2;
   if (o.descartado) return 1.5;
   return 1;
 }

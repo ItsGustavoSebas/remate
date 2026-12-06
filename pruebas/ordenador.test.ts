@@ -4,7 +4,7 @@ import type { Lote, Rasgos } from '../src/tipos.ts';
 import { sinDefectos } from '../src/tipos.ts';
 import { convenio } from '../src/destino/convenios.ts';
 import { impedimento } from '../src/destino/seguridad.ts';
-import { ejemplosDe, entrenarOrdenador, opciones, probabilidad, rutaDe, situacion, vector, type Ejemplo } from '../src/destino/ordenador.ts';
+import { ejemplosDe, entrenarOrdenador, MINIMO_OFRECER, opciones, probabilidad, rutaDe, situacion, vector, type Ejemplo } from '../src/destino/ordenador.ts';
 
 const sano: Rasgos = { producto: 'banana', kilos: 36, etapas: { verde: 2, punto: 10, madura: 4, pasada: 0 }, defectos: sinDefectos(), dano: 0, hora: 17 };
 const conMoho: Rasgos = { ...sano, defectos: { ...sinDefectos(), moho: 1 } };
@@ -50,7 +50,14 @@ const pMand = probabilidad(m, convenio('cerdos')!, { ...pasado, producto: 'manda
 const pBan = probabilidad(m, convenio('cerdos')!, pasado);
 assert.ok(pMand < 0.2 && pBan > 0.8, `aprende: mandarina ${pMand.toFixed(2)}, banana ${pBan.toFixed(2)}`);
 const opsMand = opciones({ ...pasado, producto: 'mandarina' }, m);
-assert.ok(opsMand.find((o) => o.convenio.id === 'cerdos')!.descartado, 'ya no le ofrece mandarina');
+// Aprendió que no le sirve, pero con mandarina pasada quedan pocos convenios: vuelve a la ruta como «no
+// recomendado» para que el lote llegue al menos a MINIMO_OFRECER (los que la seguridad impide nunca vuelven).
+const cerdosMand = opsMand.find((o) => o.convenio.id === 'cerdos')!;
+assert.ok(cerdosMand.descartado || cerdosMand.noRecomendado, 'mandarina: el criadero queda descartado o como no recomendado');
+const rutaMand = rutaDe(opsMand);
+assert.ok(rutaMand.every((id) => !opsMand.find((o) => o.convenio.id === id)!.impedimento), 'la seguridad no se salta');
+const posibles = opsMand.filter((o) => !o.impedimento && !o.convenio.autoAcepta).length;
+assert.equal(rutaMand.filter((id) => id !== 'planta').length, Math.min(MINIMO_OFRECER, posibles), 'llega al menos a 3 convenios, si hay');
 assert.deepEqual(opsMand.find((o) => o.convenio.id === 'cerdos')!.razones[0], { rasgo: 'mandarina', signo: -1 });
 
 // Cascada
