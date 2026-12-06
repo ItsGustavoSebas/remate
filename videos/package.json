@@ -1,10 +1,13 @@
 {
   "name": "rescate-abasto-videos",
   "private": true,
-  "description": "El video de la demo (Remotion). Capturas: node pruebas/video/capturas.mjs (desde la raíz). Render: npm run render.",
+  "description": "El video de la demo (Remotion), horizontal y vertical. Capturas: node pruebas/video/capturas.mjs (desde la raíz, con la app en modo local). Render: npm run render y npm run render:vertical; portadas: npm run portadas; para la web: npm run web.",
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts Demo out/demo.mp4 --concurrency=2 --codec=h264 --crf=20"
+    "render": "remotion render src/index.ts Demo out/demo.mp4 --concurrency=2 --codec=h264 --crf=20",
+    "render:vertical": "remotion render src/index.ts DemoVertical out/demo-vertical.mp4 --concurrency=2 --codec=h264 --crf=20",
+    "portadas": "remotion still src/index.ts Demo out/demo.jpg --frame=60 --image-format=jpeg && remotion still src/index.ts DemoVertical out/demo-vertical.jpg --frame=60 --image-format=jpeg",
+    "web": "node web.mjs"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.543",

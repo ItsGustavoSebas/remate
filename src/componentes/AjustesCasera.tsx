@@ -75,11 +75,6 @@ export function AjustesCasera({ alCerrar }: { alCerrar: () => void }) {
           <span className="flex-1">{t.soyConvenio}</span>
           <ArrowUpRight className="size-5 shrink-0 text-tinta/70" aria-hidden />
         </a>
-        <a href="#/escenario" onClick={alCerrar} className="flex min-h-14 items-center gap-3 text-[17px] text-tinta/80">
-          <DoodleIcon name="monitor" size={24} className="shrink-0" />
-          <span className="flex-1">{t.pantallaEscenario}</span>
-          <ArrowUpRight className="size-5 shrink-0 text-tinta/70" aria-hidden />
-        </a>
       </div>
     </Hoja>
   );

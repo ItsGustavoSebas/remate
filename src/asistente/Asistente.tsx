@@ -19,6 +19,7 @@ import { supabase } from '@/datos/almacen';
 import { cambiarVoz, escuchar, hablar, puedeEscuchar } from '@/voz/voz';
 import { normalizar } from '@/voz/ordenes';
 import { Tour, type NombreTour } from './Tour';
+import { MicArrastrable } from './MicArrastrable';
 
 export type Args = Record<string, unknown>;
 /** Lo que devuelve una acción: un texto para decir, `false` si la pantalla ya habla por su cuenta, o nada. */
@@ -411,21 +412,8 @@ export function ProveedorAsistente({ children }: { children: ReactNode }) {
       {/* El mundo de la casera (`.margen`) sin caja propia: el botón y el panel toman sus colores, la letra y
           el botón vivo. `margen-asistente`: las hojas (`Hoja`) no se dibujan acá adentro. */}
       <div className="margen margen-asistente contents">
-      {lugar === 'rol' && !tour && !activo && (
-        // La posición va en un envoltorio: `.boton-vivo` pone el botón en `relative` (para su capa de fondo).
-        // En el celular, sobre la barra de abajo (o sobre la de confirmar); en la PC, en la esquina de abajo a la derecha.
-        <div className={cn('fixed right-4 z-40 sm:right-[max(1rem,calc(50%-17rem))] lg:right-8 lg:bottom-8', alto ? 'bottom-48' : 'bottom-28')}>
-          <button
-            type="button"
-            onClick={abrir}
-            aria-label={a.boton}
-            data-asistente-boton
-            className="boton-vivo grid size-16 place-items-center rounded-full bg-tinta text-crema ring-1 ring-tinta/10 shadow-[inset_0_-3px_0_0_rgb(0_0_0/0.4),0_2px_6px_rgb(42_28_18/0.07),0_18px_40px_-18px_rgb(42_28_18/0.32)]"
-          >
-            <Mic className="size-7" aria-hidden />
-          </button>
-        </div>
-      )}
+      {/* El micrófono: se arrastra y un imán lo pega al costado más cercano (`MicArrastrable`). */}
+      {lugar === 'rol' && !tour && !activo && <MicArrastrable etiqueta={a.boton} alto={alto} alTocar={abrir} />}
 
       {lugar !== 'oculto' && !tour && activo && (
         <section

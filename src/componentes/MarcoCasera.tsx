@@ -13,7 +13,7 @@ import { SelectorIdioma } from './SelectorIdioma';
 /*
  * El marco de la casera, en el mundo de la portada (\`.margen\`: kraft, Geist, los botones vivos y los íconos
  * a mano). En la PC, una cabecera con todo a la vista: el logo, «Tomar foto» y «Mis lotes», el puesto (se
- * edita ahí mismo), el idioma, el escenario y la voz. En el celular, la cabecera compacta (el puesto abre la
+ * edita ahí mismo), el idioma y la voz (la pantalla del escenario no es de la casera: está en el convenio). En el celular, la cabecera compacta (el puesto abre la
  * hoja de ajustes) y abajo la cápsula flotante de la landing con las dos secciones.
  * \`conBarra\`: falso en el modo tarea (la pantalla lleva su propia barra de acción).
  */
@@ -73,13 +73,6 @@ export function MarcoCasera({ seccion, conBarra, enLinea, children }: { seccion:
             <div className="hidden items-center gap-2 lg:flex">
               {puesto && <PuestoEnLinea />}
               <Idioma />
-              <a
-                href="#/escenario"
-                className="flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[15px] text-tinta/80 transition-colors hover:bg-tinta/5 hover:text-tinta"
-              >
-                <DoodleIcon name="monitor" boilId="temblor" size={20} />
-                {t.escenario}
-              </a>
             </div>
             <BotonVozGlobal />
           </div>
@@ -188,12 +181,12 @@ function PuestoEnLinea() {
 
 /** El idioma, a la vista en la PC: dos botones, el elegido marcado. */
 /** El idioma: la sigla del actual («QU») abre la hoja con los cinco. */
-function Idioma() {
+export function Idioma() {
   return <SelectorIdioma className="min-h-11 min-w-11 bg-hoja/70 text-[15px] font-semibold text-tinta ring-1 ring-tinta/10 hover:bg-hoja" />;
 }
 
 /** Activar o silenciar la voz que lee el resumen. */
-function BotonVozGlobal() {
+export function BotonVozGlobal() {
   const { t } = useIdioma();
   const [voz, setVoz] = useState(vozActiva());
   // El asistente también puede prender o apagar la voz: el ícono lo sigue.

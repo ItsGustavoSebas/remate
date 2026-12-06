@@ -431,7 +431,8 @@ Decisiones tomadas con el usuario:
 - **Cascada:**
   - el lote se ofrece al primer convenio de la ruta;
   - si dice que no o no contesta en la ventana, pasa al siguiente;
-  - la ventana dura 15 min en modo Real [SUPUESTO] y 25 s en modo Demo;
+  - la ventana dura 6 horas en modo Real, por defecto (decisión del 6-dic-2026, para que los lotes se acumulen y se
+    muestren en la defensa; [SUPUESTO] para el mercado), y 25 s en modo Demo, que se prende a propósito en el escenario;
   - la planta municipal cierra la ruta y lo recibe todo, así que ningún lote queda sin destino.
 - **Pantallas:**
   - Casera: la recomendación, con su porqué.
@@ -449,7 +450,7 @@ Decisiones tomadas con el usuario:
 | Orden de los convenios | Regresión logística por convenio (12 rasgos: producto, proporción de cada estado, daño, kilos, hora). Aprende de cada sí, no o silencio y se entrena en el teléfono en milisegundos (`src/destino/ordenador.ts`) | Aprende lo que el convenio no declara («rechaza mandarina», «prefiere lotes grandes») y lo explica con palabras. Sin respuestas, manda la jerarquía |
 | Kilos y vida útil | Reglas (`src/reglas.ts`) | No hace falta IA |
 
-Puntaje de cada convenio = utilidad del destino (personas 1, animales 0,6, compost 0,25 [SUPUESTO]) × probabilidad de que acepte × cercanía. Por debajo del 15 % de probabilidad ya no se le ofrece, para no perder la ventana esperando un no. La planta va siempre al final.
+Puntaje de cada convenio = utilidad del destino (personas 1, animales 0,6, compost 0,25 [SUPUESTO]) × probabilidad de que acepte × cercanía. Por debajo del 15 % de probabilidad ya no se le ofrece, para no perder la ventana esperando un no, **pero solo si contestó de verdad al menos 3 veces** (que no conteste a tiempo baja su orden, no lo saca). Y cada lote se ofrece **al menos a 3 convenios** si la seguridad lo deja: si faltan, vuelven los mejores descartados como «no recomendado», después de los recomendados (decisiones del 6-dic-2026; la simulación del laboratorio mide el ordenador sin esta regla). La planta va siempre al final.
 
 ### 22.3 Reglas de seguridad (fuentes en `docs/investigacion/notas/destinos-seguros.md`)
 - **Moho o podredumbre: solo compost.** Las micotoxinas pasan más allá de la mancha (Codex CAC/RCP 54-2004). La casera puede sacar las frutas con moho y tomar otra foto para que el resto vaya a personas o animales.

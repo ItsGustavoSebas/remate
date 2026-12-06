@@ -15,9 +15,9 @@ una skill.
 1. Leer `DESIGN.md`, `PRODUCT.md`, esta regla y la parte del `PRD.md` que toque.
 2. Decir en una línea **para quién es** y **en qué mundo va**. Para quién: la casera, el
    convenio, el escenario o el laboratorio; cada uno tiene su contexto (de pie con una mano, en
-   una oficina, en una pantalla grande). Mundo: **la portada** (`.margen`) para todo lo que ve la
-   casera, «Entrar» y la landing; **«Cajón de madera»** solo para el convenio, el escenario y el
-   laboratorio, hasta que se pasen. Ver «Un mundo para lo que ve la casera» en `DESIGN.md`.
+   una oficina, en una pantalla grande). Mundo: **la portada** (`.margen`) para todo lo que ven la
+   casera y el convenio, «Entrar» y la landing; **«Cajón de madera»** solo para el escenario, la
+   economía y el laboratorio, hasta que se pasen. Ver «Un mundo para lo que ve la casera y quien recibe» en `DESIGN.md`.
    **Reusar las piezas de la portada**: `.boton-principal`/`.boton-secundario` con `.boton-vivo`,
    `Subrayado` en el titular, `Trama` detrás, `DoodleIcon` para los íconos de contenido y la cápsula.
    En la PC, una composición de PC (columnas), no la columna del celular centrada.

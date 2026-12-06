@@ -35,21 +35,21 @@ const COLOR_DESTINO: Record<Destino | 'relleno', string> = { personas: '#2f1d12'
 /** El texto encima de cada color: blanco sobre lo oscuro, tinta sobre lo claro. */
 const TEXTO_DESTINO: Record<Destino | 'relleno', string> = { personas: '#fff', animales: '#fff', compost: '#fff', relleno: '#2a1c12' } as Record<Destino | 'relleno', string>;
 const TEXTO_ETAPA: Record<Etapa, string> = { verde: '#fff', punto: '#2a1c12', madura: '#fff', pasada: '#fff' };
-const NOGAL = '#5a3a22';
-const PANEL = 'rounded-[28px] bg-[color-mix(in_oklab,var(--casera)_50%,var(--crema))] p-5 shadow-[var(--sombra-flotante)] ring-1 ring-tinta/10 sm:p-7';
+export const NOGAL = '#5a3a22';
+export const PANEL = 'rounded-[28px] bg-[color-mix(in_oklab,var(--casera)_50%,var(--crema))] p-5 shadow-[var(--sombra-flotante)] ring-1 ring-tinta/10 sm:p-7';
 
 type Periodo = 'hoy' | '7' | '30' | 'todo';
 type Alcance = 'puesto' | 'abasto';
 type ConSit = { l: Lote; s: Situacion };
 
-const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
-const mediana = (xs: number[]) => {
+export const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
+export const mediana = (xs: number[]) => {
   if (!xs.length) return null;
   const o = [...xs].sort((a, b) => a - b);
   const m = Math.floor(o.length / 2);
   return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2;
 };
-const minutos = (ms: number | null) => (ms === null ? '—' : ms < 60_000 ? '< 1 min' : `${Math.round(ms / 60_000)} min`);
+export const minutos = (ms: number | null) => (ms === null ? '—' : ms < 60_000 ? '< 1 min' : `${Math.round(ms / 60_000)} min`);
 
 export function TableroAvanzado({ todos, puesto, ahora }: { todos: Lote[]; puesto: string; ahora: number }) {
   const { t } = useIdioma();
@@ -223,7 +223,7 @@ export function TableroAvanzado({ todos, puesto, ahora }: { todos: Lote[]; puest
 
 /* ---- Piezas ------------------------------------------------------------- */
 
-function Segmentado<T extends string>({ etiqueta, opciones, valor, alCambiar }: { etiqueta: string; opciones: [T, string][]; valor: T; alCambiar: (v: T) => void }) {
+export function Segmentado<T extends string>({ etiqueta, opciones, valor, alCambiar }: { etiqueta: string; opciones: [T, string][]; valor: T; alCambiar: (v: T) => void }) {
   return (
     <div className="flex w-full items-center rounded-full bg-hoja/70 p-1 ring-1 ring-tinta/10 sm:w-auto" role="group" aria-label={etiqueta}>
       {opciones.map(([v, texto]) => (
@@ -240,7 +240,7 @@ function Segmentado<T extends string>({ etiqueta, opciones, valor, alCambiar }: 
   );
 }
 
-function Cifra({ titulo, valor, nota }: { titulo: string; valor: ReactNode; nota: string }) {
+export function Cifra({ titulo, valor, nota }: { titulo: string; valor: ReactNode; nota: string }) {
   return (
     <div className={cn(PANEL, 'p-4 sm:p-5')}>
       <p className="text-[15px] text-tinta/70">{titulo}</p>
@@ -251,7 +251,7 @@ function Cifra({ titulo, valor, nota }: { titulo: string; valor: ReactNode; nota
 }
 
 /** El título de un gráfico con su dato al costado y la raya fina. */
-function Cabeza({ id, titulo, meta }: { id: string; titulo: string; meta?: ReactNode }) {
+export function Cabeza({ id, titulo, meta }: { id: string; titulo: string; meta?: ReactNode }) {
   return (
     <div className="mb-4 flex items-baseline justify-between gap-4 border-b border-tinta/25 pb-3">
       <h2 id={id} className="text-[clamp(1.3rem,2.2vw,1.6rem)] font-semibold tracking-[-0.02em]">
@@ -263,7 +263,7 @@ function Cabeza({ id, titulo, meta }: { id: string; titulo: string; meta?: React
 }
 
 /** La ventanita que aparece al pasar o enfocar una marca: el valor primero, el nombre después. */
-function Globo({ valor, nombre, color, estilo }: { valor: string; nombre: string; color?: string; estilo?: React.CSSProperties }) {
+export function Globo({ valor, nombre, color, estilo }: { valor: string; nombre: string; color?: string; estilo?: React.CSSProperties }) {
   return (
     <div className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-xl bg-tinta px-3 py-2 text-crema shadow-lg" style={estilo} role="status">
       <p className="text-[15px] font-semibold whitespace-nowrap tabular-nums">{valor}</p>
@@ -276,7 +276,7 @@ function Globo({ valor, nombre, color, estilo }: { valor: string; nombre: string
 }
 
 /** «Ver como tabla»: los mismos números sin depender del color ni del hover. */
-function ComoTabla({ titulos, filas }: { titulos: string[]; filas: (string | number)[][] }) {
+export function ComoTabla({ titulos, filas }: { titulos: string[]; filas: (string | number)[][] }) {
   const { t } = useIdioma();
   return (
     <details className="group mt-4 text-[15px]">
@@ -357,15 +357,15 @@ function BarraDestinos({ partes }: { partes: { d: Destino | 'relleno'; kg: numbe
 }
 
 /** A qué hora se publican los lotes: columnas de un solo tono, de 0 a 23 h. */
-function ColumnasHora({ porHora }: { porHora: number[] }) {
+export function ColumnasHora({ porHora, titulo, id = 'titulo-horas' }: { porHora: number[]; titulo?: string; id?: string }) {
   const { t } = useIdioma();
   const max = Math.max(1, ...porHora);
   const tope = Math.max(1, Math.ceil(max / 2) * 2);
   const pico = porHora.indexOf(max);
   const [encima, setEncima] = useState<number | null>(null);
   return (
-    <section className={PANEL} aria-labelledby="titulo-horas">
-      <Cabeza id="titulo-horas" titulo={t.horasPublicacion} meta={t.picoA(`${String(pico).padStart(2, '0')}:00`)} />
+    <section className={PANEL} aria-labelledby={id}>
+      <Cabeza id={id} titulo={titulo ?? t.horasPublicacion} meta={t.picoA(`${String(pico).padStart(2, '0')}:00`)} />
       <div className="relative h-44 pl-7">
         {/* Las rayas de referencia y sus números (recesivas). */}
         {[0, 0.5, 1].map((f) => (
@@ -438,12 +438,20 @@ function AceptadoEnAviso({ enAviso, sinDestino, primerAviso }: { enAviso: number
 }
 
 /** El estado de la fruta por producto: barras apiladas con los colores de las etapas (dato del análisis). */
-function EstadoPorProducto({ filas }: { filas: [Producto, { etapas: Record<Etapa, number>; kg: number }][] }) {
+export function EstadoPorProducto({
+  filas,
+  titulo,
+  id = 'titulo-productos',
+}: {
+  filas: [Producto, { etapas: Record<Etapa, number>; kg: number }][];
+  titulo?: string;
+  id?: string;
+}) {
   const { t } = useIdioma();
   const [encima, setEncima] = useState<string | null>(null);
   return (
-    <section className={PANEL} aria-labelledby="titulo-productos">
-      <Cabeza id="titulo-productos" titulo={t.estadoPorProducto} meta={t.etapasDeLaFruta} />
+    <section className={PANEL} aria-labelledby={id}>
+      <Cabeza id={id} titulo={titulo ?? t.estadoPorProducto} meta={t.etapasDeLaFruta} />
       <ul className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
         {ETAPAS.map((e) => (
           <li key={e} className="flex items-center gap-2">

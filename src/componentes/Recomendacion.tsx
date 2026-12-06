@@ -119,6 +119,7 @@ export function Recomendacion({
                     <span className="block text-[15px] text-tinta/70">
                       {t.destinos[o.convenio.destino]}
                       {!elegible && ` · ${t.soloSiNo.toLowerCase()}`}
+                      {o.noRecomendado && ` · ${t.noRecomendado}`}
                     </span>
                     {/* En el celular, lo que deja y la hora van debajo del nombre. */}
                     <span className="mt-0.5 flex flex-wrap gap-x-3 text-tinta/80 sm:hidden">

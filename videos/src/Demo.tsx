@@ -4,11 +4,14 @@ import pos from '../public/demo/posiciones.json';
 
 /*
  * El video de la demo de Rescate del Abasto: capturas reales de la app (`videos/public/demo`, las saca
- * `pruebas/video/capturas.mjs`), animadas una pantalla a la vez, como el de GranoScan.
- * Primero el flujo de la casera (con su dibujo), después el de quien recibe (con el suyo).
+ * `pruebas/video/capturas.mjs`), animadas una pantalla a la vez. Primero el flujo de la casera (con su dibujo),
+ * después el de quien recibe (con el suyo). Pantallas del rediseño: el mundo de la portada en toda la app.
  * Mundo de la portada (`DESIGN.md`): kraft, Geist 500, la trama y los dibujos propios del rubro en madera,
  * que caen a su lugar una vez. Nada se repite sin decir algo.
- * Va sin sonido: lo relata quien expone.
+ *
+ * Dos formatos con las mismas escenas: horizontal (1920 × 1080, la PC y la presentación) y vertical
+ * (1080 × 1920, el celular). En el vertical, el texto va arriba, el teléfono más grande al centro y la lupa encima
+ * de la parte de abajo del teléfono. Va sin sonido: lo relata quien expone.
  */
 
 const CREMA = '#f3e8d6';
@@ -32,10 +35,62 @@ type Caja = {x: number; y: number; w: number; h: number};
 type Fijo = {cabecera: {y: number; h: number} | null; barra: {y: number; h: number} | null; boton: {y: number; h: number} | null; voz: Caja | null};
 type Pantalla = {fijo: Fijo; alto?: number} & Record<string, unknown>;
 const P = pos as unknown as Record<string, Pantalla>;
+const caja = (n: string, k: string) => P[n][k] as Caja;
 
 type Persona = 'casera' | 'recibe';
 const COLOR: Record<Persona, string> = {casera: CASERA, recibe: RECIBE};
 type NombreDibujo = 'casera-puesto' | 'recibe-cajas' | 'foto-caja' | 'decide-destino' | 'conversan';
+
+/* ---- El formato: horizontal o vertical ---- */
+
+type Formato = {
+  vertical: boolean;
+  W: number;
+  H: number;
+  /** Escala de la pantalla de la app (390 × 844) dentro del teléfono. */
+  K: number;
+  cel: {x: number; y: number};
+  circulo: {x: number; y: number; d: number};
+  dibujo: {x: number; y: number; ancho: number};
+  paso: {x: number; y: number; ancho: number; titulo: number; texto: number};
+  lupa: {x: number; y: number; ancho: number; alto: number};
+  margen: number;
+};
+
+function useFormato(): Formato {
+  const {width: W, height: H} = useVideoConfig();
+  if (H > W) {
+    const K = 1.22;
+    const anchoCel = 390 * K + 28;
+    const cel = {x: (W - anchoCel) / 2, y: 690};
+    return {
+      vertical: true,
+      W,
+      H,
+      K,
+      cel,
+      circulo: {x: (W - 920) / 2, y: cel.y + 90, d: 920},
+      dibujo: {x: 790, y: 470, ancho: 270},
+      paso: {x: 80, y: 110, ancho: 920, titulo: 78, texto: 34},
+      lupa: {x: 50, y: 1290, ancho: 980, alto: 470},
+      margen: 80,
+    };
+  }
+  const K = 1.07;
+  const cel = {x: 1300, y: 74};
+  return {
+    vertical: false,
+    W,
+    H,
+    K,
+    cel,
+    circulo: {x: cel.x - 230, y: cel.y + 20, d: 880},
+    dibujo: {x: 850, y: 700, ancho: 440},
+    paso: {x: 150, y: 140, ancho: 760, titulo: 88, texto: 36},
+    lupa: {x: 150, y: 590, ancho: 700, alto: 360},
+    margen: 150,
+  };
+}
 
 /* ---- Fuentes y dibujos ---- */
 
@@ -103,17 +158,19 @@ const ola = (x: number, y: number, t: number) => {
 const Trama: React.FC<{color: string}> = ({color}) => {
   const ref = React.useRef<HTMLCanvasElement>(null);
   const f = useCurrentFrame();
+  const {W, H} = useFormato();
   React.useLayoutEffect(() => {
     const ctx = ref.current?.getContext('2d');
     if (!ctx) return;
     const t = f / 30;
-    ctx.clearRect(0, 0, 1920, 1080);
+    ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = color;
     ctx.beginPath();
-    for (let fila = 0, y = PASO_TRAMA / 2; y < 1080 + PASO_TRAMA; fila++, y += PASO_TRAMA) {
-      const columnas = Math.ceil(960 / PASO_TRAMA);
+    const centro = W / 2;
+    for (let fila = 0, y = PASO_TRAMA / 2; y < H + PASO_TRAMA; fila++, y += PASO_TRAMA) {
+      const columnas = Math.ceil(centro / PASO_TRAMA);
       for (let k = -columnas; k <= columnas; k++) {
-        const x = 960 + k * PASO_TRAMA;
+        const x = centro + k * PASO_TRAMA;
         const r = 0.7 + ola(k * PASO_TRAMA, y, t) * 6.6;
         const forma = azar(k, fila);
         if (forma < 0.4) {
@@ -129,11 +186,11 @@ const Trama: React.FC<{color: string}> = ({color}) => {
       }
     }
     ctx.fill();
-  }, [f, color]);
-  return <canvas ref={ref} width={1920} height={1080} style={{position: 'absolute', inset: 0}} />;
+  }, [f, color, W, H]);
+  return <canvas ref={ref} width={W} height={H} style={{position: 'absolute', inset: 0}} />;
 };
 
-/** El garabato del logo (`Simbolo` en `Cabecera.tsx`). */
+/** El garabato del logo (`Simbolo`). */
 const Simbolo: React.FC<{size: number}> = ({size}) => (
   <svg viewBox="0 0 40 40" width={size} height={size}>
     <path d="M8 26c4-10 9-15 13-13s-3 10 2 11 7-9 9-12" fill="none" stroke="currentColor" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -172,73 +229,96 @@ const Escena: React.FC<{dur: number; children: React.ReactNode; fondo?: string}>
 const QUIEN: Record<Persona, string> = {casera: 'La casera', recibe: 'Quien recibe'};
 
 /** El texto del paso: de quién es el flujo, en qué paso va, qué pasa. */
-const Paso: React.FC<{persona: Persona; n: number; de: number; titulo: string; texto: string; at?: number}> = ({persona, n, de, titulo, texto, at = 6}) => (
-  <div style={{position: 'absolute', left: 150, top: 140, width: 760}}>
-    <Sube at={at}>
-      <div style={{display: 'inline-flex', alignItems: 'center', gap: 14, background: COLOR[persona], border: BORDE, borderRadius: 999, padding: '10px 26px 10px 12px', fontWeight: 600, fontSize: 28}}>
-        <span style={{width: 42, height: 42, borderRadius: 21, background: TINTA, color: CREMA, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 24}}>{n}</span>
-        {QUIEN[persona]} · paso {n} de {de}
-      </div>
-    </Sube>
-    <Sube at={at + 6} style={{fontWeight: 500, fontSize: 88, lineHeight: 1.02, letterSpacing: '-0.04em', marginTop: 34}}>
-      {titulo}
-    </Sube>
-    <Sube at={at + 12} style={{fontSize: 36, lineHeight: 1.35, marginTop: 24, color: TENUE, width: 700}}>
-      {texto}
-    </Sube>
-  </div>
-);
+const Paso: React.FC<{persona: Persona; n: number; de: number; titulo: string; texto: string; at?: number}> = ({persona, n, de, titulo, texto, at = 6}) => {
+  const {paso} = useFormato();
+  return (
+    <div style={{position: 'absolute', left: paso.x, top: paso.y, width: paso.ancho}}>
+      <Sube at={at}>
+        <div style={{display: 'inline-flex', alignItems: 'center', gap: 14, background: COLOR[persona], border: BORDE, borderRadius: 999, padding: '10px 26px 10px 12px', fontWeight: 600, fontSize: 28}}>
+          <span style={{width: 42, height: 42, borderRadius: 21, background: TINTA, color: CREMA, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 24}}>{n}</span>
+          {QUIEN[persona]} · paso {n} de {de}
+        </div>
+      </Sube>
+      <Sube at={at + 6} style={{fontWeight: 500, fontSize: paso.titulo, lineHeight: 1.02, letterSpacing: '-0.04em', marginTop: 30}}>
+        {titulo}
+      </Sube>
+      <Sube at={at + 12} style={{fontSize: paso.texto, lineHeight: 1.35, marginTop: 22, color: TENUE, width: Math.min(paso.ancho, 720)}}>
+        {texto}
+      </Sube>
+    </div>
+  );
+};
 
-const Pie: React.FC<{children?: React.ReactNode}> = ({children}) => (
-  <p style={{position: 'absolute', left: 150, bottom: 40, margin: 0, fontSize: 20, color: TENUE}}>
-    {children ?? 'Capturas de la app · convenios de ejemplo, sin contacto · lotes anteriores simulados'}
-  </p>
-);
+const Pie: React.FC<{children?: React.ReactNode}> = ({children}) => {
+  const {margen, vertical} = useFormato();
+  return (
+    <p style={{position: 'absolute', left: margen, right: margen, bottom: vertical ? 50 : 40, margin: 0, fontSize: vertical ? 22 : 20, color: TENUE, textAlign: vertical ? 'center' : 'left'}}>
+      {children ?? 'Capturas de la app · convenios de ejemplo, sin contacto · lotes anteriores simulados'}
+    </p>
+  );
+};
 
 /* ---- El teléfono ---- */
-
-const K = 1.07;
-const X_CEL = 1300;
-const Y_CEL = 74;
 
 /** El teléfono, con su persona al lado: el dibujo dice de quién es el flujo y qué hace en este paso. */
 const Celular: React.FC<{persona: Persona; dibujo: NombreDibujo; children: React.ReactNode; at?: number; caeEn?: number}> = ({persona, dibujo, children, at = 0, caeEn = 10}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
+  const F = useFormato();
   const s = spring({frame: f - at, fps, config: {damping: 16, stiffness: 90}});
   const fondo = spring({frame: f, fps, config: {damping: 16, stiffness: 90}});
   return (
     <>
-      <div style={{position: 'absolute', left: X_CEL - 230, top: Y_CEL + 20, width: 880, height: 880, borderRadius: 440, background: COLOR[persona], border: BORDE, transform: `scale(${0.85 + 0.15 * fondo})`, opacity: fondo}} />
-      <Dibujo nombre={dibujo} ancho={440} at={caeEn} acento={HOJA} style={{position: 'absolute', left: 850, top: 700}} />
-      <div style={{position: 'absolute', left: X_CEL, top: Y_CEL + (1 - s) * 240, opacity: s, width: 390 * K + 28, height: 844 * K + 28, borderRadius: 58, background: TINTA, padding: 14, boxShadow: '0 50px 90px -30px rgba(42,28,18,.45)'}}>
-        <div style={{width: 390 * K, height: 844 * K, borderRadius: 44, overflow: 'hidden', position: 'relative', background: '#f6efe3'}}>{children}</div>
+      <div style={{position: 'absolute', left: F.circulo.x, top: F.circulo.y, width: F.circulo.d, height: F.circulo.d, borderRadius: F.circulo.d / 2, background: COLOR[persona], border: BORDE, transform: `scale(${0.85 + 0.15 * fondo})`, opacity: fondo}} />
+      <Dibujo nombre={dibujo} ancho={F.dibujo.ancho} at={caeEn} acento={HOJA} style={{position: 'absolute', left: F.dibujo.x, top: F.dibujo.y}} />
+      <div style={{position: 'absolute', left: F.cel.x, top: F.cel.y + (1 - s) * 240, opacity: s, width: 390 * F.K + 28, height: 844 * F.K + 28, borderRadius: 58, background: TINTA, padding: 14, boxShadow: '0 50px 90px -30px rgba(42,28,18,.45)'}}>
+        <div style={{width: 390 * F.K, height: 844 * F.K, borderRadius: 44, overflow: 'hidden', position: 'relative', background: '#f6efe3'}}>{children}</div>
       </div>
     </>
   );
 };
 
 /** Una pantalla tal cual (390 × 844). */
-const Captura: React.FC<{n: string; opacity?: number}> = ({n, opacity = 1}) => <Img src={img(n)} style={{position: 'absolute', left: 0, top: 0, width: 390 * K, opacity}} />;
+const Captura: React.FC<{n: string; opacity?: number}> = ({n, opacity = 1}) => {
+  const {K} = useFormato();
+  return <Img src={img(n)} style={{position: 'absolute', left: 0, top: 0, width: 390 * K, opacity}} />;
+};
 
-/** Un pedazo de la pantalla tal cual, en su lugar (lo fijo: cabecera, barra, botón y micrófono). */
-const Recorte: React.FC<{n: string; c: Caja}> = ({n, c}) => (
-  <div style={{position: 'absolute', left: c.x * K, top: c.y * K, width: c.w * K, height: c.h * K, overflow: 'hidden', zIndex: 3}}>
-    <Img src={img(n)} style={{position: 'absolute', left: -c.x * K, top: -c.y * K, width: 390 * K}} />
-  </div>
-);
+/** Un pedazo de la pantalla tal cual, en su lugar (lo fijo: cabecera, barras de abajo y micrófono). */
+const Recorte: React.FC<{n: string; c: Caja; redondo?: boolean}> = ({n, c, redondo}) => {
+  const {K} = useFormato();
+  return (
+    <div style={{position: 'absolute', left: c.x * K, top: c.y * K, width: c.w * K, height: c.h * K, overflow: 'hidden', zIndex: 3, borderRadius: redondo ? '50%' : undefined}}>
+      <Img src={img(n)} style={{position: 'absolute', left: -c.x * K, top: -c.y * K, width: 390 * K}} />
+    </div>
+  );
+};
 
 /** La página entera, desplazada `scroll` px de la app, con lo fijo encima. */
-const Pagina: React.FC<{n: string; scroll: number; opacity?: number; children?: React.ReactNode}> = ({n, scroll, opacity = 1, children}) => {
-  const {fijo} = P[n];
+const Pagina: React.FC<{n: string; scroll: number; opacity?: number; children?: React.ReactNode}> = ({n, scroll: pedido, opacity = 1, children}) => {
+  const {fijo, alto} = P[n];
+  // No más allá del final de la página: abajo no hay nada.
+  const scroll = Math.min(pedido, Math.max(0, (alto ?? 844) - 844));
+  const {K} = useFormato();
   return (
     <AbsoluteFill style={{opacity}}>
       <Img src={img(`${n}-full`)} style={{position: 'absolute', left: 0, top: -scroll * K, width: 390 * K}} />
       <div style={{position: 'absolute', left: 0, top: -scroll * K, width: 390 * K}}>{children}</div>
       {fijo.cabecera && <Recorte n={n} c={{x: 0, y: fijo.cabecera.y, w: 390, h: fijo.cabecera.h}} />}
-      {fijo.boton && <Recorte n={n} c={{x: 0, y: fijo.boton.y, w: 390, h: fijo.boton.h}} />}
-      {fijo.voz && <Recorte n={n} c={fijo.voz} />}
+      {/* La barra de acción, sin los bordes de la página que se ven detrás (quedarían quietos al desplazar). */}
+      {fijo.boton && <Recorte n={n} c={{x: 0, y: fijo.boton.y + 6, w: 390, h: fijo.boton.h - 14}} />}
+      {fijo.voz && <Recorte n={n} c={fijo.voz} redondo />}
       {fijo.barra && <Recorte n={n} c={{x: 0, y: fijo.barra.y, w: 390, h: fijo.barra.h}} />}
+    </AbsoluteFill>
+  );
+};
+
+/** Una pantalla que aparece encima (una hoja que sube o la pantalla siguiente), desde el cuadro `at`. */
+const Aparece: React.FC<{at: number; children: React.ReactNode; sube?: boolean}> = ({at, children, sube}) => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{zIndex: 8, opacity: interpolate(f, [at, at + 10], [0, 1], C), transform: sube ? `translateY(${interpolate(f, [at, at + 12], [60, 0], {...C, easing: suave})}px)` : undefined}}>
+      {children}
     </AbsoluteFill>
   );
 };
@@ -246,11 +326,12 @@ const Pagina: React.FC<{n: string; scroll: number; opacity?: number; children?: 
 /** El toque de un dedo, en px de la app (de la pantalla, no de la página). */
 const Toque: React.FC<{at: number; x: number; y: number}> = ({at, x, y}) => {
   const f = useCurrentFrame();
+  const {K} = useFormato();
   if (f < at - 10 || f > at + 16) return null;
   const llega = interpolate(f, [at - 10, at], [0, 1], {...C, easing: suave});
   const onda = interpolate(f, [at, at + 16], [0, 1], C);
   return (
-    <div style={{position: 'absolute', inset: 0, zIndex: 6}}>
+    <div style={{position: 'absolute', inset: 0, zIndex: 9}}>
       <div style={{position: 'absolute', left: x * K - 60, top: y * K - 60, width: 120, height: 120, borderRadius: 60, border: `5px solid ${TINTA}`, opacity: (1 - onda) * (f >= at ? 1 : 0), transform: `scale(${0.4 + onda})`}} />
       <div style={{position: 'absolute', left: x * K - 26, top: y * K - 26 + (1 - llega) * 50, width: 52, height: 52, borderRadius: 26, background: 'rgba(42,28,18,.5)', border: '3px solid #fff', opacity: llega * (1 - onda), transform: `scale(${f >= at ? 0.85 : 1})`}} />
     </div>
@@ -261,77 +342,86 @@ const Toque: React.FC<{at: number; x: number; y: number}> = ({at, x, y}) => {
 const Recuadro: React.FC<{c: Caja; desde: number; hasta: number}> = ({c, desde, hasta}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
+  const {K} = useFormato();
   const e = spring({frame: f - desde, fps, config: {damping: 11, stiffness: 120}});
   const o = Math.min(e, interpolate(f, [hasta - 8, hasta], [1, 0], C));
   if (f < desde) return null;
-  return <div style={{position: 'absolute', left: (c.x - 6) * K, top: (c.y - 6) * K, width: (c.w + 12) * K, height: (c.h + 12) * K, borderRadius: 22, border: `5px solid ${MARCA}`, opacity: o, transform: `scale(${1.08 - 0.08 * e})`, zIndex: 4}} />;
+  return <div style={{position: 'absolute', left: (c.x - 6) * K, top: (c.y - 6) * K, width: (c.w + 12) * K, height: (c.h + 12) * K, borderRadius: 30, border: `5px solid ${MARCA}`, opacity: o, transform: `scale(${1.08 - 0.08 * e})`, zIndex: 4}} />;
 };
 
-/** La lupa: el mismo pedazo de la captura, agrandado, a la izquierda. */
-const Lupa: React.FC<{n: string; c: Caja; desde: number; hasta: number; zoom: [number, number]; paneo?: [number, number]; ancho?: number; alto?: number; children?: React.ReactNode}> = ({n, c, desde, hasta, zoom, paneo = [0, 0], ancho = 700, alto = 360, children}) => {
+/** La lupa: el mismo pedazo de la captura, agrandado (al costado en horizontal; sobre el teléfono en vertical). */
+const Lupa: React.FC<{n: string; c: Caja; desde: number; hasta: number; zoom: [number, number]; paneo?: [number, number]; soloHorizontal?: boolean}> = ({n, c, desde, hasta, zoom, paneo = [0, 0], soloHorizontal}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
+  const {lupa, vertical} = useFormato();
   const e = spring({frame: f - desde, fps, config: {damping: 13, stiffness: 100}}) * interpolate(f, [hasta - 10, hasta], [1, 0], C);
-  const z = interpolate(f, [desde, hasta], zoom, C);
+  const z = interpolate(f, [desde, hasta], zoom, C) * (vertical ? lupa.ancho / 700 : 1);
   const px = interpolate(f, [desde, hasta], paneo, C);
-  if (f < desde) return null;
+  if (f < desde || (soloHorizontal && vertical)) return null;
   return (
-    <div style={{position: 'absolute', left: 150, top: 590, zIndex: 5, width: ancho, height: alto, borderRadius: 28, overflow: 'hidden', border: `6px solid ${HOJA}`, boxShadow: '0 40px 80px -30px rgba(42,28,18,.5)', opacity: e, transform: `scale(${0.85 + 0.15 * e})`, transformOrigin: '100% 50%', background: HOJA}}>
+    <div style={{position: 'absolute', left: lupa.x, top: lupa.y, zIndex: 20, width: lupa.ancho, height: lupa.alto, borderRadius: 28, overflow: 'hidden', border: `6px solid ${HOJA}`, boxShadow: '0 40px 80px -30px rgba(42,28,18,.55)', opacity: e, transform: `scale(${0.85 + 0.15 * e})`, transformOrigin: vertical ? '50% 100%' : '100% 50%', background: HOJA}}>
       <Img src={img(`${n}-full`)} style={{position: 'absolute', width: 390 * z, left: -(c.x + px) * z, top: -c.y * z}} />
-      {children}
     </div>
   );
 };
 
 /* ---- Escenas ---- */
 
-const Intro: React.FC<{dur: number}> = ({dur}) => (
-  <Escena dur={dur}>
-    <Trama color={TRAMA_PAPEL} />
-    <AbsoluteFill style={{alignItems: 'center', flexDirection: 'column', textAlign: 'center', paddingTop: 170}}>
-      <Sube at={4} style={{display: 'flex', alignItems: 'center', gap: 14, fontSize: 34, fontWeight: 600, letterSpacing: '-0.03em'}}>
-        <Simbolo size={46} /> Rescate del Abasto
-      </Sube>
-      <Sube at={10} style={{fontWeight: 500, fontSize: 112, letterSpacing: '-0.04em', lineHeight: 1.02, marginTop: 30, maxWidth: 1300}}>
-        La caja que sobra, de la foto al <Subrayado at={30}>recojo</Subrayado>
-      </Sube>
-      <Sube at={18} style={{fontSize: 34, color: TENUE, marginTop: 22}}>La demo, en la app: primero la casera, después quien recibe.</Sube>
-    </AbsoluteFill>
-    <Dibujo nombre="conversan" ancho={560} at={20} style={{position: 'absolute', left: 680, top: 610}} />
-  </Escena>
-);
+const Intro: React.FC<{dur: number}> = ({dur}) => {
+  const {vertical} = useFormato();
+  return (
+    <Escena dur={dur}>
+      <Trama color={TRAMA_PAPEL} />
+      <AbsoluteFill style={{alignItems: 'center', flexDirection: 'column', textAlign: 'center', paddingTop: vertical ? 380 : 170, paddingLeft: 60, paddingRight: 60}}>
+        <Sube at={4} style={{display: 'flex', alignItems: 'center', gap: 14, fontSize: 34, fontWeight: 600, letterSpacing: '-0.03em'}}>
+          <Simbolo size={46} /> Rescate del Abasto
+        </Sube>
+        <Sube at={10} style={{fontWeight: 500, fontSize: vertical ? 96 : 112, letterSpacing: '-0.04em', lineHeight: 1.02, marginTop: 30, maxWidth: vertical ? 900 : 1300}}>
+          La caja que sobra, de la foto al <Subrayado at={30}>recojo</Subrayado>
+        </Sube>
+        <Sube at={18} style={{fontSize: 34, color: TENUE, marginTop: 26, maxWidth: vertical ? 800 : undefined}}>
+          La demo, en la app: primero la casera, después quien recibe.
+        </Sube>
+      </AbsoluteFill>
+      <Dibujo nombre="conversan" ancho={vertical ? 760 : 560} at={20} style={{position: 'absolute', left: vertical ? 160 : 680, top: vertical ? 1180 : 610}} />
+    </Escena>
+  );
+};
 
 /** El cambio de flujo: quién es, con su dibujo grande. */
-const Quien: React.FC<{dur: number; persona: Persona; dibujo: NombreDibujo; ceja: string; titulo: React.ReactNode; texto: string}> = ({dur, persona, dibujo, ceja, titulo, texto}) => (
-  <Escena dur={dur} fondo={COLOR[persona]}>
-    <Dibujo nombre={dibujo} ancho={720} at={4} acento={HOJA} style={{position: 'absolute', left: 110, top: 200}} />
-    <div style={{position: 'absolute', left: 930, top: 300, width: 860}}>
-      <Sube at={6} style={{fontSize: 32, fontWeight: 600, color: TENUE}}>{ceja}</Sube>
-      <Sube at={10} style={{fontWeight: 500, fontSize: 96, letterSpacing: '-0.04em', lineHeight: 1.02, marginTop: 18}}>{titulo}</Sube>
-      <Sube at={18} style={{fontSize: 36, color: TENUE, marginTop: 28, lineHeight: 1.35}}>{texto}</Sube>
-    </div>
-  </Escena>
-);
+const Quien: React.FC<{dur: number; persona: Persona; dibujo: NombreDibujo; ceja: string; titulo: React.ReactNode; texto: string}> = ({dur, persona, dibujo, ceja, titulo, texto}) => {
+  const {vertical} = useFormato();
+  return (
+    <Escena dur={dur} fondo={COLOR[persona]}>
+      <Dibujo nombre={dibujo} ancho={vertical ? 780 : 720} at={4} acento={HOJA} style={{position: 'absolute', left: vertical ? 150 : 110, top: vertical ? 250 : 200}} />
+      <div style={{position: 'absolute', left: vertical ? 90 : 930, top: vertical ? 950 : 300, width: vertical ? 900 : 860}}>
+        <Sube at={6} style={{fontSize: 32, fontWeight: 600, color: TENUE}}>{ceja}</Sube>
+        <Sube at={10} style={{fontWeight: 500, fontSize: vertical ? 88 : 96, letterSpacing: '-0.04em', lineHeight: 1.02, marginTop: 18}}>{titulo}</Sube>
+        <Sube at={18} style={{fontSize: 36, color: TENUE, marginTop: 28, lineHeight: 1.35}}>{texto}</Sube>
+      </div>
+    </Escena>
+  );
+};
 
 const QuienCasera: React.FC<{dur: number}> = ({dur}) => (
   <Quien dur={dur} persona="casera" dibujo="casera-puesto" ceja="1 · El flujo de la casera" titulo={<>Le sobró una caja al <Subrayado at={30}>cierre</Subrayado>.</>} texto="En su puesto del Nuevo Abasto, de pie, con una mano libre y sin señal." />
 );
 
 const QuienRecibe: React.FC<{dur: number}> = ({dur}) => (
-  <Quien dur={dur} persona="recibe" dibujo="recibe-cajas" ceja="2 · El flujo de quien recibe" titulo={<>Un banco de alimentos la <Subrayado at={30}>aprovecha</Subrayado>.</>} texto="O un criadero, una lechería, una lombricultura. (Convenios de ejemplo, sin contacto.)" />
+  <Quien dur={dur} persona="recibe" dibujo="recibe-cajas" ceja="2 · El flujo de quien recibe" titulo={<>Un criadero la <Subrayado at={30}>aprovecha</Subrayado>.</>} texto="O un banco de alimentos, un comedor, una lechería o una lombricultura. (Convenios de ejemplo, sin contacto.)" />
 );
 
 const Foto: React.FC<{dur: number}> = ({dur}) => {
   const f = useCurrentFrame();
   const flash = interpolate(f, [dur - 24, dur - 20, dur - 8], [0, 0.95, 0], C);
-  const tomar = P['c-camara'].tomar as Caja;
+  const tomar = caja('c-camara', 'tomar');
   return (
     <Escena dur={dur}>
       <Paso persona="casera" n={1} de={4} titulo="La foto de la caja" texto="El teléfono está en modo avión: todo lo que sigue pasa en el teléfono, sin internet." />
       <Celular persona="casera" dibujo="foto-caja" at={2}>
         <Captura n="c-camara" />
         <Toque at={dur - 28} x={tomar.x + tomar.w / 2} y={tomar.y + tomar.h / 2} />
-        <AbsoluteFill style={{background: '#fff', opacity: flash, zIndex: 7}} />
+        <AbsoluteFill style={{background: '#fff', opacity: flash, zIndex: 10}} />
       </Celular>
       <Pie>Capturas de la app · la cámara es la foto de ejemplo de tomates</Pie>
     </Escena>
@@ -340,23 +430,20 @@ const Foto: React.FC<{dur: number}> = ({dur}) => {
 
 const Vision: React.FC<{dur: number}> = ({dur}) => {
   const f = useCurrentFrame();
-  const foto = P['c-resultado'].foto as Caja;
-  const barrido = interpolate(f, [12, 62], [0, 1], {...C, easing: enCurso});
+  const foto = caja('c-resultado', 'foto');
+  const estado = caja('c-resultado', 'estado');
+  const scroll = interpolate(f, [150, 186], [0, estado.y - 110], {...C, easing: enCurso});
   return (
     <Escena dur={dur}>
-      <Paso persona="casera" n={2} de={4} titulo="Ve cada fruta" texto="La red encuentra los 40 tomates y marca el estado de cada uno. La regla de color lo confirma: 40 de 40." />
-      <Lupa n="c-resultado" c={{...foto, x: foto.x + 40, y: foto.y + 60}} desde={70} hasta={190} zoom={[3.4, 3.8]} paneo={[0, 120]} />
+      <Paso persona="casera" n={2} de={4} titulo="Ve cada fruta" texto="Encuentra los 41 tomates y marca cómo está cada uno: en punto, maduro, pasado, con daño o con moho. En el teléfono, sin internet." />
+      <Lupa n="c-resultado" c={{x: foto.x + 30, y: foto.y + 40, w: 300, h: 200}} desde={70} hasta={150} zoom={[2.6, 3]} paneo={[0, 90]} />
       <Celular persona="casera" dibujo="casera-puesto" at={-30} caeEn={-30}>
-        <Pagina n="c-resultado" scroll={0}>
-          {/* La foto sin marcar, que el barrido va revelando con los aros. */}
-          <div style={{position: 'absolute', left: foto.x * K, top: foto.y * K, width: foto.w * K, height: foto.h * K, overflow: 'hidden', borderRadius: 24, opacity: f < 64 ? 1 : 0}}>
-            <div style={{position: 'absolute', left: 0, right: 0, top: `${barrido * 100}%`, bottom: 0, overflow: 'hidden'}}>
-              <Img src={staticFile('demo/foto.jpg')} style={{position: 'absolute', left: 0, bottom: 0, width: foto.w * K, height: foto.h * K}} />
-            </div>
-            <div style={{position: 'absolute', left: 0, right: 0, top: `calc(${barrido * 100}% - 3px)`, height: 6, background: '#fff', boxShadow: `0 0 26px 10px ${CASERA}`}} />
-          </div>
-          <Recuadro c={{x: 16, y: 424, w: 358, h: 118}} desde={196} hasta={dur - 4} />
-        </Pagina>
+        <Captura n="c-revisando" />
+        <Aparece at={40}>
+          <Pagina n="c-resultado" scroll={scroll}>
+            <Recuadro c={estado} desde={190} hasta={dur - 4} />
+          </Pagina>
+        </Aparece>
       </Celular>
       <Pie />
     </Escena>
@@ -364,17 +451,23 @@ const Vision: React.FC<{dur: number}> = ({dur}) => {
 };
 
 const Fruta: React.FC<{dur: number}> = ({dur}) => {
-  const f = useCurrentFrame();
   const t = P['c-fruta'].toque as {x: number; y: number};
+  const defecto = caja('c-fruta', 'defecto');
+  const listo = caja('c-fruta', 'listo');
   return (
     <Escena dur={dur}>
-      <Paso persona="casera" n={3} de={4} titulo="Si duda, decide ella" texto="Toca una fruta: ve su estado y la seguridad de la red, y lo corrige con un toque." />
+      <Paso persona="casera" n={3} de={4} titulo="Si duda, decide ella" texto="La red vio podredumbre en un tomate. Ella lo toca, mira qué vio la red y con cuánta seguridad, y lo corrige con un toque." />
       <Celular persona="casera" dibujo="casera-puesto" at={-30} caeEn={-30}>
         <Pagina n="c-resultado" scroll={0} />
-        <AbsoluteFill style={{opacity: interpolate(f, [34, 44], [0, 1], C), transform: `translateY(${interpolate(f, [34, 46], [60, 0], {...C, easing: suave})}px)`}}>
+        <Toque at={26} x={t.x} y={t.y} />
+        <Aparece at={34} sube>
           <Captura n="c-fruta" />
-        </AbsoluteFill>
-        <Toque at={30} x={t.x} y={t.y} />
+        </Aparece>
+        <Toque at={82} x={defecto.x + defecto.w / 2} y={defecto.y + defecto.h / 2} />
+        <Aparece at={88}>
+          <Captura n="c-fruta-corregida" />
+        </Aparece>
+        <Toque at={dur - 24} x={listo.x + listo.w / 2} y={listo.y + listo.h / 2} />
       </Celular>
       <Pie />
     </Escena>
@@ -383,19 +476,20 @@ const Fruta: React.FC<{dur: number}> = ({dur}) => {
 
 const Destino: React.FC<{dur: number}> = ({dur}) => {
   const f = useCurrentFrame();
-  const scroll = interpolate(f, [12, 52], [0, 560], {...C, easing: enCurso});
-  const boton = P['c-resultado'].fijo.boton!;
+  const destino = caja('c-final', 'destino');
+  const scroll = interpolate(f, [16, 60], [0, destino.y - 90], {...C, easing: enCurso});
+  const boton = P['c-final'].fijo.boton!;
   return (
     <Escena dur={dur}>
-      <Paso persona="casera" n={4} de={4} titulo="A quién le sirve" texto="Primero personas, después animales, al final compost, con lo que le deja a ella. Las reglas de seguridad no son IA. Confirma ella." />
+      <Paso persona="casera" n={4} de={4} titulo="A quién le sirve" texto="Hay un tomate pasado: por seguridad no va a personas (son reglas escritas, no IA). Va primero al criadero, que suele aceptar tomates. Confirma ella." />
       <Celular persona="casera" dibujo="decide-destino" at={-30} caeEn={8}>
-        <Pagina n="c-resultado" scroll={scroll}>
-          <Recuadro c={{x: 14, y: 906, w: 362, h: 236}} desde={58} hasta={136} />
+        <Pagina n="c-final" scroll={scroll}>
+          <Recuadro c={{x: destino.x, y: destino.y, w: destino.w, h: 470}} desde={66} hasta={154} />
         </Pagina>
-        <Toque at={142} x={240} y={boton.y + boton.h / 2} />
-        <AbsoluteFill style={{opacity: interpolate(f, [150, 160], [0, 1], C), zIndex: 8}}>
+        <Toque at={164} x={195} y={boton.y + boton.h / 2} />
+        <Aparece at={172}>
           <Captura n="c-avisado" />
-        </AbsoluteFill>
+        </Aparece>
       </Celular>
       <Pie />
     </Escena>
@@ -404,17 +498,25 @@ const Destino: React.FC<{dur: number}> = ({dur}) => {
 
 const Oferta: React.FC<{dur: number}> = ({dur}) => {
   const f = useCurrentFrame();
-  const scroll = interpolate(f, [18, 50], [0, 130], {...C, easing: enCurso});
-  const tarjeta = P['r-oferta'].tarjeta as Caja;
-  const aceptar = P['r-oferta'].aceptar as Caja;
+  const fila = caja('r-ofertas', 'fila');
+  const paraTi = caja('r-oferta', 'paraTi');
+  const aceptar = caja('r-oferta', 'aceptar');
+  const scroll = interpolate(f, [72, 112], [0, paraTi.y - 150], {...C, easing: enCurso});
   return (
     <Escena dur={dur}>
-      <Paso persona="recibe" n={1} de={3} titulo="Le llega la oferta" texto="Con la foto, los kilos y el estado. Acepta o dice por qué no; si no contesta a tiempo, el lote pasa al siguiente." />
+      <Paso persona="recibe" n={1} de={3} titulo="Le llega la oferta" texto="Con la foto, los kilos y el estado de cada fruta, y lo que significa para él. Acepta o dice por qué no; si no contesta, pasa al siguiente." />
       <Celular persona="recibe" dibujo="recibe-cajas" at={2}>
-        <Pagina n="r-oferta" scroll={scroll}>
-          <Recuadro c={tarjeta} desde={54} hasta={124} />
-        </Pagina>
-        <Toque at={dur - 26} x={aceptar.x + aceptar.w / 2} y={aceptar.y + aceptar.h / 2 - 130} />
+        <Captura n="r-ofertas" />
+        <Toque at={34} x={fila.x + fila.w / 2} y={fila.y + fila.h / 2} />
+        <Aparece at={42}>
+          <Pagina n="r-oferta" scroll={scroll}>
+            <Recuadro c={paraTi} desde={116} hasta={168} />
+          </Pagina>
+        </Aparece>
+        <Toque at={176} x={aceptar.x + aceptar.w / 2} y={aceptar.y + aceptar.h / 2} />
+        <Aparece at={184}>
+          <Captura n="r-aceptado" />
+        </Aparece>
       </Celular>
       <Pie />
     </Escena>
@@ -423,18 +525,23 @@ const Oferta: React.FC<{dur: number}> = ({dur}) => {
 
 const Recojo: React.FC<{dur: number}> = ({dur}) => {
   const f = useCurrentFrame();
-  const scroll = interpolate(f, [10, 48], [0, 340], {...C, easing: enCurso});
-  const mapa = P['r-recojo'].mapa as Caja;
-  const vale = P['r-recojo'].vale as Caja;
-  const puestos = P['r-recojo'].puestos as Caja;
+  const mapa = caja('r-recojo', 'mapa');
+  const pin = caja('r-recojo', 'pin');
+  const puesto = caja('r-recojo-puesto', 'puesto');
+  const scroll = interpolate(f, [104, 140], [0, puesto.y - 330], {...C, easing: enCurso});
   return (
     <Escena dur={dur}>
-      <Paso persona="recibe" n={2} de={3} titulo="Sabe a dónde ir" texto="Los puestos con lo que aceptó, en el mapa del Abasto. Cuándo vale el viaje y cómo llegar a cada uno." />
+      <Paso persona="recibe" n={2} de={3} titulo="Sabe a dónde ir" texto="El puesto, en el mapa del Abasto. Lo toca y ve qué recoge ahí y cómo llegar." />
       <Celular persona="recibe" dibujo="recibe-cajas" at={-30} caeEn={-30}>
-        <Pagina n="r-recojo" scroll={scroll}>
-          <Recuadro c={mapa} desde={54} hasta={100} />
-          <Recuadro c={{x: vale.x, y: vale.y - 4, w: vale.w, h: puestos.y + puestos.h - vale.y + 4}} desde={104} hasta={dur - 4} />
+        <Pagina n="r-recojo" scroll={0}>
+          <Recuadro c={mapa} desde={22} hasta={74} />
         </Pagina>
+        <Toque at={84} x={pin.x + pin.w / 2} y={pin.y + pin.h / 2} />
+        <Aparece at={92}>
+          <Pagina n="r-recojo-puesto" scroll={scroll}>
+            <Recuadro c={puesto} desde={144} hasta={dur - 4} />
+          </Pagina>
+        </Aparece>
       </Celular>
       <Pie />
     </Escena>
@@ -443,15 +550,17 @@ const Recojo: React.FC<{dur: number}> = ({dur}) => {
 
 const Resumen: React.FC<{dur: number}> = ({dur}) => {
   const f = useCurrentFrame();
-  const scroll = interpolate(f, [120, 175], [0, 330], {...C, easing: enCurso});
-  const dias = P['r-resumen'].dias as Caja;
+  const tasa = caja('r-resumen', 'tasa');
+  const aprendido = caja('r-resumen', 'aprendido');
+  const scroll = interpolate(f, [92, 140], [0, aprendido.y - 150], {...C, easing: enCurso});
   return (
     <Escena dur={dur}>
-      <Paso persona="recibe" n={3} de={3} titulo="Su semana" texto="Kilos por día y por producto, los puestos que más le dan y a qué hora llegan las ofertas." />
-      <Lupa n="r-resumen" c={{x: 16, y: dias.y - 18, w: 358, h: 230}} desde={34} hasta={118} zoom={[1.62, 1.7]} ancho={600} alto={380} />
+      <Paso persona="recibe" n={3} de={3} titulo="Su resumen, medido" texto="Qué aceptó, cuánto tarda en responder y lo que aprendió el ordenador de sus respuestas, para ofrecerle mejor la próxima vez." />
+      <Lupa n="r-resumen" c={{x: aprendido.x, y: aprendido.y - 8, w: aprendido.w, h: aprendido.h}} desde={148} hasta={dur - 6} zoom={[1.9, 2]} soloHorizontal />
       <Celular persona="recibe" dibujo="recibe-cajas" at={-30} caeEn={-30}>
         <Pagina n="r-resumen" scroll={scroll}>
-          <Recuadro c={{x: 16, y: (P['r-resumen'].puestos as Caja).y - 18, w: 358, h: 230}} desde={182} hasta={dur - 4} />
+          <Recuadro c={tasa} desde={24} hasta={86} />
+          <Recuadro c={aprendido} desde={142} hasta={dur - 4} />
         </Pagina>
       </Celular>
       <Pie>Capturas de la app · datos de demostración, simulados · convenios de ejemplo, sin contacto</Pie>
@@ -459,28 +568,31 @@ const Resumen: React.FC<{dur: number}> = ({dur}) => {
   );
 };
 
-const Cierre: React.FC<{dur: number}> = ({dur}) => (
-  <Escena dur={dur} fondo={TINTA}>
-    <Trama color={TRAMA_TINTA} />
-    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', flexDirection: 'column', color: CREMA, textAlign: 'center'}}>
-      <Sube at={6} style={{fontWeight: 500, fontSize: 112, letterSpacing: '-0.04em', lineHeight: 1.02, maxWidth: 1200}}>
-        La caja que sobra hoy ya tiene <Subrayado at={24}>destino</Subrayado>.
-      </Sube>
-      <Sube at={18} style={{fontSize: 40, color: 'rgba(243,232,214,.8)', marginTop: 36}}>remate-abasto.vercel.app</Sube>
-    </AbsoluteFill>
-  </Escena>
-);
+const Cierre: React.FC<{dur: number}> = ({dur}) => {
+  const {vertical} = useFormato();
+  return (
+    <Escena dur={dur} fondo={TINTA}>
+      <Trama color={TRAMA_TINTA} />
+      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', flexDirection: 'column', color: CREMA, textAlign: 'center', padding: 60}}>
+        <Sube at={6} style={{fontWeight: 500, fontSize: vertical ? 96 : 112, letterSpacing: '-0.04em', lineHeight: 1.02, maxWidth: vertical ? 900 : 1200}}>
+          La caja que sobra hoy ya tiene <Subrayado at={24}>destino</Subrayado>.
+        </Sube>
+        <Sube at={18} style={{fontSize: 40, color: 'rgba(243,232,214,.8)', marginTop: 36}}>remate-abasto.vercel.app</Sube>
+      </AbsoluteFill>
+    </Escena>
+  );
+};
 
 const PARTES: [React.FC<{dur: number}>, number][] = [
   [Intro, 78],
   [QuienCasera, 72],
   [Foto, 114],
-  [Vision, 260],
-  [Fruta, 120],
-  [Destino, 210],
+  [Vision, 250],
+  [Fruta, 150],
+  [Destino, 230],
   [QuienRecibe, 72],
-  [Oferta, 165],
-  [Recojo, 165],
+  [Oferta, 214],
+  [Recojo, 190],
   [Resumen, 240],
   [Cierre, 90],
 ];

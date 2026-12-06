@@ -70,8 +70,8 @@ components:
 > ver «La portada»). **No hay mascota:** la mandarina con el motor de Soyi se descartó el 6-dic-2026;
 > donde iba, va un dibujo propio o nada. Soyi y la paleta «Cosecha» no se usan.
 
-**Un mundo para lo que ve la casera (cambiado el 6-dic-2026).** La **portada**, la vista **«Entrar»** y
-**toda la app de la casera** van en el mundo de la portada (`.margen`): kraft, titulares en Geist con una
+**Un mundo para lo que ve la casera y quien recibe (cambiado el 6-dic-2026).** La **portada**, la vista **«Entrar»**,
+**toda la app de la casera** y **la del convenio** van en el mundo de la portada (`.margen`): kraft, titulares en Geist con una
 palabra subrayada a mano, la trama en movimiento detrás del titular, los botones vivos (`.boton-principal`
 y `.boton-secundario` con `.boton-vivo`), los íconos a mano (`DoodleIcon`) y los dibujos propios. Así lo
 pidió el equipo: la app tiene que sentirse la misma que la landing.
@@ -80,8 +80,7 @@ Antes, esta sección separaba «dos mundos» y decía que una pantalla de la app
 portada. **Esa regla fue el error:** con ella, el primer rediseño de la casera salió en «Cajón de madera»
 (Archivo, botón nogal, sin subrayado, sin trama, sin el hover) y se sintió de otro producto.
 
-**Siguen en «Cajón de madera», hasta que se pasen:** el convenio, el escenario, la economía y el
-laboratorio. Lo que no cambia en ningún mundo: los colores de las etapas solo dentro del análisis,
+**Siguen en «Cajón de madera», hasta que se pasen:** el escenario, la economía y el laboratorio. Lo que no cambia en ningún mundo: los colores de las etapas solo dentro del análisis,
 `alerta` y `ok` para los estados, 48 px y el texto con su palabra.
 
 ## Overview
@@ -288,8 +287,11 @@ Secciones, en orden:
    (`BotonEntrar`, al selector). A los costados, un dibujo por lado:
    `casera-puesto` (la casera) y `recibe-cajas` (quien recibe, espejado para que camine hacia el
    centro). Nada de texto a un lado e imagen al otro.
-2. **La demo** (`#video`): el video del funcionamiento, `VIDEO` en `Portada.tsx`. Mientras sea
-   `null`, se ve su portada de muestra.
+2. **La demo** (`#video`): el video del funcionamiento (`VIDEO` en `Portada.tsx`), en dos formatos: horizontal
+   (16:9) desde 640 px y vertical (9:16) en el celular; se carga solo el que toca, en silencio, al verse. Sale de
+   `videos/` (Remotion): capturas reales de la app (`pruebas/video/capturas.mjs`), las mismas escenas en los dos
+   formatos (en vertical, el texto arriba y el teléfono más grande), y `npm run web` los deja en `public/video/`
+   (el horizontal también en la presentación). El color va a BT.709 de rango normal: sin eso, el crema se ve amarillo.
 3. **El recorrido** (`#como-funciona`): cuatro paradas sobre una línea a mano que se dibuja al bajar
    y no se borra al subir (avanza hasta lo más lejos que se llegó). El fondo
    pasa del color de la casera al de quien recibe en la última parada. Arriba de la línea, un
@@ -354,17 +356,26 @@ de trabajo. Cambia el material (kraft en la portada, «Cajón de madera» en la 
 
 ## Lo que viene: el login y las pantallas de la app
 
-Las pantallas de la casera van en el mundo de la portada (ver «Un mundo para lo que ve la casera»). Las del
-convenio, por ahora, en «Cajón de madera». Antes de diseñar una, seguir los pasos de
+Las pantallas de la casera y del convenio van en el mundo de la portada (ver «Un mundo para lo que ve la casera y
+quien recibe»). Antes de diseñar una, seguir los pasos de
 `.agents/rules/ui-styling.md` (o pedírsela al agente `disenador`).
 
 **La entrada.** Lo que ya está decidido:
 - **La casera no inicia sesión.** La app le pide el número de puesto una sola vez
   (`ElegirPuesto` en `Casera.tsx`, PRD §4: «sin registrarse»).
 - **Quien recibe** entra con Google (`EntrarConvenio` en `src/componentes/`, sesión en
-  `src/datos/sesion.ts`), desde la vista «Entrar» (`#/entrar`), a la que llevan todos los «Entrar» de la portada. La pantalla
-  de entrar es la puerta de una herramienta: tarjeta en `hoja` sobre `papel`, un solo botón y, como
-  mucho, un dibujo al margen.
+  `src/datos/sesion.ts`), desde la vista «Entrar» (`#/entrar`), a la que llevan todos los «Entrar» de la portada. La
+  entrada del convenio va en el mundo de la portada: el dibujo de quien recibe, el titular con «convenio» subrayado,
+  por qué hace falta entrar, «Entrar con Google» (principal) y, debajo de una raya, la **cuenta de prueba**.
+- **La cuenta de prueba** (`entrarDePrueba` en `sesion.ts`, `BotonPrueba`): para mirar sin Google. Es una sesión
+  anónima de Supabase unida a los convenios de ejemplo que responden; acepta y rechaza de verdad. En «Entrar» va dentro de
+  la tarjeta del convenio, como enlace debajo de «Entrar con Google» (la tarjeta entera sigue llevando a Google; en
+  la PC, la de la casera guarda el mismo lugar abajo para que las dos píldoras queden parejas). Necesita «Allow anonymous sign-ins» prendido en
+  Supabase. **Plan B**, si está apagado: la cuenta de prueba local (`pruebaLocal` en `sesion.ts` y
+  `src/datos/pruebaLocal.ts`): ve las ofertas de verdad, pero lo que acepta o rechaza queda solo en ese teléfono (no se
+  escribe en la base: a la casera no le llega y la cascada real no cambia). Una franja arriba lo dice («Modo prueba…»).
+  Cuando se prenda la anónima, el mismo botón entra con ella. Con cualquiera de las dos, la cuenta dice «Entraste con la
+  cuenta de prueba».
 
 **Las pantallas que ya existen** (`src/pantallas/`), todas en el mundo de la app:
 
@@ -384,10 +395,11 @@ pantalla; **ya están todas:** la cámara, «revisando → el resultado», «Avi
 
 **El marco (`MarcoCasera`), sin barra lateral (son dos lugares):**
 - **En la PC, una cabecera con todo a la vista:** el logo (garabato y nombre), «Tomar foto» y «Mis lotes»,
-  el puesto (un toque lo vuelve un campo: Enter guarda, Esc deja como estaba), ES/EN, «Escenario» y la voz.
-  En la PC no se esconde nada detrás de un menú.
+  el puesto (un toque lo vuelve un campo: Enter guarda, Esc deja como estaba), el idioma y la voz.
+  En la PC no se esconde nada detrás de un menú. **Sin «Escenario»:** la pantalla grande es del jurado y del
+  equipo, no del puesto; está en el convenio.
 - **En el celular, la cabecera compacta:** el garabato, «Puesto 112» (abre la hoja `AjustesCasera`: el
-  puesto, el idioma, «Entrar como convenio» y el escenario) y la voz. Abajo, **la cápsula flotante de la
+  puesto, el idioma y «Entrar como convenio») y la voz. Abajo, **la cápsula flotante de la
   landing** con «Tomar foto» y «Mis lotes» (íconos a mano; la sección actual en tinta).
 - **Modo tarea** (`useModoTarea`): mientras analiza y en el resultado, la cápsula se esconde y la pantalla
   lleva su barra de acción. Nada flota encima de lo que se lee.
@@ -557,6 +569,59 @@ la cascada en un renglón («Si no responde: A → B → C») y **lo que la segu
 y con su motivo** («No va a personas: hay fruta pasada»). Con «Cambiar o ver por qué», `HojaDestinos`: la
 cascada para elegir, a quién no se ofrece, el porqué del orden y «No sirve ni para compost».
 
+## La app del convenio
+
+Para **quien recibe** (banco de alimentos, comedor, criadero, lechería o compost), en una oficina o en la camioneta:
+mira la oferta, decide rápido y sabe dónde recoger. Va en el mismo mundo que la casera (rediseño del 6-dic-2026).
+
+**El marco** (`MarcoConvenio`, hermano de `MarcoCasera`): en la PC, la cabecera con el logo, las tres secciones
+(Ofertas, Recojo, Resumen), el convenio que representa como píldora («Comedor popular · Personas ▾»), el idioma y la
+voz, y «Escenario» (la pantalla grande del jurado: su «Volver» lleva a la pantalla de donde se vino). En el celular,
+el logo, el convenio y la voz arriba, y la cápsula de la landing abajo con las tres secciones
+(íconos a mano `inbox`, `map` y `calendar`). Sin sesión o sin convenio elegido no hay secciones ni cápsula.
+**«Tu convenio»** (la píldora): una hoja con a quién representa (`OPCION`), «Representar otro convenio», el idioma,
+la cuenta con «Salir» y la pantalla del escenario. El convenio elegido vive en `src/datos/convenioActual.ts`
+(`?id=` en la dirección lo elige).
+
+**Ofertas, como bandeja** (elegida por el equipo):
+- En la PC, dos columnas: a la izquierda el titular («Lotes _para ti_.») y la lista; a la derecha la oferta elegida.
+- **Una oferta en la lista** (`FilaOferta`): la foto chica, «Papas · 25 kg», «Puesto 214 · hasta las 15:10» y la
+  barra partida de las etapas con la que más hay en texto («72 % en punto»): el estado nunca solo por color. La
+  elegida, en madera tostada con borde en tinta y la sombra flotante.
+- **La oferta elegida** (`Detalle`): arriba, la foto con el puesto y, al lado (en la PC ancha), «25 kg · _papas_»,
+  cajas, frutas y vida útil, «Respondes hasta las 15:10» y las dos acciones («No me sirve» en el gris cálido,
+  «Aceptar» en tinta). Debajo, **«Estado de la caja»** (el mismo de la casera, en paja: lo que se vio) y **«Para
+  ti»** (en madera tostada: destino, lo que paga, cuándo recoge, su cupo de hoy, las advertencias y lo que aprendió
+  el ordenador de sus respuestas).
+- **En el celular**, la lista; al tocar, la oferta ocupa la pantalla con «← Ofertas» arriba y las dos acciones abajo,
+  en una barra con el estilo de la cápsula (la cápsula se esconde: modo tarea).
+- «No me sirve» abre la hoja de motivos. Al responder, arriba aparece la confirmación («Aceptaste el lote del
+  puesto 214. Ya está en Recojo.» con «Ver Recojo») y la lista sigue con la próxima.
+- **Sin ofertas:** toda la vista en una sola columna centrada (sin tarjeta): el titular, el dibujo de quien recibe y
+  qué va a pasar. Nada a la izquierda mezclado con algo centrado. Sin cuenta regresiva: la hora límite, y en la demo
+  dice que el plazo va acelerado.
+
+**Recojo:** en la PC, el mapa grande a la izquierda (esquinas de 28 px, sombra flotante) y a la derecha **«El viaje»**
+(madera tostada): los kilos juntados en grande con su barra hasta el mínimo («Ya vale el viaje»), los puestos con sus
+kilos, el horario de recojo, el cupo y lo aprendido. En el celular, el mapa y debajo «El viaje».
+**Tocar un punto del mapa** (o la fila del puesto) despliega ese puesto en «El viaje»: sus lotes (foto, qué y cuánto,
+cajas y a qué hora se aceptó) y «Cómo llegar» (si la casera compartió su ubicación; si no, qué hacer). El punto elegido
+se resalta y el mapa va hacia él. Un punto de «Te ofrecen» lleva a la oferta. Debajo del mapa, cuántos puestos no
+están en él (sin ubicación). Lo aceptado entra aunque el lote sea de ayer (48 h); el cupo de hoy cuenta por la hora
+en que se aceptó.
+- Sin ofertas, si otros convenios que representa sí tienen, lo dice y se cambia con un toque.
+- **Al menos 3 a la vista** (para la exposición): si le llegan menos de 3 ofertas, la lista se completa con lotes
+  reales del día que no le tocaban y que la seguridad le permite, marcados «De ejemplo» (en la lista y en la ficha).
+  Responder a uno de ejemplo no escribe nada: sale de la lista (y se recuerda en el teléfono) y lo dice.
+
+**Resumen («Lo que _recibiste_.», `TableroConvenio`):** técnico y siempre completo (no hay vista simple), con las
+mismas piezas que el tablero de la casera. Arriba, el período (hoy, 7 o 30 días). Después: la tasa de aceptación en
+grande con su medidor; cifras (kilos recibidos, lo pagado o el destino, la mediana de respuesta y lo que queda por
+recoger); kilos por día con el cupo como línea punteada; qué hizo con cada oferta y por qué dijo que no; a qué hora le
+llegan las ofertas; **lo que aprendió el ordenador de él** (la probabilidad de que acepte un lote típico de cada
+producto, del modelo que corre en el teléfono); cómo llegó la fruta (etapas por producto); los puestos que más le dan
+y las últimas ofertas en tabla. Cada gráfico con «Ver como tabla». Con datos de demostración, lo dice.
+
 ## Components
 
 En `src/componentes/`:
@@ -569,7 +634,9 @@ En `src/componentes/`:
   borde en tinta (`OPCION`, `OPCION_ELEGIDA`); corregir una fruta cierra con «Listo».
 - **`Asistente`** (`src/asistente/Asistente.tsx`): el asistente de voz de toda la app. Un micrófono redondo de 64 px,
   en tinta y con el botón vivo, que aparece **solo dentro de un rol** (la casera o el convenio; no en la portada ni en
-  «Entrar»). En el celular va sobre la barra de abajo; en la PC, en la esquina de abajo a la derecha. Abre una hoja
+  «Entrar»). En el celular va sobre la barra de abajo; en la PC, en la esquina de abajo a la derecha. **Se puede
+  arrastrar** (`MicArrastrable`): al soltarlo, un imán lo pega al costado más cercano a la altura donde quedó (sin bajar
+  sobre la cápsula ni subir sobre la cabecera), y se recuerda en el teléfono. Un toque sin mover lo abre. Abre una hoja
   (en la PC, una tarjeta en esa esquina), en el mundo de la casera (`.margen`), con lo que dijo, lo que oyó, hasta cuatro frases de ejemplo de esa pantalla y un campo para escribir. Cada pantalla se
   registra con `usePantalla` (qué ve y qué puede hacer); las frases cortas se entienden sin internet y lo demás va a la
   IA. La seguridad no pasa por ahí: la IA solo elige acciones, y la pantalla aplica sus reglas.
@@ -588,11 +655,15 @@ En `src/componentes/`:
 - **`TableroAvanzado`**: el tablero de «Mis lotes» en «Avanzado» (cifras, gráficos y la tabla de convenios).
 - **`src/lib/pdf.ts`**: los PDF de la casera (constancia o ficha del lote y reporte del día).
 - **`MarcoCasera`**: el marco de la casera (cabecera de PC y de celular, la cápsula de abajo).
+- **`MarcoConvenio`**: el marco del convenio, con «Tu convenio» (ver «La app del convenio»).
+- **`Ficha`** (`src/componentes/Ficha.tsx`): las piezas que comparten la casera y el convenio: `PANEL_CASERA` (paja)
+  y `PANEL_RECIBE` (madera tostada), `Bloque` (con `tono`), `EstadoCaja`, `Aviso`, `OPCION` y `OPCION_ELEGIDA`.
+- **`EntrarConvenio`**, **`UnirmeConvenio`** y **`BotonPrueba`**: la entrada del convenio, a quién representa y la
+  cuenta de prueba.
 - **`AjustesCasera`**: la hoja de ajustes de la casera en el celular. **`Simbolo`**: el garabato (logo).
 - **`TarjetaLote`** y **`EtiquetaEstado`**: un lote y su estado.
-- **`ResumenConvenio`** (`#/resumen`): la semana de un convenio, con kilos recibidos, barras por día y
-  por producto, los puestos que más le dan, la hora de las ofertas y los lotes que se le pasaron. Todo
-  sale de los lotes y sus respuestas; con datos de demostración, lo dice.
+- **`TableroConvenio`** (`#/resumen`): el resumen técnico del convenio (ver «La app del convenio»). Reusa las piezas
+  de `TableroAvanzado` (`Cifra`, `Cabeza`, `Globo`, `ComoTabla`, `ColumnasHora`, `EstadoPorProducto`), que se exportan.
 - **`AMano`**: `DibujoAbierto` (con `entrada`, cae a su lugar la primera vez que se ve),
   `Subrayado`, `NotaAMano` y `Separador`.
 

@@ -1,7 +1,18 @@
 import { useState } from 'react';
 import { useIdioma } from '@/i18n';
 import { CONVENIOS } from '@/destino/convenios';
-import { entrarConGoogle, unirme } from '@/datos/sesion';
+import { entrarConGoogle, entrarDePrueba, unirme } from '@/datos/sesion';
+import { cn } from '@/lib/utils';
+import { DibujoAbierto, Subrayado } from './AMano';
+import { OPCION } from './Ficha';
+import { Trama } from '@/portada/Trama';
+
+/** La trama de la portada detrás, suave y solo en la PC, como en las demás pantallas de la casera y el convenio. */
+function Fondo() {
+  return (
+    <Trama className="top-0 left-1/2 -z-10 hidden h-[560px] w-screen -translate-x-1/2 text-[var(--trama-suave)] [mask-image:linear-gradient(to_bottom,black_25%,transparent)] lg:block" />
+  );
+}
 
 /** Logo de Google para el botón de entrar (colores oficiales). */
 export function LogoGoogle() {
@@ -15,7 +26,50 @@ export function LogoGoogle() {
   );
 }
 
-/** Entrada de quien responde por un convenio: solo con Google. */
+/**
+ * La cuenta de prueba: entra sin Google, como los convenios de ejemplo. `className` viste el botón según dónde va
+ * (en «Entrar», un enlace discreto debajo de las tarjetas; en la entrada del convenio, el botón secundario).
+ */
+export function BotonPrueba({ className, volver }: { className?: string; volver?: string }) {
+  const { t } = useIdioma();
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const entrar = async () => {
+    setError(null);
+    setOcupado(true);
+    const r = await entrarDePrueba(volver);
+    setOcupado(false);
+    if (r) setError(r);
+  };
+  return (
+    <>
+      <button type="button" className={cn(className)} disabled={ocupado} aria-busy={ocupado} onClick={() => void entrar()}>
+        {ocupado ? t.entrandoPrueba : t.entrarPrueba}
+      </button>
+      {error && (
+        <p role="alert" className="mt-2 text-[15px] font-semibold text-alerta">
+          {/anonymous/i.test(error) ? t.pruebaApagada : t.errorCuenta(error)}
+        </p>
+      )}
+    </>
+  );
+}
+
+/** El titular de la entrada, con su palabra subrayada a mano. */
+function Titular({ partes }: { partes: readonly string[] }) {
+  return (
+    <h1 className="titular text-[clamp(2.4rem,5.5vw,3.8rem)] leading-[1.04] font-semibold tracking-[-0.025em]">
+      {partes[0]}
+      <Subrayado>{partes[1]}</Subrayado>
+      {partes[2]}
+    </h1>
+  );
+}
+
+/**
+ * La entrada de quien responde por un convenio, en el mundo de la portada: el dibujo de quien recibe, el titular,
+ * por qué hace falta entrar, «Entrar con Google» y, para mirar, la cuenta de prueba.
+ */
 export function EntrarConvenio() {
   const { t } = useIdioma();
   const [error, setError] = useState<string | null>(null);
@@ -32,25 +86,38 @@ export function EntrarConvenio() {
   };
 
   return (
-    <section className="tarjeta space-y-4 p-5">
-      <div>
-        <h2 className="text-xl font-extrabold">{t.entrarTitulo}</h2>
-        <p className="mt-1 text-sm text-tinta/70">{t.entrarFrase}</p>
+    <section className="relative isolate mx-auto flex w-full max-w-[34rem] flex-col items-center px-4 pt-6 text-center sm:pt-12">
+      <Fondo />
+      <DibujoAbierto entrada={0} nombre="recibe-cajas" acento="var(--recibe)" className="w-[170px] -scale-x-100 sm:w-[210px]" />
+      <div className="mt-6">
+        <Titular partes={t.titularEntrarConvenio} />
       </div>
-      <button className="boton-claro w-full" disabled={ocupado} onClick={() => void google()}>
-        <LogoGoogle />
+      <p className="mt-4 max-w-[40ch] text-lg text-tinta/80">{t.entrarFrase}</p>
+      <button className="boton-vivo boton-principal mt-8 w-full sm:w-auto sm:px-10" disabled={ocupado} aria-busy={ocupado} onClick={() => void google()}>
+        <span className="grid size-7 place-items-center rounded-full bg-hoja">
+          <LogoGoogle />
+        </span>
         {t.conGoogle}
       </button>
       {error && (
-        <p role="alert" className="text-sm font-semibold text-alerta">
+        <p role="alert" className="mt-3 text-[15px] font-semibold text-alerta">
           {t.errorCuenta(error)}
         </p>
       )}
+      <div className="mt-8 w-full border-t border-tinta/10 pt-6">
+        <p className="text-[17px] text-tinta/80">{t.pruebaNota}</p>
+        <BotonPrueba className="boton-vivo boton-secundario mt-4 w-full sm:w-auto sm:px-8" />
+      </div>
+      <p className="mt-6 text-[15px] text-tinta/70">({t.ejemplo})</p>
     </section>
   );
 }
 
-/** Con la cuenta ya creada: a qué convenio representa. */
+/**
+ * Con la cuenta ya creada: a qué convenio representa. Para la demo elige la persona; en el mercado, quien administra.
+ * Como las otras pantallas del convenio: el titular a la izquierda y, en la PC, la lista al lado (todo alineado a la
+ * izquierda, sin mezclar con lo centrado).
+ */
 export function UnirmeConvenio({ alTerminar }: { alTerminar?: () => void }) {
   const { t } = useIdioma();
   const [error, setError] = useState<string | null>(null);
@@ -60,30 +127,37 @@ export function UnirmeConvenio({ alTerminar }: { alTerminar?: () => void }) {
     else alTerminar?.();
   };
   return (
-    <section className="tarjeta space-y-3 p-5">
-      <div>
-        <h2 className="text-xl font-extrabold">{t.quienRepresentas}</h2>
-        <p className="mt-1 text-sm text-tinta/70">{t.unirmeFrase}</p>
+    <section className="relative isolate mx-auto grid w-full max-w-[1240px] grid-cols-1 gap-8 px-4 pt-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-16 lg:pt-10">
+      <Fondo />
+      {/* El bloque mide lo que el titular: así el dibujo queda centrado debajo de él. */}
+      <div className="lg:w-fit">
+        <Titular partes={t.titularUnirme} />
+        <p className="mt-4 max-w-[40ch] text-lg text-tinta/80">{t.unirmeFrase}</p>
+        {/* El dibujo de quien recibe, quieto (sin la caída de entrada, que pasaba por encima del texto), mirando a la
+            derecha, hacia la lista. Solo en la PC. */}
+        <DibujoAbierto nombre="recibe-cajas" acento="var(--recibe)" className="mx-auto mt-10 hidden w-[340px] lg:block" />
       </div>
-      <div className="grid gap-2">
-        {CONVENIOS.map((c) => (
-          <button key={c.id} className="boton-claro justify-between text-left" onClick={() => void elegir(c.id)}>
-            <span>{c.nombre}</span>
-            <span className="text-sm font-normal text-tinta/65">{t.destinos[c.destino]}</span>
+      <div className="lg:pt-24">
+        <div className="grid gap-2">
+          {CONVENIOS.map((c) => (
+            <button key={c.id} className={cn(OPCION, 'justify-between')} onClick={() => void elegir(c.id)}>
+              <span>{c.nombre}</span>
+              <span className="text-[15px] font-normal text-tinta/70">{t.destinos[c.destino]}</span>
+            </button>
+          ))}
+        </div>
+        <p className="mt-3 text-[15px] text-tinta/70">({t.ejemplo})</p>
+        {error && (
+          <p role="alert" className="mt-3 text-[15px] font-semibold text-alerta">
+            {t.errorCuenta(error)}
+          </p>
+        )}
+        {alTerminar && (
+          <button className="boton-vivo boton-secundario mt-6" onClick={alTerminar}>
+            {t.volver}
           </button>
-        ))}
+        )}
       </div>
-      <p className="text-xs text-tinta/60">({t.ejemplo})</p>
-      {error && (
-        <p role="alert" className="text-sm font-semibold text-alerta">
-          {t.errorCuenta(error)}
-        </p>
-      )}
-      {alTerminar && (
-        <button className="boton-claro w-full" onClick={alTerminar}>
-          {t.volver}
-        </button>
-      )}
     </section>
   );
 }
