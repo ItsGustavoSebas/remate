@@ -9,4 +9,4 @@ Los íconos dibujados a mano son de **Oreo Doodle Icons**, de Nicole Tang
 (https://doodle.oreoui.com), con licencia **MIT**, a través del paquete
 `@oreo-design/doodle-icons`.
 
-`casera-puesto.svg` es propio del equipo: generado con IA a partir del estilo de Open Doodles y vectorizado a dos capas (trazo y acento). El original y el prompt están en `recursos/doodles/`.
+`casera-puesto.svg`, `recibe-cajas.svg`, `foto-caja.svg`, `animales-fruta.svg`, `decide-destino.svg` y `conversan.svg` son propios del equipo: generado con IA a partir del estilo de Open Doodles y vectorizado a dos capas (trazo y acento). Los originales y los prompts están en `recursos/doodles/`.
