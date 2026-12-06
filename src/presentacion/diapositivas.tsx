@@ -472,10 +472,10 @@ function Experimentos(_: Props) {
               <tr className="border-t-2 border-tinta/15">
                 <td className="py-3 font-semibold">Aprendido</td>
                 <td className="py-3">
-                  <Cifra valor={66} sufijo=" %" className="text-[48px]" />
+                  <Cifra valor={69} sufijo=" %" className="text-[48px]" />
                 </td>
                 <td className="py-3">
-                  <Cifra valor={0.45} decimales={2} className="text-[48px]" />
+                  <Cifra valor={0.44} decimales={2} className="text-[48px]" />
                 </td>
               </tr>
             </tbody>

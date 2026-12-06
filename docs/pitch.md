@@ -75,7 +75,7 @@ orgánico es más de la mitad.*
 
 ### Diapositiva 9. Lo que probamos · 2:05–2:15 · Persona 3 · criterio B
 
-> El ordenador de convenios aprende: en una simulación, lo aceptan al primer aviso el 66 % de las veces, contra 54 %. Y lo
+> El ordenador de convenios aprende: en una simulación, lo aceptan al primer aviso el 69 % de las veces, contra 54 %. Y lo
 > que no mejoró no lo publicamos: la red de moho fallaba en cajas reales.
 
 ### Diapositiva 10. Uso responsable · 2:15–2:25 · Persona 1 · criterio E
