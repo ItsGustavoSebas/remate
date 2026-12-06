@@ -122,10 +122,11 @@ export function UnirmeConvenio({ alTerminar }: { alTerminar?: () => void }) {
       <div>
         <Titular partes={t.titularUnirme} />
         <p className="mt-4 max-w-[40ch] text-lg text-tinta/80">{t.unirmeFrase}</p>
-        {/* El dibujo de quien recibe, quieto (sin la caída de entrada, que pasaba por encima del texto). Solo en la PC. */}
-        <DibujoAbierto nombre="recibe-cajas" acento="var(--recibe)" className="mt-12 hidden w-[240px] -scale-x-100 lg:block" />
+        {/* El dibujo de quien recibe, quieto (sin la caída de entrada, que pasaba por encima del texto), mirando a la
+            derecha, hacia la lista. Solo en la PC. */}
+        <DibujoAbierto nombre="recibe-cajas" acento="var(--recibe)" className="mt-10 hidden w-[340px] lg:block" />
       </div>
-      <div>
+      <div className="lg:pt-24">
         <div className="grid gap-2">
           {CONVENIOS.map((c) => (
             <button key={c.id} className={cn(OPCION, 'justify-between')} onClick={() => void elegir(c.id)}>
