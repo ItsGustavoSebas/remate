@@ -365,8 +365,9 @@ quien recibe»). Antes de diseñar una, seguir los pasos de
   entrada del convenio va en el mundo de la portada: el dibujo de quien recibe, el titular con «convenio» subrayado,
   por qué hace falta entrar, «Entrar con Google» (principal) y, debajo de una raya, la **cuenta de prueba**.
 - **La cuenta de prueba** (`entrarDePrueba` en `sesion.ts`, `BotonPrueba`): para mirar sin Google. Es una sesión
-  anónima de Supabase unida a los convenios de ejemplo que responden; acepta y rechaza de verdad. En «Entrar» va como
-  enlace debajo de las tarjetas («¿Solo quieres ver cómo funciona?»). Necesita «Allow anonymous sign-ins» prendido en
+  anónima de Supabase unida a los convenios de ejemplo que responden; acepta y rechaza de verdad. En «Entrar» va dentro de
+  la tarjeta del convenio, como enlace debajo de «Entrar con Google» (la tarjeta entera sigue llevando a Google; en
+  la PC, la de la casera guarda el mismo lugar abajo para que las dos píldoras queden parejas). Necesita «Allow anonymous sign-ins» prendido en
   Supabase; si no, lo dice y deriva a Google. Con ella, la cuenta dice «Entraste con la cuenta de prueba».
 
 **Las pantallas que ya existen** (`src/pantallas/`), todas en el mundo de la app:
