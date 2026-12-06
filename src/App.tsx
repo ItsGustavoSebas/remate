@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Camera, Handshake, ListChecks, Map as IconoMapa, Monitor, Volume2, VolumeX, WifiOff } from 'lucide-react';
+import { Camera, ChartColumn, Handshake, ListChecks, Map as IconoMapa, Monitor, Volume2, VolumeX, WifiOff } from 'lucide-react';
 import { useIdioma } from './i18n';
+import { SelectorIdioma } from './componentes/SelectorIdioma';
 import { cn } from './lib/utils';
 import { Casera } from './pantallas/Casera';
 import { MisLotes } from './pantallas/MisLotes';
@@ -16,20 +17,25 @@ import { esLaPortada } from './portada/secciones';
 
 // La portada se carga aparte: la app de trabajo no carga GSAP ni Lenis.
 const Portada = lazy(() => import('./portada/Portada').then((m) => ({ default: m.Portada })));
+// La presentación de la final también va aparte (`#/presentacion/3`), en dos versiones: con el video
+// como demo (`#/presentacion`) y con el video antes de la demo en vivo (`#/presentacion-en-vivo`).
+const Presentacion = lazy(() => import('./presentacion/Presentacion').then((m) => ({ default: m.Presentacion })));
 
-type Ruta = 'portada' | 'casera' | 'lotes' | 'convenio' | 'recojo' | 'escenario' | 'prueba' | 'lab' | 'economia';
+type Ruta = 'portada' | 'presentacion' | 'presentacion-en-vivo' | 'casera' | 'lotes' | 'convenio' | 'recojo' | 'resumen' | 'escenario' | 'prueba' | 'lab' | 'economia';
 
 function leerRuta(): Ruta {
   // Sin nada en la dirección (o con una sección de la portada): la portada. La app empieza en `#/`.
   if (esLaPortada(location.hash)) return 'portada';
   const h = location.hash.replace(/^#\/?/, '').split('?')[0];
   if (h === 'pizarra') return 'convenio'; // enlaces y QR viejos
-  if (h === 'lotes' || h === 'convenio' || h === 'recojo' || h === 'escenario' || h === 'prueba' || h === 'lab' || h === 'economia') return h;
+  if (h === 'presentacion' || h.startsWith('presentacion/')) return 'presentacion';
+  if (h === 'presentacion-en-vivo' || h.startsWith('presentacion-en-vivo/')) return 'presentacion-en-vivo';
+  if (h === 'lotes' || h === 'convenio' || h === 'recojo' || h === 'resumen' || h === 'escenario' || h === 'prueba' || h === 'lab' || h === 'economia') return h;
   return 'casera';
 }
 
 export function App() {
-  const { t, cambiar } = useIdioma();
+  const { t } = useIdioma();
   const [ruta, setRuta] = useState<Ruta>(leerRuta);
   const [hash, setHash] = useState(location.hash);
   const [enLinea, setEnLinea] = useState(navigator.onLine);
@@ -52,11 +58,14 @@ export function App() {
       setHash(location.hash);
     };
     const on = () => setEnLinea(true), off = () => setEnLinea(false);
+    const alCambiarVoz = () => setVoz(vozActiva());
     window.addEventListener('hashchange', alCambiar);
+    window.addEventListener('remate:voz', alCambiarVoz);
     window.addEventListener('online', on);
     window.addEventListener('offline', off);
     return () => {
       window.removeEventListener('hashchange', alCambiar);
+      window.removeEventListener('remate:voz', alCambiarVoz);
       window.removeEventListener('online', on);
       window.removeEventListener('offline', off);
     };
@@ -68,6 +77,12 @@ export function App() {
         <Portada />
       </Suspense>
     );
+  if (ruta === 'presentacion' || ruta === 'presentacion-en-vivo')
+    return (
+      <Suspense fallback={<div className="min-h-dvh bg-tinta" />}>
+        <Presentacion key={ruta} version={ruta === 'presentacion' ? 'video' : 'vivo'} />
+      </Suspense>
+    );
   if (ruta === 'escenario') return <Escenario />;
   if (ruta === 'prueba') return <Prueba />;
   if (ruta === 'lab') return <Laboratorio />;
@@ -77,6 +92,7 @@ export function App() {
     ? [
         { ruta: 'convenio' as const, icono: Handshake, texto: t.ofertas, href: '#/convenio' },
         { ruta: 'recojo' as const, icono: IconoMapa, texto: t.recojo, href: '#/recojo' },
+        { ruta: 'resumen' as const, icono: ChartColumn, texto: t.resumen, href: '#/resumen' },
       ]
     : [
         { ruta: 'casera' as const, icono: Camera, texto: t.tomarFoto, href: '#/' },
@@ -84,7 +100,7 @@ export function App() {
         { ruta: 'convenio' as const, icono: Handshake, texto: t.convenios, href: '#/convenio' },
       ];
   // Sin sesión, «recojo» es parte de la vista del convenio; con sesión, la cámara y «mis lotes» llevan a las ofertas.
-  const vista: Ruta = modoConvenio ? (ruta === 'recojo' ? 'recojo' : 'convenio') : ruta === 'recojo' ? 'convenio' : ruta;
+  const vista: Ruta = modoConvenio ? (ruta === 'recojo' || ruta === 'resumen' ? ruta : 'convenio') : ruta === 'recojo' ? 'convenio' : ruta;
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col pb-28">
@@ -100,15 +116,13 @@ export function App() {
               setVoz(!voz);
             }}
             className="grid size-12 place-items-center rounded-full text-tinta/80 active:bg-tinta/5"
-            aria-label={voz ? 'Silenciar la voz' : 'Activar la voz'}
+            aria-label={voz ? t.silenciarVoz : t.activarVoz}
             aria-pressed={voz}
           >
             {voz ? <Volume2 className="size-6" /> : <VolumeX className="size-6" />}
           </button>
-          <button onClick={cambiar} aria-label={t.idiomaLargo} className="grid size-12 place-items-center rounded-full text-sm font-bold text-tinta/80 active:bg-tinta/5">
-            {t.idioma}
-          </button>
-          <a href="#/escenario" className="grid size-12 place-items-center rounded-full text-tinta/70 active:bg-tinta/5" aria-label="Pantalla del escenario">
+          <SelectorIdioma />
+          <a href="#/escenario" className="grid size-12 place-items-center rounded-full text-tinta/70 active:bg-tinta/5" aria-label={t.pantallaEscenario}>
             <Monitor className="size-5" />
           </a>
         </div>
@@ -129,6 +143,7 @@ export function App() {
         {vista === 'lotes' && <MisLotes />}
         {vista === 'convenio' && <Convenio key={hash} seccion={modoConvenio ? 'ofertas' : 'todo'} />}
         {vista === 'recojo' && <Convenio key={hash} seccion="recojo" />}
+        {vista === 'resumen' && <Convenio key={hash} seccion="resumen" />}
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-xl px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -137,6 +152,7 @@ export function App() {
             <a
               key={n.ruta}
               href={n.href}
+              data-tour={`nav-${n.ruta}`}
               aria-current={vista === n.ruta ? 'page' : undefined}
               className={cn(
                 'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold text-tinta/70',

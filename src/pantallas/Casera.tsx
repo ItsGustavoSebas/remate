@@ -15,14 +15,15 @@ import { aptitud, leerModeloAptitud } from '@/destino/aptitud';
 import { Recomendacion } from '@/componentes/Recomendacion';
 import { FotoMarcada, COLOR_ETAPA } from '@/componentes/FotoMarcada';
 import { Hoja } from '@/componentes/Hoja';
-import { BotonVoz } from '@/componentes/BotonVoz';
 import { hablar } from '@/voz/voz';
-import type { Orden } from '@/voz/ordenes';
+import { interpretar, type Orden } from '@/voz/ordenes';
+import { usePantalla, type Accion } from '@/asistente/Asistente';
 
 type Paso = 'camara' | 'analizando' | 'resultado' | 'publicado';
 type Resultado = Analisis & { canvas: HTMLCanvasElement };
 
 const EJEMPLOS = ['/ejemplos/tomates.jpg', '/ejemplos/bananas.jpg', '/ejemplos/mandarinas.jpg'];
+const EJEMPLO_DE: Partial<Record<Producto, string>> = { tomate: EJEMPLOS[0], banana: EJEMPLOS[1], mandarina: EJEMPLOS[2] };
 
 export function Casera() {
   const { t, idioma } = useIdioma();
@@ -190,6 +191,153 @@ export function Casera() {
     return false;
   };
 
+  const guardarPuesto = (n: string) => {
+    const limpio = n.replace(/[^0-9A-Za-z-]/g, '').slice(0, 6);
+    if (!limpio) return t.asistente.noEntendi;
+    localStorage.setItem('remate:puesto', limpio);
+    setPuesto(limpio);
+    return `${t.puesto} ${limpio}.`;
+  };
+  const fotoEjemplo = async (p?: unknown) => {
+    const pedido = EJEMPLO_DE[p as Producto] ? (p as Producto) : undefined;
+    const url = pedido ? EJEMPLO_DE[pedido]! : EJEMPLOS[Math.floor(Math.random() * EJEMPLOS.length)];
+    // Si se pidió una fruta, ya sabemos qué muestra la foto: no hace falta adivinarla.
+    void procesar(await cargarImagen(url), pedido);
+  };
+  const elegirDestino = (x: { destino?: unknown; convenio?: unknown }) => {
+    const buscado = normalizarTexto(String(x.convenio ?? ''));
+    const op = ops.find((o) =>
+      buscado ? o.convenio.id === buscado || normalizarTexto(o.convenio.nombre).includes(buscado) : o.convenio.destino === x.destino && !o.impedimento && !o.descartado,
+    );
+    if (!op) return `${t.noPuede}: ${x.destino ? t.destinos[x.destino as keyof typeof t.destinos] ?? '' : buscado}`;
+    if (op.impedimento) return `${op.convenio.nombre}: ${t.noPuede}, ${t.motivos[op.impedimento]}.`;
+    if (!puedeElegir(ops, op.convenio.id)) return `${op.convenio.nombre}: ${t.soloSiNo}.`;
+    setElegido(op.convenio.id);
+    return `${t.recomendado}: ${op.convenio.nombre}.`;
+  };
+
+  // Lo que el asistente de voz puede hacer aquí.
+  usePantalla({
+    nombre: !puesto ? 'casera:puesto' : `casera:${paso}`,
+    botonAlto: () => paso === 'resultado',
+    sugerencias: () => (!puesto ? t.asistente.sugerencias.puesto : t.asistente.sugerencias[paso === 'analizando' ? 'camara' : paso]),
+    estado: () => {
+      if (!puesto) return { pantalla: 'La casera todavía no dijo su número de puesto.' };
+      const base = { pantalla: 'Cámara de la casera', paso, puesto };
+      if (paso !== 'resultado') return publicado && paso === 'publicado' ? { ...base, ultimoLote: { producto: publicado.producto, kilos: publicado.kilos, avisado: convenio(publicado.ruta[0])?.nombre ?? null, relleno: publicado.causaDescarte ?? null } } : base;
+      return {
+        ...base,
+        producto,
+        cajas,
+        kilos: Math.round(kilos * 10) / 10,
+        frutas: conteo,
+        etapas,
+        defectos,
+        frutasPorRevisar: porRevisar,
+        vidaUtil: t.vidas[vida],
+        alRelleno: causa,
+        recomendado: primero ? { convenio: primero.convenio.nombre, destino: primero.convenio.destino, teDejaBs: primero.pago.total } : null,
+        siNoResponde: ruta.slice(1).map((id) => convenio(id)?.nombre),
+        convenios: ops.map((o) => ({ id: o.convenio.id, nombre: o.convenio.nombre, destino: o.convenio.destino, sePuede: !o.impedimento && !o.descartado, porQueNo: o.impedimento ? t.motivos[o.impedimento] : o.descartado ? t.descartado : null, teDejaBs: o.pago.total })),
+      };
+    },
+    acciones: (): Record<string, Accion> => {
+      const cambiarPuesto = { descripcion: 'Guardar o cambiar el número de puesto de la casera. args: {"numero": "112"}', hacer: (x: Record<string, unknown>) => guardarPuesto(String(x.numero ?? '')) };
+      if (!puesto)
+        return {
+          poner_puesto: cambiarPuesto,
+          foto_ejemplo: {
+            descripcion:
+              'Probar con una foto de ejemplo. Primero hace falta el puesto: si lo dijo, va después de poner_puesto en la misma respuesta. args opcional: {"producto": "tomate" | "banana" | "mandarina"}',
+            hacer: () => t.elegirPuesto,
+          },
+        };
+      if (paso === 'camara')
+        return {
+          cambiar_puesto: cambiarPuesto,
+          tomar_foto: {
+            descripcion: 'Tomar la foto de la caja con la cámara y analizarla. Sin args.',
+            hacer: () => {
+              const c = camaraRef.current?.capturar();
+              if (!c) return t.sinCamara;
+              void procesar(c);
+              return false;
+            },
+          },
+          foto_ejemplo: {
+            descripcion: 'Probar con una foto de ejemplo (sirve si no hay caja o cámara). args opcional: {"producto": "tomate" | "banana" | "mandarina"}',
+            hacer: (x) => (void fotoEjemplo(x.producto), false),
+          },
+        };
+      if (paso === 'resultado')
+        return {
+          cambiar_producto: {
+            descripcion: `Corregir qué producto es (la foto se vuelve a analizar). args: {"producto": ${PRODUCTOS.map((p) => `"${p}"`).join(' | ')}}`,
+            hacer: (x) => (PRODUCTOS.includes(x.producto as Producto) ? (cambiarProducto(x.producto as Producto), false) : t.asistente.noEntendi),
+          },
+          poner_cajas: {
+            descripcion: 'Decir cuántas cajas son (los kilos se calculan solos). args: {"cajas": 3}',
+            hacer: (x) => {
+              const n = Math.round(Number(x.cajas));
+              if (!(n >= 1 && n <= 99)) return t.asistente.noEntendi;
+              setCajas(n);
+              return `${t.cajas(n)}.`;
+            },
+          },
+          elegir_destino: {
+            descripcion:
+              'Elegir a qué convenio va primero, entre los que se pueden (ver "convenios" en estado). Las reglas de seguridad deciden qué se puede: si no se puede, lo dice. args: {"destino": "personas" | "animales" | "compost"} o {"convenio": "id o nombre"}',
+            hacer: (x) => elegirDestino(x),
+          },
+          leer_resultado: { descripcion: 'Leer el resultado en voz alta. Sin args.', hacer: () => (leer(), false) },
+          confirmar_y_avisar: {
+            descripcion: 'Confirmar el lote y avisar al convenio. Solo si la persona lo pide claramente. Sin args.',
+            hacer: () => (!ruta.length && !causa ? t.asistente.noAqui : (void publicar(), false)),
+          },
+          otra_foto: { descripcion: 'Descartar este resultado y volver a la cámara. Sin args.', hacer: () => (otra(), t.tituloCamara) },
+          mandar_al_relleno: {
+            descripcion:
+              'Marcar que el lote no sirve ni para compost y va al relleno (no se ofrece a nadie). Solo si la persona lo dice. args: {"causa": "quimico" (tiene químicos o aceite) | "no-organico" (mezclado con plástico o vidrio) | "otro"}',
+            hacer: (x) => {
+              const c = (['quimico', 'no-organico', 'otro'] as CausaDescarte[]).find((k) => k === x.causa) ?? 'otro';
+              setCausa(c);
+              return `${t.destinos.descarte}: ${t.causas[c]}. ${t.avisoDescarte}`;
+            },
+          },
+          quitar_relleno: { descripcion: 'Deshacer «va al relleno» y volver a los convenios. Sin args.', hacer: () => (setCausa(null), t.destino) },
+          ver_regla_color: {
+            descripcion: 'Mostrar en la foto lo que ve la regla de color en vez de la red, o volver a la red. args: {"ver": true | false}',
+            hacer: (x) => (setVerRegla(x.ver !== false), x.ver !== false ? t.comparacion : t.red),
+          },
+        };
+      if (paso === 'publicado') return { otra_foto: { descripcion: 'Tomar la foto de otra caja. Sin args.', hacer: () => (otra(), t.tituloCamara) } };
+      return {};
+    },
+    // Frases cortas sin IA: las de siempre de la casera.
+    reglas: (_x, crudo) => {
+      const corta = _x.split(' ').length <= 5;
+      if (!puesto) {
+        // «214» o «mi puesto es 214». Una frase larga va a la IA, que también tiene poner_puesto.
+        const n = crudo.match(/\d+/)?.[0];
+        if (!n || !corta) return false;
+        hablar(guardarPuesto(n), idioma);
+        return true;
+      }
+      if (paso === 'camara' && /\b(ejemplo|sample|example)\b/.test(_x)) {
+        const fruta = /mandarin/.test(_x) ? 'mandarina' : /tomate|tomato/.test(_x) ? 'tomate' : /banan|platan/.test(_x) ? 'banana' : undefined;
+        return void fotoEjemplo(fruta), true;
+      }
+      return corta && alOrdenar(interpretar(crudo));
+    },
+    sinIA: (crudo) => {
+      if (!puesto) {
+        const n = crudo.match(/\d+/)?.[0];
+        return n ? (hablar(guardarPuesto(n), idioma), true) : false;
+      }
+      return alOrdenar(interpretar(crudo));
+    },
+  });
+
   if (!puesto) return <ElegirPuesto alGuardar={setPuesto} />;
 
   return (
@@ -204,7 +352,9 @@ export function Casera() {
             <p className="mt-1 text-tinta/70">{t.fraseCamara}</p>
           </div>
           {aviso && <Aviso texto={aviso} />}
-          <Camara ref={camaraRef} alCapturar={(c) => void procesar(c)} />
+          <div data-tour="camara">
+            <Camara ref={camaraRef} alCapturar={(c) => void procesar(c)} />
+          </div>
           <div className="grid grid-cols-2 gap-2">
             <label className="boton-claro cursor-pointer">
               <ImageUp className="size-5" aria-hidden />
@@ -220,10 +370,7 @@ export function Casera() {
                 }}
               />
             </label>
-            <button
-              className="boton-claro"
-              onClick={async () => void procesar(await cargarImagen(EJEMPLOS[Math.floor(Math.random() * EJEMPLOS.length)]))}
-            >
+            <button className="boton-claro" data-tour="foto-ejemplo" onClick={() => void fotoEjemplo()}>
               <Sparkles className="size-5" aria-hidden />
               {t.fotoEjemplo}
             </button>
@@ -243,7 +390,7 @@ export function Casera() {
       {paso === 'resultado' && res && (
         <section className="space-y-4">
           {aviso && <Aviso texto={aviso} />}
-          <div className="relative">
+          <div className="relative" data-tour="foto">
             <FotoMarcada
               foto={res.canvas}
               ancho={res.ancho}
@@ -265,7 +412,9 @@ export function Casera() {
             </button>
           </div>
 
-          <Leyenda etapas={etapas} defectos={defectos} />
+          <div data-tour="leyenda">
+            <Leyenda etapas={etapas} defectos={defectos} />
+          </div>
 
           {porRevisar > 0 && (
             <p className="flex items-center gap-2 rounded-2xl bg-alerta-suave px-4 py-3 text-sm font-semibold text-alerta">
@@ -293,7 +442,7 @@ export function Casera() {
             ))}
           </div>
 
-          <div className="tarjeta divide-y divide-regla">
+          <div className="tarjeta divide-y divide-regla" data-tour="cajas">
             <Fila etiqueta={t.cajas(cajas)} valor={kg(kilos)} nota={`${t.frutas(conteo)} ${t.visibles}`}>
               <Contador valor={cajas} alCambiar={setCajas} min={1} etiqueta={t.cajas(cajas)} />
             </Fila>
@@ -318,7 +467,9 @@ export function Casera() {
               </button>
             </div>
           ) : (
-            <Recomendacion ops={ops} ruta={ruta} alElegir={setElegido} />
+            <div data-tour="recomendacion">
+              <Recomendacion ops={ops} ruta={ruta} alElegir={setElegido} />
+            </div>
           )}
           {!causa && (
             <button className="boton-claro w-full text-sm" onClick={() => setEligiendoCausa(true)}>
@@ -330,7 +481,7 @@ export function Casera() {
             <button className="boton-claro" onClick={otra} aria-label={t.otraFoto}>
               <RotateCcw className="size-5" aria-hidden />
             </button>
-            <button className="boton text-lg" onClick={() => void publicar()} disabled={!ruta.length && !causa}>
+            <button className="boton text-lg" data-tour="confirmar" onClick={() => void publicar()} disabled={!ruta.length && !causa}>
               <Check className="size-6" aria-hidden />
               {t.confirmar}
             </button>
@@ -427,7 +578,6 @@ export function Casera() {
         </section>
       )}
 
-      {paso !== 'analizando' && <BotonVoz alOrdenar={alOrdenar} alto={paso === 'resultado'} />}
     </div>
   );
 }
@@ -505,22 +655,18 @@ function Leyenda({ etapas, defectos }: { etapas: Record<Etapa, number>; defectos
 }
 
 function Comparacion({ res, frutas }: { res: Resultado; frutas: Fruta[] }) {
-  const { t, idioma } = useIdioma();
+  const { t } = useIdioma();
   const iguales = frutas.filter((f) => f.etapa === f.etapaRegla).length;
   if (res.metodo === 'regla')
     return (
       <p className="text-xs text-tinta/65">
-        {idioma === 'es'
-          ? `Clasificado con la regla de color en ${res.ms} ms, sin internet. La red propia se activa al cargar su modelo.`
-          : `Classified with the color rule in ${res.ms} ms, offline. Our network turns on once its model is loaded.`}
+        {t.clasificadoRegla(res.ms)}
       </p>
     );
   return (
     <p className="text-xs text-tinta/65">
       {t.red} · {res.ms} ms ·{' '}
-      {idioma === 'es'
-        ? `la ${t.comparacion.toLowerCase()} coincide en ${iguales} de ${frutas.length}`
-        : `the color rule agrees on ${iguales} of ${frutas.length}`}
+      {t.coincideRegla(iguales, frutas.length)}
     </p>
   );
 }
@@ -570,7 +716,7 @@ const Camara = forwardRef<{ capturar: () => HTMLCanvasElement | null }, { alCapt
         flujo = s;
         if (video.current) {
           video.current.srcObject = s;
-          void video.current.play();
+          void video.current.play().catch(() => {}); // Se corta si se sale de la pantalla mientras arranca.
           setLista(true);
         }
       })
@@ -614,3 +760,4 @@ const Camara = forwardRef<{ capturar: () => HTMLCanvasElement | null }, { alCapt
   );
 });
 
+const normalizarTexto = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();

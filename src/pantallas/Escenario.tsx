@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { ArrowLeft, Calculator, FlaskConical, RotateCcw, Timer } from 'lucide-react';
 import { useIdioma } from '@/i18n';
+import { SelectorIdioma } from '@/componentes/SelectorIdioma';
 import { bs } from '@/lib/utils';
 import { borrarTodo, conServidor, hayDemo, useLotes, useOrdenador } from '@/datos/almacen';
 import { cambiarModoDemo, modoDemo, useAhora, ventana } from '@/datos/tiempo';
@@ -10,10 +11,11 @@ import { situacion } from '@/destino/ordenador';
 import { pagoDe, TarjetaLote } from '@/componentes/TarjetaLote';
 import { MapaRecojo, type Punto } from '@/componentes/MapaRecojo';
 import { DESTINOS } from '@/tipos';
+import { usePantalla } from '@/asistente/Asistente';
 
 /** La pantalla grande del escenario: los lotes en vivo, el QR para responder como convenio y lo rescatado. */
 export function Escenario() {
-  const { t, cambiar } = useIdioma();
+  const { t } = useIdioma();
   const lotes = useLotes();
   const ahora = useAhora();
   const { modelo } = useOrdenador(lotes, ahora);
@@ -41,6 +43,32 @@ export function Escenario() {
   const clave = tipos.map((p) => `${p.lote.id}:${p.tipo}`).join(',');
   const puntos = useMemo(() => tipos, [clave]);
 
+  usePantalla({
+    nombre: 'escenario',
+    sugerencias: () => t.asistente.sugerencias.escenario,
+    estado: () => ({
+      pantalla: 'Pantalla del escenario: lo de hoy en vivo',
+      lotesHoy: hoy.length,
+      enCamino: vivos.map(({ l, s }) => ({ puesto: l.puesto, producto: l.producto, kilos: Math.round(l.kilos), estado: s.estado, convenio: convenio(s.convenio)?.nombre })),
+      rescatadosKg: Math.round(kilos),
+      paraLasCaserasBs: Math.round(plata),
+      porDestinoKg: Object.fromEntries(porDestino.map(({ d, kg }) => [d, Math.round(kg)])),
+      tiempos: demo ? 'de demo (minutos en lugar de horas)' : 'reales',
+      datosDeDemo: demoHoy,
+    }),
+    acciones: () => ({
+      modo_demo: {
+        descripcion: 'Usar tiempos cortos de demo o los tiempos reales. args: {"activo": true|false}',
+        hacer: (x) => {
+          const si = x.activo !== false;
+          cambiarModoDemo(si);
+          setDemo(si);
+          return si ? t.modoDemo : t.modoReal;
+        },
+      },
+    }),
+  });
+
   return (
     <div className="min-h-dvh bg-papel p-6 lg:p-10">
       <header className="mb-6 flex items-center justify-between gap-4">
@@ -63,11 +91,9 @@ export function Escenario() {
         <div className="flex items-center gap-2 text-sm">
           <a href="#/economia" className="boton-claro">
             <Calculator className="size-5" aria-hidden />
-            ¿Cierran las cuentas?
+            {t.cierranCuentas}
           </a>
-          <button onClick={cambiar} className="boton-claro">
-            {t.idioma}
-          </button>
+          <SelectorIdioma className="boton-claro" />
           <button
             onClick={() => {
               cambiarModoDemo(!demo);
@@ -75,17 +101,17 @@ export function Escenario() {
             }}
             className="boton-claro"
             aria-pressed={demo}
-            title="Tiempos acelerados para la demo"
+            title={t.tiemposDemo}
           >
             <Timer className="size-5" aria-hidden />
-            {demo ? 'Demo' : 'Real'}
+            {demo ? t.modoDemo : t.modoReal}
           </button>
           <button
             onClick={() => {
-              if (confirm('¿Ocultar los lotes de hoy en este equipo? Lo aprendido se conserva.')) borrarTodo();
+              if (confirm(t.confirmarOcultar)) borrarTodo();
             }}
             className="boton-claro"
-            aria-label="Reiniciar la demo"
+            aria-label={t.reiniciarDemo}
           >
             <RotateCcw className="size-5" />
           </button>
@@ -115,7 +141,7 @@ export function Escenario() {
           <div className="tarjeta p-5 text-center">
             {qr && <img src={qr} alt={url} width={480} height={480} className="mx-auto w-full max-w-64" />}
             <p className="mt-3 text-lg font-extrabold">{t.escaneaConvenio}</p>
-            {!conServidor && <p className="mt-1 text-xs text-alerta">Sin servidor: las respuestas solo se ven en este equipo.</p>}
+            {!conServidor && <p className="mt-1 text-xs text-alerta">{t.sinServidor}</p>}
           </div>
           <div className="tarjeta grid grid-cols-2 divide-x divide-regla">
             <div className="p-5">

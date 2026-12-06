@@ -1,7 +1,14 @@
 /** Hablar y escuchar con lo que trae el navegador. Sin servidor. */
 import type { Idioma } from '@/i18n';
 
-const LOCALE: Record<Idioma, string> = { es: 'es-BO', en: 'en-US' };
+/**
+ * El idioma de la voz. Los navegadores casi nunca traen voz ni reconocimiento en quechua, aymara o
+ * guaraní: si no hay una voz de esa lengua, el texto se lee con la voz en castellano (las tres se
+ * escriben con un alfabeto cercano al del castellano) y se escucha en castellano.
+ */
+const LOCALE: Record<Idioma, string> = { es: 'es-BO', qu: 'qu', ay: 'ay', gn: 'gn', en: 'en-US' };
+const CASTELLANO = ['es-BO', 'es-419', 'es-US', 'es-MX', 'es-AR', 'es'];
+const PREFERIDAS: Record<Idioma, string[]> = { es: CASTELLANO, qu: ['qu', 'quz', 'quh'], ay: ['ay', 'ayr'], gn: ['gn', 'gug', 'grn'], en: ['en-US', 'en'] };
 
 let silencio = localStorage.getItem('remate:voz') === 'no';
 export const vozActiva = () => !silencio;
@@ -9,24 +16,32 @@ export function cambiarVoz(si: boolean) {
   silencio = !si;
   localStorage.setItem('remate:voz', si ? 'si' : 'no');
   if (!si) speechSynthesis?.cancel();
+  // La cabecera muestra el ícono según esto: el asistente también puede cambiarlo.
+  dispatchEvent(new Event('remate:voz'));
 }
 
-function elegirVoz(idioma: Idioma): SpeechSynthesisVoice | undefined {
+function buscarVoz(pref: string[]): SpeechSynthesisVoice | undefined {
   const voces = speechSynthesis.getVoices();
-  const pref = idioma === 'es' ? ['es-BO', 'es-419', 'es-US', 'es-MX', 'es-AR', 'es'] : ['en-US', 'en'];
   for (const p of pref) {
     const v = voces.find((v) => v.lang.toLowerCase().startsWith(p.toLowerCase()));
     if (v) return v;
   }
 }
 
+/** La voz de esa lengua o, si no hay, la de castellano. */
+function elegirVoz(idioma: Idioma): { voz?: SpeechSynthesisVoice; lang: string } {
+  const propia = buscarVoz(PREFERIDAS[idioma]);
+  if (propia || idioma === 'es' || idioma === 'en') return { voz: propia, lang: LOCALE[idioma] };
+  return { voz: buscarVoz(CASTELLANO), lang: LOCALE.es };
+}
+
 export function hablar(texto: string, idioma: Idioma) {
   if (silencio || typeof speechSynthesis === 'undefined') return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(texto);
-  u.lang = LOCALE[idioma];
-  const v = elegirVoz(idioma);
-  if (v) u.voice = v;
+  const { voz, lang } = elegirVoz(idioma);
+  u.lang = lang;
+  if (voz) u.voice = voz;
   u.rate = 1.02;
   speechSynthesis.speak(u);
 }
@@ -59,7 +74,8 @@ export function escuchar(idioma: Idioma, alOir: (texto: string) => void, alTermi
     alTerminar('sin-soporte');
     return () => {};
   }
-  r.lang = LOCALE[idioma];
+  // Sin reconocimiento en las lenguas originarias: se escucha en castellano, que en el mercado se mezcla con ellas.
+  r.lang = idioma === 'en' ? LOCALE.en : LOCALE.es;
   r.interimResults = false;
   r.maxAlternatives = 1;
   r.continuous = false;
