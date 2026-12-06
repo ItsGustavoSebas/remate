@@ -616,7 +616,9 @@ En `src/componentes/`:
   borde en tinta (`OPCION`, `OPCION_ELEGIDA`); corregir una fruta cierra con «Listo».
 - **`Asistente`** (`src/asistente/Asistente.tsx`): el asistente de voz de toda la app. Un micrófono redondo de 64 px,
   en tinta y con el botón vivo, que aparece **solo dentro de un rol** (la casera o el convenio; no en la portada ni en
-  «Entrar»). En el celular va sobre la barra de abajo; en la PC, en la esquina de abajo a la derecha. Abre una hoja
+  «Entrar»). En el celular va sobre la barra de abajo; en la PC, en la esquina de abajo a la derecha. **Se puede
+  arrastrar** (`MicArrastrable`): al soltarlo, un imán lo pega al costado más cercano a la altura donde quedó (sin bajar
+  sobre la cápsula ni subir sobre la cabecera), y se recuerda en el teléfono. Un toque sin mover lo abre. Abre una hoja
   (en la PC, una tarjeta en esa esquina), en el mundo de la casera (`.margen`), con lo que dijo, lo que oyó, hasta cuatro frases de ejemplo de esa pantalla y un campo para escribir. Cada pantalla se
   registra con `usePantalla` (qué ve y qué puede hacer); las frases cortas se entienden sin internet y lo demás va a la
   IA. La seguridad no pasa por ahí: la IA solo elige acciones, y la pantalla aplica sus reglas.
