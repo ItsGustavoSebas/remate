@@ -85,5 +85,5 @@ Sin esto, el asistente entiende las frases cortas igual. Para que entienda frase
 
 1. Edge Functions → *Deploy a new function* → *Via Editor*, con el nombre `asistente`, y pegar `supabase/functions/asistente/index.ts`.
 2. En los ajustes de la función, apagar *Verify JWT*: la casera no tiene cuenta y la app manda la clave publicable, que no es un JWT.
-3. Edge Functions → *Secrets*: `OPENAI_API_KEY` con la clave de OpenAI y, si se quiere otro modelo, `OPENAI_MODEL` (por omisión, `gpt-4o-mini`).
+3. Edge Functions → *Secrets*: `OPENAI_API_KEY` con la clave de OpenAI y, si se quiere otro modelo, `OPENAI_MODEL` (por omisión, `gpt-4.1-mini`).
 4. En OpenAI, ponerle un tope de gasto a la clave: la función tiene límites por tamaño y por IP, pero es pública.

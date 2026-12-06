@@ -199,8 +199,10 @@ export function Casera() {
     return `${t.puesto} ${limpio}.`;
   };
   const fotoEjemplo = async (p?: unknown) => {
-    const url = EJEMPLO_DE[p as Producto] ?? EJEMPLOS[Math.floor(Math.random() * EJEMPLOS.length)];
-    void procesar(await cargarImagen(url));
+    const pedido = EJEMPLO_DE[p as Producto] ? (p as Producto) : undefined;
+    const url = pedido ? EJEMPLO_DE[pedido]! : EJEMPLOS[Math.floor(Math.random() * EJEMPLOS.length)];
+    // Si se pidió una fruta, ya sabemos qué muestra la foto: no hace falta adivinarla.
+    void procesar(await cargarImagen(url), pedido);
   };
   const elegirDestino = (x: { destino?: unknown; convenio?: unknown }) => {
     const buscado = normalizarTexto(String(x.convenio ?? ''));

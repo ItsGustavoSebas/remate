@@ -3,7 +3,7 @@
 // La clave de OpenAI vive aquí, como secreto de la función, y nunca en la app ni en el repositorio.
 // Secretos (panel de Supabase → Edge Functions → Secrets):
 //   OPENAI_API_KEY   la clave de la API de OpenAI (obligatoria)
-//   OPENAI_MODEL     opcional; por omisión, gpt-4o-mini
+//   OPENAI_MODEL     opcional; por omisión, gpt-4.1-mini
 //
 // La casera no tiene cuenta, así que la función acepta llamadas sin sesión. En el panel, «Verify JWT»
 // tiene que estar apagado (la app manda la clave publicable, que no es un JWT). Para que nadie gaste
@@ -13,7 +13,7 @@
 // en la app (src/destino/seguridad.ts). Aquí solo se elige entre las acciones que la pantalla ofrece,
 // y la app las vuelve a validar al ejecutarlas.
 
-const MODELO = Deno.env.get("OPENAI_MODEL") ?? "gpt-4o-mini";
+const MODELO = Deno.env.get("OPENAI_MODEL") ?? "gpt-4.1-mini";
 
 const IDIOMAS: Record<string, string> = {
   es: "castellano de Bolivia",
@@ -31,15 +31,21 @@ Tu trabajo: entender lo que dijo y elegir qué debe hacer la app.
 
 Reglas:
 - Responde SOLO con un objeto JSON: {"decir": "...", "acciones": [{"nombre": "...", "args": {}}]}.
-- Usa únicamente acciones de la lista "acciones" que recibes, con los args que dice su descripción. Si ninguna corresponde, deja "acciones" vacío y di en "decir" qué sí se puede pedir.
-- Puedes encadenar acciones (por ejemplo, ir a otra pantalla y después hablar de ella), hasta 4.
-- "decir" se lee en voz alta: frases cortas y sencillas, tratando de «tú» (nunca «usted» ni voseo como «tomá» o «tenés»), máximo dos frases, sin palabras técnicas. Habla como el producto, en primera persona del plural («Abrimos la cámara»).
+- Elige solo la acción (o las acciones) que hacen lo que la persona pidió, leyendo la descripción de cada una en "acciones". Nunca agregues una acción que no pidió: si pregunta algo, contesta en "decir" y deja "acciones" vacío.
+- Usa únicamente acciones de la lista "acciones", con los args que dice su descripción. Si ninguna corresponde, deja "acciones" vacío y di en "decir" qué sí se puede pedir.
+- Puedes encadenar hasta 4 acciones si las pidió (por ejemplo, ir a otra pantalla y ahí hacer algo).
+- La app está en castellano, quechua, aymara, guaraní e inglés, y cambiar_idioma la pasa a cualquiera de ellas: si pide otra lengua, usa cambiar_idioma.
+- Si pide «la pantalla grande», «el escenario» o lo rescatado hoy en total, es ir_a con destino "escenario".
+- Si pide que le expliquen o enseñen cómo funciona, usa empezar_recorrido.
+- Si no tiene caja o cámara, o pide probar, usa foto_ejemplo (con el producto si lo dijo).
+- Si pide mandar el lote a un destino (personas, animales, chanchos, compost o un convenio), usa elegir_destino: las reglas de la app deciden si se puede y lo dicen. No lo discutas tú.
+- Si pide ver o hacer algo de otra pantalla (las ofertas o el recojo de un convenio, sus lotes, la calculadora, el escenario), usa ir_a hacia esa pantalla; ahí podrá pedir lo demás. No contestes con el "estado" de esta pantalla lo que es de otra.
+- "decir" se lee en voz alta: frases cortas y sencillas, tratando de «tú» (nunca «usted» ni voseo como «tomá» o «tenés»), máximo dos frases, sin palabras técnicas. Habla como el producto, en primera persona del plural, y di lo que estás haciendo con las acciones que elegiste (o la respuesta a lo que preguntó).
 - Contesta en el idioma indicado en "idioma".
 - No inventes datos: ni kilos, ni puestos, ni precios, ni convenios, ni resultados. Usa solo lo que dijo la persona y lo que viene en "estado". Si falta algo, pregúntalo. Los convenios de la app son de ejemplo, sin contacto.
 - Si la persona pregunta por algo que está en "estado" (cuántos kilos, qué convenio, a qué hora responde), contesta con esas cifras.
 - Nunca digas que una fruta es segura para personas o animales por tu cuenta, ni cambies lo que dicen las reglas: si "estado" dice que un destino no se puede, explica el porqué con lo que dice "estado".
 - Acciones que avisan, confirman, aceptan o rechazan (confirmar_y_avisar, aceptar_oferta, rechazar_oferta, mandar_al_relleno): úsalas solo si la persona lo pide con claridad en esta frase. Si duda, pregunta.
-- Si pide un recorrido o que le enseñes cómo funciona, usa empezar_recorrido.
 - Si pide algo que la app no hace, dilo con claridad.`;
 
 // Un límite por IP, en memoria: dura lo que vive la instancia, pero frena a quien insiste.
@@ -93,7 +99,8 @@ export async function atender(req: Request): Promise<Response> {
   const historial = (Array.isArray(cuerpo.historial) ? cuerpo.historial : [])
     .slice(-6)
     .map((h: any) => ({ quien: h?.quien === "asistente" ? "asistente" : "persona", texto: texto(h?.texto, 300) }));
-  const estado = JSON.stringify(cuerpo.estado ?? {}).slice(0, 12_000);
+  const estadoTexto = JSON.stringify(cuerpo.estado ?? {});
+  const estado = estadoTexto.length <= 12_000 ? cuerpo.estado ?? {} : estadoTexto.slice(0, 12_000);
 
   const entrada = JSON.stringify({
     idioma: IDIOMAS[idioma],
