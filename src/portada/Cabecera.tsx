@@ -1,27 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useSesion } from '@/datos/sesion';
+import { Simbolo } from '@/componentes/Simbolo';
 import { SelectorIdioma } from '@/componentes/SelectorIdioma';
 import { useIdioma } from '@/i18n';
 import { usePortada } from './textos';
 
-/** El símbolo: un garabato hecho de un solo trazo. Viene de la plantilla Margen. */
-export function Simbolo({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" className={cn('size-7 shrink-0', className)} aria-hidden="true">
-      <path
-        d="M8 26c4-10 9-15 13-13s-3 10 2 11 7-9 9-12"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="4.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="31" cy="30" r="3" fill="currentColor" />
-    </svg>
-  );
-}
+export { Simbolo };
 
 /**
  * El símbolo y el nombre, en texto vivo. `enCapsula`: la cabecera flota; el nombre se queda solo donde
@@ -66,15 +51,12 @@ const ENLACES = [
  * contenido**: el logo, los enlaces y el botón, uno al lado del otro y sin huecos. En lo angosto, el
  * logo queda solo con el símbolo.
  *
- * «Entrar» lleva a la entrada de los convenios (con Google) y, con la sesión iniciada, dice «Mis ofertas».
- * Va como enlace, igual que las secciones: «Probar la app» va en el gris cálido y ninguno de los dos
- * compite con las dos puertas de la entrada, que son las acciones principales.
+ * Un solo «Entrar», en el gris cálido: lleva a `#/entrar`, donde se elige el lado (casera o convenio) y
+ * de ahí directo al que corresponde. No compite con las dos puertas de la entrada.
  */
 export function Cabecera() {
   const tx = usePortada().cabecera;
   const idiomaRotulo = useIdioma().t.elegirIdioma;
-  const { sesion } = useSesion();
-  const entrar = sesion ? tx.misOfertas : tx.entrar;
   const [flota, setFlota] = useState(false);
   const [abierto, setAbierto] = useState(false);
 
@@ -108,11 +90,8 @@ export function Cabecera() {
         <div className="flex items-center gap-2">
           {/* El idioma, en lo ancho: en lo angosto va en el menú, para que entren el botón y el menú. */}
           <SelectorIdioma className="hidden text-[15px] font-medium text-tinta/80 hover:bg-tinta/5 hover:text-tinta sm:grid" />
-          <a href="#/convenio" className="hidden min-h-11 items-center rounded-full px-3 text-[15px] font-medium whitespace-nowrap text-tinta transition-colors hover:bg-tinta/5 sm:flex">
-            {entrar}
-          </a>
-          <a href="#/" className="boton-vivo flex min-h-11 items-center rounded-full bg-boton-suave px-4 text-[15px] font-medium whitespace-nowrap text-tinta">
-            {tx.probarApp}
+          <a href="#/entrar" className="boton-vivo flex min-h-11 items-center rounded-full bg-boton-suave px-5 text-[15px] font-medium whitespace-nowrap text-tinta">
+            {tx.entrar}
           </a>
           <button
             type="button"
@@ -133,14 +112,6 @@ export function Cabecera() {
               {tx.enlaces[e]}
             </a>
           ))}
-          {/* «Entrar» no entra en la barra del celular: va acá, separado de las secciones. */}
-          <a
-            href="#/convenio"
-            className="mt-1 flex min-h-12 w-full items-center rounded-2xl border-t border-tinta/10 px-4 text-left text-base font-medium hover:bg-tinta/5"
-            onClick={() => setAbierto(false)}
-          >
-            {entrar}
-          </a>
           {/* El idioma, en lo angosto: aquí, al final del menú. */}
           <div className="mt-1 flex min-h-12 items-center justify-between gap-3 rounded-2xl border-t border-tinta/10 pr-1 pl-4">
             <span className="text-base text-tinta/80">{idiomaRotulo}</span>

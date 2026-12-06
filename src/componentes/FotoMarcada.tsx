@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Etapa, Fruta } from '@/tipos';
+import { cn } from '@/lib/utils';
 import { useIdioma } from '@/i18n';
 
 export const COLOR_ETAPA: Record<Etapa, string> = {
@@ -15,7 +16,8 @@ export const COLOR_MOHO = '#56656d';
 const ALERTA = '#b3261e';
 
 interface Props {
-  foto: HTMLCanvasElement | string;
+  /** La foto: la original (mejor nitidez) o la reducida del análisis; las coordenadas van en `ancho` × `alto`. */
+  foto: CanvasImageSource | string;
   ancho: number;
   alto: number;
   frutas: Fruta[];
@@ -23,10 +25,11 @@ interface Props {
   /** Muestra lo que dijo la regla de color en lugar de la etapa final. */
   verRegla?: boolean;
   seleccionada?: number | null;
+  className?: string;
 }
 
 /** La foto con un aro por fruta: color = estado, aro doble = moho o podredumbre, línea cortada = para revisar, cruz = daño, % = superficie manchada. */
-export function FotoMarcada({ foto, ancho, alto, frutas, alTocar, verRegla, seleccionada }: Props) {
+export function FotoMarcada({ foto, ancho, alto, frutas, alTocar, verRegla, seleccionada, className }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const { t } = useIdioma();
 
@@ -133,7 +136,7 @@ export function FotoMarcada({ foto, ancho, alto, frutas, alTocar, verRegla, sele
     <canvas
       ref={ref}
       onPointerUp={tocar}
-      className="block h-auto w-full rounded-3xl bg-tinta/5"
+      className={cn('block h-auto w-full rounded-3xl bg-tinta/5', className)}
       style={{ aspectRatio: `${ancho} / ${alto}` }}
       role="img"
       aria-label={t.fotoMarcada}

@@ -210,6 +210,17 @@ export const qu: TextosPortada = {
     ejemplo: 'Convenios qhawarinapaqlla, mana rimasqachu.',
   },
 
+  entrar: {
+    volver: 'Kutiy',
+    titular: ['¿Imaynata ', 'yaykunki', '?'],
+    bajada: 'Abastopi mayqin ladopichus kanki akllay, chiqantataq pusasqayku.',
+    casera: 'Casera hina yaykuy',
+    caseraTexto: 'Mercadopi vendinki, rurutaq puchusunki. Mana cuentayuq: puestoykiq numerollan.',
+    sinCuenta: 'Mana cuentayuq yaykuy',
+    convenio: 'Convenio hina yaykuy',
+    convenioTexto: 'Comedor, criadero utaq compost. Quykusqakunata chaskinki, mapapitaq ima puestoman rinaykita rikunki.',
+  },
+
   pie: {
     ejemplo: 'Pantallakuna, puestokuna, kilos, convenios ima qhawarinapaqlla, mana rimasqachu.',
     dibujos: 'Dibujokuna kikiykuqmanta,',

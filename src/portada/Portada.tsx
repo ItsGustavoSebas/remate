@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, ArrowUpRight, Camera, ChevronDown, Handshake, ListChecks, Play, Plus } from 'lucide-react';
+import { ArrowUpRight, Camera, ChevronDown, Handshake, ListChecks, Play, Plus } from 'lucide-react';
 import { DoodleIcon } from '@oreo-design/doodle-icons';
 import { DibujoAbierto, NotaAMano, Separador as LineaAMano, Subrayado } from '@/componentes/AMano';
 import { cn } from '@/lib/utils';
-import { entrarConGoogle, useSesion } from '@/datos/sesion';
-import { supabase } from '@/datos/almacen';
-import { LogoGoogle } from '@/componentes/EntrarConvenio';
 import { Cabecera, Logo } from './Cabecera';
 import { ScrollSuave } from './ScrollSuave';
 import { Trama } from './Trama';
@@ -30,8 +27,6 @@ gsap.registerPlugin(ScrollTrigger);
  */
 
 type Lado = 'casera' | 'recibe';
-
-const hayServidor = Boolean(supabase);
 
 /**
  * El video de la demo. Mientras sea `null`, la sección muestra su portada de
@@ -62,32 +57,28 @@ function Separador() {
 /* ---- La entrada --------------------------------------------------------- */
 
 /**
- * Una de las dos puertas de la entrada: el mismo tamaño y la misma forma, cada una con su
- * color. El borde de abajo más oscuro la emparenta con el botón de la app.
+ * El botón para entrar: uno solo, que lleva a `#/entrar`, donde se elige el lado (casera o convenio).
+ * En tinta, con el borde de abajo más oscuro de las puertas: es la acción principal de la portada.
+ * `claro`: sobre la franja oscura del cierre, en crema.
  */
-function Puerta({ lado }: { lado: Lado }) {
-  const tx = usePortada().entrada;
-  const casera = lado === 'casera';
+function BotonEntrar({ claro = false }: { claro?: boolean }) {
+  const tx = usePortada().cabecera;
   return (
     <a
-      href={casera ? '#/' : '#empezar'}
+      href="#/entrar"
       className={cn(
-        'boton-vivo flex min-h-16 flex-1 items-center gap-3 rounded-2xl px-4 py-3 text-left shadow-[inset_0_-3px_0_0_rgb(42_28_18/0.18)] ring-1 ring-tinta/10',
-        casera ? 'bg-casera' : 'bg-recibe',
+        'boton-vivo boton-principal',
+        // Sobre la franja oscura del cierre, en crema.
+        claro && 'bg-crema text-tinta shadow-[inset_0_-3px_0_0_rgb(42_28_18/0.18)] ring-crema/20',
       )}
     >
-      <DoodleIcon name={casera ? 'camera' : 'inbox'} boilId="temblor" size={28} className="shrink-0" />
-      <span className="min-w-0 flex-1">
-        <span className="block text-[17px] font-semibold">{casera ? tx.vendo : tx.recibir}</span>
-        <span className="block text-[15px] text-tinta/80">{casera ? tx.vendoNota : tx.recibirNota}</span>
-      </span>
-      {casera ? <ArrowUpRight className="size-5 shrink-0" /> : <ArrowDown className="size-5 shrink-0" />}
+      {tx.entrar} <ArrowUpRight className="size-5" />
     </a>
   );
 }
 
 /**
- * La entrada, centrada: el titular, la bajada y las dos puertas al medio. A los costados (desde
+ * La entrada, centrada: el titular, la bajada y «Entrar» al medio. A los costados (desde
  * 1024 px), un dibujo por lado: la casera con su caja a la izquierda y quien recibe a la derecha,
  * mirando hacia el centro. En lo angosto, los dos van juntos debajo de las puertas.
  * Los dos son propios del equipo (`recursos/doodles/`).
@@ -107,11 +98,10 @@ function Entrada() {
           <p className="mx-auto mt-6 max-w-[34rem] text-lg text-tinta/80 sm:text-xl">
             {tx.bajada}
           </p>
-          <div className="mx-auto mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row">
-            <Puerta lado="casera" />
-            <Puerta lado="recibe" />
+          <div className="mt-8">
+            <BotonEntrar />
           </div>
-          <p className="mt-3 text-base text-tinta/80">{tx.gratis}</p>
+          <p className="mt-4 text-base text-tinta/80">{tx.gratis}</p>
           {/* Hasta 1024 px no hay costados libres: los dos dibujos van debajo, juntos. */}
           <div className="mt-10 flex items-end justify-center gap-4 lg:hidden">
             <DibujoAbierto entrada={0} nombre="casera-puesto" acento="var(--casera)" className="w-[150px] sm:w-[200px]" />
@@ -621,7 +611,7 @@ function Historias() {
                 {MOMENTOS[actual][lado]}
               </p>
               <a
-                href={casera ? '#/' : '#empezar'}
+                href={casera ? '#/' : '#/entrar'}
                 className={cn(
                   'boton-vivo mt-5 inline-flex min-h-12 items-center gap-1.5 rounded-full px-5 text-[15px] font-semibold text-tinta shadow-[inset_0_-3px_0_0_rgb(42_28_18/0.18)] ring-1 ring-tinta/15',
                   casera ? 'bg-casera' : 'bg-recibe',
@@ -633,7 +623,7 @@ function Historias() {
                   </>
                 ) : (
                   <>
-                    {tx.quieroRecibir} <ArrowDown className="size-4" />
+                    {tx.quieroRecibir} <ArrowUpRight className="size-4" />
                   </>
                 )}
               </a>
@@ -778,89 +768,32 @@ function Preguntas() {
 /* ---- El cierre ---------------------------------------------------------- */
 
 /**
- * La entrada de quien recibe: la misma cuenta de Google que en la app. Al volver de Google llega
- * directo a sus ofertas. Sin servidor (modo local) no hay cuentas y el botón abre la vista del convenio.
+ * El cierre: la franja oscura, centrada y sin dibujo. El titular, un renglón para cada lado y el mismo
+ * «Entrar» de arriba: el selector (`#/entrar`) lleva a cada uno a lo suyo.
  */
-function EntradaRecibe() {
-  const tx = usePortada().cierre;
-  const { sesion, correo } = useSesion();
-  const [error, setError] = useState(false);
-  const [ocupado, setOcupado] = useState(false);
-  const boton = 'boton-vivo flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full bg-hoja px-6 text-base font-semibold text-tinta sm:w-auto';
-
-  const google = async () => {
-    setError(false);
-    setOcupado(true);
-    if (await entrarConGoogle('#/convenio')) {
-      setError(true);
-      setOcupado(false);
-    }
-  };
-
-  return (
-    <div id="empezar" className="scroll-mt-28">
-      {sesion ? (
-        <>
-          <p className="text-[15px] text-crema/80">
-            {tx.entrasteComo} <span className="font-medium text-crema">{correo}</span>.
-          </p>
-          <a href="#/convenio" className={cn(boton, 'mt-4 bg-recibe')}>
-            {tx.verMisOfertas} <ArrowUpRight className="size-5" />
-          </a>
-        </>
-      ) : hayServidor ? (
-        <button type="button" className={boton} disabled={ocupado} onClick={() => void google()}>
-          <LogoGoogle />
-          {ocupado ? tx.abriendoGoogle : tx.entrarGoogle}
-        </button>
-      ) : (
-        <a href="#/convenio" className={cn(boton, 'bg-recibe')}>
-          {tx.verOfertas} <ArrowUpRight className="size-5" />
-        </a>
-      )}
-      <p className="mt-3 flex items-start justify-center gap-2 text-[15px] text-crema/80" aria-live="polite">
-        {error ? (
-          <>
-            <DoodleIcon name="warning" size={18} className="shrink-0 text-crema" />
-            <span className="text-crema">{tx.errorGoogle}</span>
-          </>
-        ) : (
-          tx.ejemplo
-        )}
-      </p>
-    </div>
-  );
-}
-
-/** El cierre: la franja oscura con las dos puertas otra vez, centrada y sin dibujo. */
 function Cierre() {
   const tx = usePortada().cierre;
   return (
     <section className="px-2 pt-20 pb-6 sm:px-4 sm:pt-24">
-      <div className="relative isolate mx-auto max-w-[1800px] overflow-hidden rounded-[32px] bg-tinta px-6 py-12 text-crema sm:px-14 sm:py-16 lg:px-24 lg:py-20">
+      <div className="relative isolate mx-auto max-w-[1800px] overflow-hidden rounded-[32px] bg-tinta px-6 py-14 text-crema sm:px-14 sm:py-20 lg:px-24 lg:py-24">
         <Trama className="inset-0 size-full text-[var(--trama-tinta)]" />
-        <div className="mx-auto max-w-[1100px]">
-          <h2 className="titular mx-auto max-w-[16ch] text-center text-[clamp(2.2rem,5vw,3.6rem)]">
+        <div id="empezar" className="mx-auto flex max-w-[1100px] scroll-mt-28 flex-col items-center text-center">
+          <h2 className="titular max-w-[16ch] text-[clamp(2.2rem,5vw,3.6rem)]">
             <ConSubrayado partes={tx.titular} />
           </h2>
-
-          {/* `grid-cols-1` (minmax(0,1fr)): sin eso, en el celular la columna se estira al ancho del campo de correo. */}
-          <div className="mt-12 grid grid-cols-1 gap-10 text-center lg:grid-cols-2 lg:gap-0">
-            <div className="flex flex-col items-center lg:pr-12">
-              <h3 className="titular text-[clamp(1.5rem,2.4vw,1.9rem)]">{tx.siVendes}</h3>
-              <p className="mt-2 max-w-[34ch] text-crema/80">{tx.siVendesTexto}</p>
-              <a href="#/" className="boton-vivo mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-casera px-6 text-base font-semibold text-tinta">
-                {tx.probarApp} <ArrowUpRight className="size-5" />
-              </a>
-            </div>
-            <div className="flex flex-col items-center border-t border-crema/20 pt-10 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12">
-              <h3 className="titular text-[clamp(1.5rem,2.4vw,1.9rem)]">{tx.siRecibes}</h3>
-              <p className="mt-2 max-w-[38ch] text-crema/80">{tx.siRecibesTexto}</p>
-              <div className="mt-6">
-                <EntradaRecibe />
-              </div>
-            </div>
+          {/* Un renglón para cada lado. */}
+          <div className="mt-5 max-w-[44ch] space-y-2 text-lg text-pretty text-crema/80">
+            <p>
+              <span className="font-semibold text-crema">{tx.siVendes}.</span> {tx.siVendesTexto}
+            </p>
+            <p>
+              <span className="font-semibold text-crema">{tx.siRecibes}.</span> {tx.siRecibesTexto}
+            </p>
           </div>
+          <div className="mt-8">
+            <BotonEntrar claro />
+          </div>
+          <p className="mt-4 text-[15px] text-crema/80">{tx.ejemplo}</p>
         </div>
       </div>
     </section>

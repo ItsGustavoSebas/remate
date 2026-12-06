@@ -13,6 +13,7 @@ Para la portada se pidieron seis propios, y ya están todos (el séptimo, el log
 | 5 | `decide-destino.svg` ✓ lista | Cómo funciona, «Te decimos a quién le sirve» | íconos | (sin persona) |
 | 6 | `conversan.svg` ✓ lista | Preguntas, debajo del titular | la foto real de las verduras | uno frente al otro |
 | 7 | `logo-remate.svg` (descartado) | El logo | — | — |
+| 8 | `casera-descansa.svg` (falta) | La app: «Mis lotes» vacío | `foto-caja` (repetido con la cámara sin permiso) | la derecha |
 
 *El logo (5-dic):* el cajón con fruta no convenció en la cápsula, y tampoco el nombre con un trazo a mano que temblaba debajo ni el garabato hecho «R». Quedó el garabato de la plantilla Margen con el nombre en texto (`Logo` en `src/portada/Cabecera.tsx`). `logo-remate.*` queda guardado por si se retoma.
 
@@ -477,3 +478,28 @@ the pile. All three are on the same ground line, close together, as one compact 
 Del resto nos encargamos en el código: pasar el negro a `currentColor` y el rosa a `var(--acento)`, revisar que no traiga scripts ni enlaces, copiarlo a `public/doodles/`, sumarlo a `DIBUJOS` y ponerlo en su escena.
 
 **Licencia:** si en vez de generarlos se bajan de otro lado, solo los de uso libre (CC0, CC BY o MIT), y anotando la fuente en `public/doodles/LICENCIA.md`.
+
+## Para la app de la casera (6-dic)
+
+Sin mascota, las pantallas de la app que necesitan compañía llevan un dibujo propio. Hoy se reusan:
+`casera-puesto` (el puesto, la primera vez), `foto-caja` (la cámara sin permiso y «Mis lotes» vacío) y
+`recibe-cajas` («Avisamos a…»). Falta uno para que «Mis lotes» vacío no repita el de la cámara.
+
+**8. La casera descansa** (referencias: `casera-puesto`, `foto-caja` y `unboxing` o `Doggie`). Va en «Mis
+lotes» cuando todavía no mandó nada: tranquila, sin pendientes.
+
+```
+[base] It must look like part of the same set as the attached market vendor illustrations: same line
+weight, same head size, same hands and feet, same simple crates.
+The woman is THE SAME CHARACTER as in the attached vendor illustration.
+
+Scene: the same Bolivian market vendor woman (long thick black braids, small black bowler hat,
+solid-black pollera skirt, black shoes, apron with the crooked hot-pink checkered pattern) sitting
+relaxed on an upside-down wooden crate, legs crossed at the ankles, holding a small cup with both
+big hands, a thin wisp of steam rising from it. Next to her, on her right, two empty wooden crates
+stacked loosely. She looks calm, eyes half closed, with a soft smile. Body in three-quarter view,
+facing right.
+```
+*Pide:* la misma casera sentada en un cajón dado vuelta, con una taza, junto a dos cajones vacíos. Cuando
+esté: vectorizar a `public/doodles/casera-descansa.svg`, sumarlo a `DIBUJOS` y ponerlo en el vacío de
+`MisLotes.tsx`.

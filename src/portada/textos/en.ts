@@ -205,6 +205,17 @@ export const en: TextosPortada = {
     ejemplo: 'Sample partners, not contacted.',
   },
 
+  entrar: {
+    volver: 'Back',
+    titular: ['How do you ', 'come in', '?'],
+    bajada: 'Choose your side of the Abasto and we take you straight there.',
+    casera: 'Enter as a vendor',
+    caseraTexto: 'You sell at the market and have leftover produce. No account: just your stall number.',
+    sinCuenta: 'Enter without an account',
+    convenio: 'Enter as a partner',
+    convenioTexto: 'Soup kitchen, farm or compost. You get the offers and see on the map which stall to go to.',
+  },
+
   pie: {
     ejemplo: 'Sample screens, stalls, kilos and partners, not contacted.',
     dibujos: 'Drawings of our own and from',

@@ -211,6 +211,18 @@ export const es = {
     ejemplo: 'Convenios de ejemplo, sin contacto.',
   },
 
+  // «Entrar» (`#/entrar`): elegir el lado. Lo de Google y la sesión sale de `cierre`.
+  entrar: {
+    volver: 'Volver',
+    titular: ['¿Cómo ', 'entras', '?'] as [string, string, string],
+    bajada: 'Elige tu lado del Abasto y te llevamos directo.',
+    casera: 'Entrar como casera',
+    caseraTexto: 'Vendes en el mercado y te sobró fruta. Sin cuenta: solo tu número de puesto.',
+    sinCuenta: 'Entrar sin cuenta',
+    convenio: 'Entrar como convenio',
+    convenioTexto: 'Comedor, criadero o compost. Recibes las ofertas y ves en el mapa a qué puesto ir.',
+  },
+
   pie: {
     ejemplo: 'Pantallas, puestos, kilos y convenios de ejemplo, sin contacto.',
     // «Dibujos propios y de Open Doodles (CC0) e íconos de Oreo Doodle Icons (MIT).»

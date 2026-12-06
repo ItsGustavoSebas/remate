@@ -93,14 +93,16 @@ export function usePantalla(p: Pantalla) {
   );
 }
 
-/** Dónde va el botón: escondido en la presentación y los laboratorios, sobre la barra de abajo en la app. */
-function lugarDelBoton(hash: string): 'oculto' | 'app' | 'suelto' {
+/**
+ * Dónde va el asistente. El micrófono aparece solo dentro de un rol: la casera (la cámara y sus lotes) o el
+ * convenio (ofertas, recojo y resumen). En la portada, «Entrar», el escenario y la calculadora no: ahí todavía
+ * no se eligió lado, o es una pantalla para mirar. En la presentación y los laboratorios no hay asistente.
+ */
+function lugarDelBoton(hash: string): 'rol' | 'sin-boton' | 'oculto' {
   const h = hash.replace(/^#\/?/, '').split('?')[0];
   if (h.startsWith('presentacion') || h === 'lab' || h === 'prueba') return 'oculto';
-  if (h === '' && !hash.startsWith('#/')) return 'suelto'; // la portada
-  if (['', 'lotes', 'convenio', 'recojo', 'resumen', 'pizarra'].includes(h)) return 'app';
-  if (h === 'escenario' || h === 'economia') return 'suelto';
-  return hash.startsWith('#/') ? 'app' : 'suelto';
+  if (hash.startsWith('#/') && ['', 'lotes', 'convenio', 'recojo', 'resumen', 'pizarra'].includes(h)) return 'rol';
+  return 'sin-boton';
 }
 
 const PALABRAS_IDIOMA: [RegExp, Idioma][] = [
@@ -186,7 +188,7 @@ export function ProveedorAsistente({ children }: { children: ReactNode }) {
     const lugar = a.lugares[destino as Destino];
     if (destino === 'portada') {
       const s = SECCIONES.find((x) => x === seccion);
-      const yaEnPortada = lugarDelBoton(location.hash) === 'suelto' && !location.hash.startsWith('#/');
+      const yaEnPortada = !location.hash.startsWith('#/') && lugarDelBoton(location.hash) !== 'oculto';
       location.hash = s ? `#${s}` : '#';
       if (!yaEnPortada) await esperarPantalla();
       if (s) setTimeout(() => document.getElementById(s)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
@@ -406,36 +408,53 @@ export function ProveedorAsistente({ children }: { children: ReactNode }) {
         />
       )}
 
-      {lugar !== 'oculto' && !tour && !activo && (
-        <button
-          type="button"
-          onClick={abrir}
-          aria-label={a.boton}
-          data-asistente-boton
-          className={cn(
-            'fixed right-4 z-40 grid size-16 place-items-center rounded-full bg-tinta text-white shadow-lg shadow-tinta/25 sm:right-[max(1rem,calc(50%-17rem))]',
-            lugar === 'app' ? (alto ? 'bottom-48' : 'bottom-28') : 'bottom-6',
-          )}
-        >
-          <Mic className="size-7" aria-hidden />
-        </button>
+      {/* El mundo de la casera (`.margen`) sin caja propia: el botón y el panel toman sus colores, la letra y
+          el botón vivo. `margen-asistente`: las hojas (`Hoja`) no se dibujan acá adentro. */}
+      <div className="margen margen-asistente contents">
+      {lugar === 'rol' && !tour && !activo && (
+        // La posición va en un envoltorio: `.boton-vivo` pone el botón en `relative` (para su capa de fondo).
+        // En el celular, sobre la barra de abajo (o sobre la de confirmar); en la PC, en la esquina de abajo a la derecha.
+        <div className={cn('fixed right-4 z-40 sm:right-[max(1rem,calc(50%-17rem))] lg:right-8 lg:bottom-8', alto ? 'bottom-48' : 'bottom-28')}>
+          <button
+            type="button"
+            onClick={abrir}
+            aria-label={a.boton}
+            data-asistente-boton
+            className="boton-vivo grid size-16 place-items-center rounded-full bg-tinta text-crema ring-1 ring-tinta/10 shadow-[inset_0_-3px_0_0_rgb(0_0_0/0.4),0_2px_6px_rgb(42_28_18/0.07),0_18px_40px_-18px_rgb(42_28_18/0.32)]"
+          >
+            <Mic className="size-7" aria-hidden />
+          </button>
+        </div>
       )}
 
       {lugar !== 'oculto' && !tour && activo && (
         <section
           aria-label={a.boton}
-          className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-xl rounded-t-[2rem] border border-b-0 border-regla bg-hoja px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl shadow-tinta/20"
+          className={cn(
+            // En el celular, una hoja abajo (como `Hoja`); en la PC, una tarjeta en la esquina donde estaba el micrófono.
+            'fixed inset-x-0 bottom-0 z-40 mx-auto max-w-xl rounded-t-[28px] bg-hoja px-5 pt-2.5 pb-[max(1rem,env(safe-area-inset-bottom))] text-tinta ring-1 ring-tinta/10',
+            'shadow-[0_2px_6px_rgb(42_28_18/0.07),0_18px_40px_-18px_rgb(42_28_18/0.32)]',
+            'lg:inset-x-auto lg:right-8 lg:bottom-8 lg:w-[27rem] lg:rounded-[28px] lg:pt-5',
+          )}
         >
+          <span className="mx-auto mb-2.5 block h-1.5 w-10 rounded-full bg-tinta/15 lg:hidden" aria-hidden />
           <div className="flex items-start gap-3">
-            <p className="min-h-12 flex-1 text-lg leading-snug font-semibold" aria-live="polite" data-asistente-dicho>
+            <p className="min-h-12 flex-1 text-[1.2rem] leading-snug font-semibold tracking-[-0.01em]" aria-live="polite" data-asistente-dicho>
               {dicho || a.hola}
             </p>
-            <button type="button" onClick={cerrar} className="grid size-12 shrink-0 place-items-center rounded-full bg-tinta/5" aria-label={a.cerrar}>
+            <button
+              type="button"
+              onClick={cerrar}
+              className="grid size-12 shrink-0 place-items-center rounded-full bg-tinta/[0.06] transition-colors hover:bg-tinta/10"
+              aria-label={a.cerrar}
+            >
               <X className="size-5" aria-hidden />
             </button>
           </div>
-          <p className="mt-2 flex items-center gap-2 text-sm text-tinta/80">
-            {(escuchando || pensando) && <span className="size-2.5 shrink-0 animate-pulse rounded-full bg-accion" aria-hidden />}
+          <p className="mt-1 flex items-center gap-2 text-[15px] text-tinta/80">
+            {(escuchando || pensando) && (
+              <span className={cn('size-2.5 shrink-0 animate-pulse rounded-full motion-reduce:animate-none', escuchando ? 'bg-alerta' : 'bg-tinta')} aria-hidden />
+            )}
             <span>
               {estado}
               {oido && !escuchando && !pensando && (
@@ -453,7 +472,7 @@ export function ProveedorAsistente({ children }: { children: ReactNode }) {
                   key={frase}
                   type="button"
                   onClick={() => void procesar.current(frase)}
-                  className="min-h-11 rounded-full border border-regla bg-papel px-4 text-sm font-semibold active:bg-tinta/5"
+                  className="boton-vivo min-h-11 rounded-full bg-boton-suave px-4 text-[15px] font-semibold text-tinta shadow-[inset_0_-2px_0_0_rgb(42_28_18/0.12)] ring-1 ring-tinta/10"
                 >
                   {frase}
                 </button>
@@ -467,10 +486,10 @@ export function ProveedorAsistente({ children }: { children: ReactNode }) {
               placeholder={a.escribe}
               aria-label={a.escribe}
               autoComplete="off"
-              className="h-14 min-w-0 flex-1 rounded-2xl border-2 border-regla bg-papel px-4 text-base outline-none focus:border-accion"
+              className="h-14 min-w-0 flex-1 rounded-2xl bg-hoja px-4 text-[17px] ring-1 ring-tinta/15 outline-none placeholder:text-tinta/60 focus:ring-2 focus:ring-tinta"
             />
             {escrito.trim() ? (
-              <button className="grid size-14 shrink-0 place-items-center rounded-full bg-tinta text-white" aria-label={a.enviar}>
+              <button className="boton-vivo grid size-14 shrink-0 place-items-center rounded-2xl bg-tinta text-crema shadow-[inset_0_-3px_0_0_rgb(0_0_0/0.4)]" aria-label={a.enviar}>
                 <SendHorizontal className="size-6" aria-hidden />
               </button>
             ) : (
@@ -480,7 +499,10 @@ export function ProveedorAsistente({ children }: { children: ReactNode }) {
                 disabled={!puedeEscuchar()}
                 aria-label={escuchando ? a.dejarEscuchar : t.hablar}
                 aria-pressed={escuchando}
-                className={cn('grid size-14 shrink-0 place-items-center rounded-full text-white disabled:opacity-40', escuchando ? 'bg-alerta' : 'bg-tinta')}
+                className={cn(
+                  'boton-vivo grid size-14 shrink-0 place-items-center rounded-2xl text-crema shadow-[inset_0_-3px_0_0_rgb(0_0_0/0.4)] disabled:opacity-40',
+                  escuchando ? 'bg-alerta' : 'bg-tinta',
+                )}
               >
                 {escuchando ? <Square className="size-5" fill="currentColor" aria-hidden /> : <Mic className="size-6" aria-hidden />}
               </button>
@@ -488,6 +510,7 @@ export function ProveedorAsistente({ children }: { children: ReactNode }) {
           </form>
         </section>
       )}
+      </div>
     </Contexto.Provider>
   );
 }

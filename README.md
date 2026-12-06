@@ -70,7 +70,7 @@ Con servidor, los convenios entran solo con Google (Supabase Auth, flujo PKCE): 
 ## Documentos
 
 - [PRD](PRD.md)
-- [Diseño](DESIGN.md): la identidad, los dos mundos (portada y app) y cómo se arma una pantalla ([regla](.agents/rules/ui-styling.md))
+- [Diseño](DESIGN.md): la identidad, el mundo de la portada (también el de la casera) y cómo se arma una pantalla ([regla](.agents/rules/ui-styling.md))
 - [Producto](PRODUCT.md): usuarios y principios, para diseñar
 - [Dibujos](recursos/doodles/): catálogo, los que faltan y cómo generarlos
 - [Rúbrica de la final](docs/rubrica.md)

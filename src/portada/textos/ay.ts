@@ -210,6 +210,17 @@ export const ay: TextosPortada = {
     ejemplo: "Convenionaka uñacht'äwikiwa, janïr parlatäki.",
   },
 
+  entrar: {
+    volver: "Kutt'aña",
+    titular: ['¿Kunjams ', 'mantta', '?'],
+    bajada: "Abaston kawkïr toqinkastas uk ajllim, chiqak irpapxäma.",
+    casera: 'Casera ukham mantaña',
+    caseraTexto: "Qhatun aljta, achux jilt'ätam. Jan cuentani: puestoma jakhupakiw wakisi.",
+    sinCuenta: 'Jan cuentani mantaña',
+    convenio: 'Convenio ukham mantaña',
+    convenioTexto: 'Comedor, criadero jan ukax compost. Lotenak katuqta, kawkïr puestor sarañas uk mapan uñjta.',
+  },
+
   pie: {
     ejemplo: "Pantallanaka, puestonaka, kilonaka, convenionaka uñacht'äwikiwa, janïr parlatäki.",
     dibujos: 'Nanakan dibujonakasa, ukat',

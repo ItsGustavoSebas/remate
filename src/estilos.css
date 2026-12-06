@@ -51,6 +51,9 @@
 
 html, body { background: var(--color-papel); color: var(--color-tinta); }
 body { font-family: var(--font-texto); -webkit-tap-highlight-color: transparent; }
+/* El lugar de la barra de desplazamiento, siempre reservado: así nada se corre de costado cuando una
+   pantalla crece (por ejemplo, de «revisando» al resultado, con la foto quieta). */
+html { scrollbar-gutter: stable; }
 @layer base {
   /* En la capa base: así las clases de Tailwind (y `.titular` de la portada) pueden cambiarlo. */
   h1, h2, h3 { font-family: var(--font-titular); letter-spacing: -0.02em; }
@@ -80,6 +83,8 @@ body { font-family: var(--font-texto); -webkit-tap-highlight-color: transparent;
      Se siente más de lo que se ve. */
   --trama-papel: #ebdcc3;
   --trama-tinta: #35261b;
+  /* En las pantallas de la casera, más cerca del kraft: acompaña sin distraer. */
+  --trama-suave: color-mix(in oklab, var(--trama-papel) 22%, var(--crema));
   --sombra-apoyada: 0 1px 2px rgb(42 28 18 / 0.07), 0 8px 24px -12px rgb(42 28 18 / 0.22);
   --sombra-flotante: 0 2px 6px rgb(42 28 18 / 0.07), 0 18px 40px -18px rgb(42 28 18 / 0.32);
   /* Lo que leen las clases de Tailwind (`bg-crema`, `bg-casera`…). */
@@ -142,7 +147,8 @@ body { font-family: var(--font-texto); -webkit-tap-highlight-color: transparent;
   .dibujo-cae { animation: none !important; opacity: 1 !important; }
 }
 
-/* Los botones de la portada: al pasar el mouse suben 3 px y, mientras siguen en el aire, su fondo tiembla
+/* Los botones de la portada: al pasar el mouse suben 2 px y, mientras siguen en el aire, su fondo tiembla
+   (con `temblor-suave`, la mitad de intenso que el de los dibujos; ver main.tsx)
    con el mismo filtro que los dibujos (`temblor`), como trazado a mano. El texto queda quieto: el fondo
    pasa a una capa propia detrás (`::before`, que hereda el color del botón) y solo esa capa lleva el
    filtro; el del botón queda recortado al texto, debajo de las letras, donde no se ve. La sombra y el
@@ -171,28 +177,76 @@ body { font-family: var(--font-texto); -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) {
   .margen .boton-vivo:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     -webkit-background-clip: text;
     background-clip: text;
     box-shadow: none;
   }
   .margen .boton-vivo:hover::before {
     opacity: 1;
-    filter: url(#temblor);
+    filter: url(#temblor-suave);
   }
 }
 .margen .boton-vivo:active {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   -webkit-background-clip: text;
   background-clip: text;
   box-shadow: none;
 }
 .margen .boton-vivo:active::before {
   opacity: 1;
-  filter: url(#temblor);
+  filter: url(#temblor-suave);
+}
+/* En la casera, con el dedo: el botón se hunde al apretarlo y no tiembla. Para alguien mayor, un botón que
+   salta hacia arriba al tocarlo confunde; uno que se hunde dice «lo apretaste». En la PC sigue el de la portada. */
+@media (hover: none) {
+  .margen .casera-firme .boton-vivo:active { transform: translateY(2px); }
+  .margen .casera-firme .boton-vivo:active::before { filter: none; box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .margen .boton-vivo:is(:hover, :active)::before { filter: none; }
+}
+
+/* Analizando: una franja de luz recorre la foto, despacio, mientras se busca y se mira cada fruta (el
+   movimiento dice «estamos trabajando»). Se detiene al decidir. Con «Reducir movimiento», no hay franja. */
+@keyframes barrer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+.barrido {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 25%, rgb(255 252 246 / 0.38) 50%, transparent 75%);
+  animation: barrer 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+/* Cada fruta encontrada aparece en su lugar, una tras otra, una sola vez. */
+@keyframes aparecer-aro {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: none; }
+}
+.aro-encontrado {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aparecer-aro 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .barrido { display: none; }
+  .aro-encontrado { animation: none; }
+}
+
+/* La hoja (\`Hoja\`): el fondo aparece; el panel sube desde abajo en el celular y aparece en la PC. Una vez. */
+@keyframes hoja-fondo { from { opacity: 0; } }
+@keyframes hoja-sube { from { transform: translateY(32px); opacity: 0.4; } }
+@keyframes hoja-aparece { from { transform: translateY(8px) scale(0.97); opacity: 0; } }
+.hoja-fondo { animation: hoja-fondo 0.2s ease-out both; }
+.hoja-panel { animation: hoja-sube 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (min-width: 640px) {
+  .hoja-panel { animation: hoja-aparece 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoja-fondo,
+  .hoja-panel { animation: none; }
 }
 
 /* Lo que entra al cambiar de pestaña: sube un poco y aparece. */
@@ -211,6 +265,17 @@ body { font-family: var(--font-texto); -webkit-tap-highlight-color: transparent;
       font-semibold text-tinta transition active:scale-[0.98] disabled:opacity-50;
   }
   .tarjeta { @apply rounded-3xl border border-regla bg-hoja; }
+  /* Los botones de la portada, reutilizables en todo lo que va dentro de \`.margen\` (la portada, «Entrar» y la
+     casera). Van con \`.boton-vivo\` para el levantado y el temblor. El principal, en tinta (uno por pantalla);
+     el secundario, en el gris cálido de «Entrar» de la cabecera. */
+  .boton-principal {
+    @apply inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-tinta px-8 text-[17px] font-semibold text-crema
+      shadow-[inset_0_-3px_0_0_rgb(0_0_0/0.4)] ring-1 ring-tinta/10 disabled:opacity-50;
+  }
+  .boton-secundario {
+    @apply inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-boton-suave px-6 text-base font-semibold text-tinta
+      shadow-[inset_0_-3px_0_0_rgb(42_28_18/0.14)] ring-1 ring-tinta/10 disabled:opacity-50;
+  }
   .ceja { @apply text-xs font-bold uppercase tracking-[0.12em] text-tinta/70; }
 }
 

@@ -6,7 +6,7 @@ plantillas de la hackathon («Margen») y está adaptada a Rescate del Abasto.
 ## El diseño vive en DESIGN.md
 
 **`DESIGN.md` es la fuente del mundo visual**: la idea central, la paleta «Cajón de madera»,
-las letras, lo dibujado a mano, la mascota, las piezas y el movimiento. Hay que leerlo entero
+las letras, lo dibujado a mano, las piezas y el movimiento. Hay que leerlo entero
 antes de diseñar una pantalla. Lo que diga `DESIGN.md` manda sobre cualquier gusto propio o de
 una skill.
 
@@ -15,14 +15,18 @@ una skill.
 1. Leer `DESIGN.md`, `PRODUCT.md`, esta regla y la parte del `PRD.md` que toque.
 2. Decir en una línea **para quién es** y **en qué mundo va**. Para quién: la casera, el
    convenio, el escenario o el laboratorio; cada uno tiene su contexto (de pie con una mano, en
-   una oficina, en una pantalla grande). Mundo: **la app** («Cajón de madera») o **la portada**
-   (`.margen`, solo para `src/portada/`). Ver «Dos mundos» en `DESIGN.md`.
+   una oficina, en una pantalla grande). Mundo: **la portada** (`.margen`) para todo lo que ve la
+   casera, «Entrar» y la landing; **«Cajón de madera»** solo para el convenio, el escenario y el
+   laboratorio, hasta que se pasen. Ver «Un mundo para lo que ve la casera» en `DESIGN.md`.
+   **Reusar las piezas de la portada**: `.boton-principal`/`.boton-secundario` con `.boton-vivo`,
+   `Subrayado` en el titular, `Trama` detrás, `DoodleIcon` para los íconos de contenido y la cápsula.
+   En la PC, una composición de PC (columnas), no la columna del celular centrada.
 3. **Reusar antes de crear**: las piezas que lista `DESIGN.md` y lo que ya hay en `src/`. Una
    pieza nueva se agrega a `DESIGN.md` con su nombre.
 4. Bocetar **a 375 px**. El escenario también se boceta a 1280 px, y en lo ancho puede tener
    otra composición.
 5. Escribir los estados: con datos, vacío y cargando, y con error si algo puede fallar. Decidir
-   si en alguno aparece la mascota (`.agents/rules/mascota.md`) o un dibujo. Si el dibujo que
+   si en alguno va un dibujo (no hay mascota). Si el dibujo que
    hace falta no existe, pedirlo con `recursos/doodles/FALTAN.md`.
 6. Pasar la pantalla por «Lo que la portada le deja a la app» (`DESIGN.md`): un renglón por
    idea, una acción por bloque, movimiento una vez y nada que robe la atención.
@@ -37,7 +41,6 @@ código, cuando la pantalla es grande o hay dudas.
 
 - **Tokens, nunca valores fijos.** Los colores, letras y radios salen de `src/estilos.css`,
   como clases de Tailwind o `var(--color-…)`. Un color escrito a mano ya no responde al sistema.
-  La excepción es la mascota, que tiene sus colores en `src/lib/mascota.ts`.
 - **Contraste AA** en todo lo que se lee.
 - **Al pulgar:** cero desplazamiento horizontal a 375 px, objetivos táctiles de 48 px y la
   acción principal abajo.
@@ -65,7 +68,7 @@ moho?». **Nada de voseo** («tomá», «tenés»).
 - Cada rótulo dice qué es o qué pasa, con la palabra que usa quien está en el puesto («caja»,
   «lote», «casera»).
 - **El producto habla en primera persona del plural**: «No pudimos leer la foto». Las cosas no
-  hablan: nada de «la app te dice». La mascota tampoco habla.
+  hablan: nada de «la app te dice».
 - **Las personas, sin género fijo**: «quien recoge», «quien compra».
 - Los errores dicen qué hacer, nunca muestran un mensaje interno.
 - **Un número lleva su singular**: «1 caja», no «1 cajas».
