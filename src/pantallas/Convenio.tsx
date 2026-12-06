@@ -13,14 +13,16 @@ import { TarjetaLote } from '@/componentes/TarjetaLote';
 import { Hoja } from '@/componentes/Hoja';
 import { EntrarConvenio, UnirmeConvenio } from '@/componentes/EntrarConvenio';
 import { MapaRecojo, type Punto } from '@/componentes/MapaRecojo';
+import { ResumenConvenio } from '@/componentes/ResumenConvenio';
 
 const MOTIVOS: MotivoRechazo[] = ['poco', 'producto', 'estado', 'lleno', 'otro'];
 
 /**
  * Lo que ve un convenio: los lotes que le ofrecen ahora, su lista de recojo con el mapa y lo que la app aprendió de él.
- * Con sesión iniciada se parte en dos pestañas (ofertas y recojo); sin servidor va todo junto.
+ * Con sesión iniciada se parte en pestañas (ofertas, recojo y resumen); sin servidor van las ofertas y el recojo juntos,
+ * y el resumen en `#/resumen`.
  */
-export function Convenio({ seccion = 'todo' }: { seccion?: 'ofertas' | 'recojo' | 'todo' }) {
+export function Convenio({ seccion = 'todo' }: { seccion?: 'ofertas' | 'recojo' | 'resumen' | 'todo' }) {
   const { t } = useIdioma();
   const lotes = useLotes();
   const ahora = useAhora();
@@ -37,8 +39,8 @@ export function Convenio({ seccion = 'todo' }: { seccion?: 'ofertas' | 'recojo' 
 
   const titulo = (
     <div>
-      <h1 className="text-3xl font-extrabold">{seccion === 'recojo' ? t.tituloRecojo : t.tituloConvenio}</h1>
-      <p className="mt-1 text-tinta/70">{seccion === 'recojo' ? t.fraseRecojo : t.fraseConvenio}</p>
+      <h1 className="text-3xl font-extrabold">{seccion === 'recojo' ? t.tituloRecojo : seccion === 'resumen' ? t.tituloResumen : t.tituloConvenio}</h1>
+      <p className="mt-1 text-tinta/70">{seccion === 'recojo' ? t.fraseRecojo : seccion === 'resumen' ? t.fraseResumen : t.fraseConvenio}</p>
     </div>
   );
   // Con servidor, solo responde quien inició sesión y representa al convenio. Sin servidor (demo local), abierto.
@@ -136,7 +138,9 @@ export function Convenio({ seccion = 'todo' }: { seccion?: 'ofertas' | 'recojo' 
         </p>
       )}
 
-      {seccion === 'recojo' ? null : ofrecidos.length === 0 ? (
+      {seccion === 'resumen' && <ResumenConvenio lotes={lotes} yo={yo} ahora={ahora} ventana={v} />}
+
+      {seccion === 'recojo' || seccion === 'resumen' ? null : ofrecidos.length === 0 ? (
         <p className="tarjeta p-6 text-center text-tinta/70">{t.sinOfertas}</p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -165,7 +169,7 @@ export function Convenio({ seccion = 'todo' }: { seccion?: 'ofertas' | 'recojo' 
         </div>
       )}
 
-      {seccion !== 'ofertas' && (
+      {(seccion === 'recojo' || seccion === 'todo') && (
       <section className="tarjeta space-y-3 p-4">
         <h2 className="flex items-center gap-2 text-lg font-extrabold">
           <Truck className="size-5" aria-hidden />

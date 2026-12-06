@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Camera, Handshake, ListChecks, Map as IconoMapa, Monitor, Volume2, VolumeX, WifiOff } from 'lucide-react';
+import { Camera, ChartColumn, Handshake, ListChecks, Map as IconoMapa, Monitor, Volume2, VolumeX, WifiOff } from 'lucide-react';
 import { useIdioma } from './i18n';
 import { cn } from './lib/utils';
 import { Casera } from './pantallas/Casera';
@@ -19,7 +19,7 @@ const Portada = lazy(() => import('./portada/Portada').then((m) => ({ default: m
 // La presentación de la final también va aparte (`#/presentacion/3`).
 const Presentacion = lazy(() => import('./presentacion/Presentacion').then((m) => ({ default: m.Presentacion })));
 
-type Ruta = 'portada' | 'presentacion' | 'casera' | 'lotes' | 'convenio' | 'recojo' | 'escenario' | 'prueba' | 'lab' | 'economia';
+type Ruta = 'portada' | 'presentacion' | 'casera' | 'lotes' | 'convenio' | 'recojo' | 'resumen' | 'escenario' | 'prueba' | 'lab' | 'economia';
 
 function leerRuta(): Ruta {
   // Sin nada en la dirección (o con una sección de la portada): la portada. La app empieza en `#/`.
@@ -27,7 +27,7 @@ function leerRuta(): Ruta {
   const h = location.hash.replace(/^#\/?/, '').split('?')[0];
   if (h === 'pizarra') return 'convenio'; // enlaces y QR viejos
   if (h === 'presentacion' || h.startsWith('presentacion/')) return 'presentacion';
-  if (h === 'lotes' || h === 'convenio' || h === 'recojo' || h === 'escenario' || h === 'prueba' || h === 'lab' || h === 'economia') return h;
+  if (h === 'lotes' || h === 'convenio' || h === 'recojo' || h === 'resumen' || h === 'escenario' || h === 'prueba' || h === 'lab' || h === 'economia') return h;
   return 'casera';
 }
 
@@ -86,6 +86,7 @@ export function App() {
     ? [
         { ruta: 'convenio' as const, icono: Handshake, texto: t.ofertas, href: '#/convenio' },
         { ruta: 'recojo' as const, icono: IconoMapa, texto: t.recojo, href: '#/recojo' },
+        { ruta: 'resumen' as const, icono: ChartColumn, texto: t.resumen, href: '#/resumen' },
       ]
     : [
         { ruta: 'casera' as const, icono: Camera, texto: t.tomarFoto, href: '#/' },
@@ -93,7 +94,7 @@ export function App() {
         { ruta: 'convenio' as const, icono: Handshake, texto: t.convenios, href: '#/convenio' },
       ];
   // Sin sesión, «recojo» es parte de la vista del convenio; con sesión, la cámara y «mis lotes» llevan a las ofertas.
-  const vista: Ruta = modoConvenio ? (ruta === 'recojo' ? 'recojo' : 'convenio') : ruta === 'recojo' ? 'convenio' : ruta;
+  const vista: Ruta = modoConvenio ? (ruta === 'recojo' || ruta === 'resumen' ? ruta : 'convenio') : ruta === 'recojo' ? 'convenio' : ruta;
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col pb-28">
@@ -138,6 +139,7 @@ export function App() {
         {vista === 'lotes' && <MisLotes />}
         {vista === 'convenio' && <Convenio key={hash} seccion={modoConvenio ? 'ofertas' : 'todo'} />}
         {vista === 'recojo' && <Convenio key={hash} seccion="recojo" />}
+        {vista === 'resumen' && <Convenio key={hash} seccion="resumen" />}
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-xl px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">

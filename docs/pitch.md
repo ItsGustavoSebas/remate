@@ -124,19 +124,21 @@ orgánico es más de la mitad.*
 | 35–50 | En el segundo teléfono, el convenio con sesión ve la oferta y toca «No me sirve». En el escenario, el lote pasa solo al siguiente, que acepta. Suben los kilos que no van al relleno | «El banco dice que no; pasa solo al siguiente. Y el ordenador ya aprendió una respuesta más.» |
 | 50–60 | El mapa 3D con el pin del puesto y, para cerrar, el botón EN | «Quien recoge sabe a qué puesto ir. Y todo funciona en inglés.» |
 
-**El video ya grabado** (`public/presentacion/demo.mp4`, con su portada `demo.jpg`):
-- Lo graban `pruebas/video/grabar.mjs` y `pruebas/video/escena.html`. Se ven a la vez el teléfono de la casera, el del
-  convenio y la pantalla del escenario, con la app de verdad, en modo local y con los datos de demostración.
-- La cámara es un archivo con la foto de ejemplo de tomates (`public/ejemplos/tomates.jpg`), porque el navegador
-  automático no tiene cámara. El análisis, la recomendación, la cascada, el mapa y la entrega son la app.
-- El modo avión es real: el navegador se queda sin red mientras se analiza la foto.
-- Ese navegador no tiene GPU, así que el análisis tarda unos 27 s. En el video, esa espera va acelerada ×8, y se dice en
-  pantalla.
-- No tiene sonido, solo rótulos. Si se quiere voz, se graba encima siguiendo la tabla de arriba.
-- Está en AV1, porque esta máquina no tiene codificador H.264. Chrome, Edge y Firefox lo reproducen.
-  - Probarlo en la laptop del proyector.
-  - Si no se ve: `ffmpeg -i demo.mp4 -c:v libx264 -crf 20 -pix_fmt yuv420p demo-h264.mp4` en otra máquina.
-- Para volver a grabarlo, ver el encabezado de `pruebas/video/grabar.mjs`.
+**El video ya hecho** (`public/presentacion/demo.mp4`, con su portada `demo.jpg`):
+- Una pantalla a la vez, como el de GranoScan. Primero el flujo de la casera, con su dibujo: la foto, la visión, la
+  corrección y el destino. Después el de quien recibe, con el suyo: la oferta, el mapa del recojo y su resumen semanal.
+- Son capturas reales de la app, animadas en Remotion (`videos/`). Las saca `pruebas/video/capturas.mjs`.
+  - La cámara es un archivo con la foto de ejemplo de tomates, porque el navegador automático no tiene cámara.
+  - El modo avión es real: el navegador se queda sin red mientras se toma y se analiza la foto.
+  - Los lotes anteriores son los datos de demostración, simulados, y los convenios son de ejemplo. El video lo dice.
+- No tiene sonido: lo relata quien expone. Está en H.264, se ve en cualquier navegador.
+- **Una foto real del Abasto lo mejora mucho:** una caja con fruta en distintos estados, o con moho, muestra mejor lo
+  que ve la red que los tomates de ejemplo, que salen todos «en punto». Para rehacerlo con otra foto:
+  1. cambiar `FOTO` en `pruebas/video/capturas.mjs`;
+  2. con `npx vite --port 5183` corriendo, `node pruebas/video/capturas.mjs`;
+  3. en `videos/`, `npm run render` (o `npx remotion studio src/index.ts` para mirarlo);
+  4. copiar `videos/out/demo.mp4` a `public/presentacion/demo.mp4`.
+- `videos/node_modules` puede ser un enlace a las dependencias de Remotion de otro proyecto, o `npm install` en `videos/`.
 
 ---
 

@@ -320,6 +320,9 @@ En `src/componentes/`:
 - **`Recomendacion`**: a quién le sirve el lote, con su porqué, la cascada y lo que las reglas
   de seguridad no dejan.
 - **`TarjetaLote`** y **`EtiquetaEstado`**: un lote y su estado.
+- **`ResumenConvenio`** (`#/resumen`): la semana de un convenio, con kilos recibidos, barras por día y
+  por producto, los puestos que más le dan, la hora de las ofertas y los lotes que se le pasaron. Todo
+  sale de los lotes y sus respuestas; con datos de demostración, lo dice.
 - **`AMano`**: `DibujoAbierto`, `Subrayado`, `NotaAMano` y `Separador`.
 - **`mascota/`**: `Mascota` (quieta), `MascotaViva` y `motor.ts`.
 

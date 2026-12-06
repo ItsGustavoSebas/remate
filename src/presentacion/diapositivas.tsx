@@ -787,7 +787,7 @@ function Demo({ activa }: Props) {
           La demo: de la foto al <Subrayado>recojo</Subrayado>
         </h2>
         <p data-entra className="text-[20px] text-tinta/70">
-          1 minuto · grabado en la app, sin cortes en cada paso
+          53 s · la casera y quien recibe, con capturas reales de la app
         </p>
       </div>
       <div data-entra className="relative mt-8 flex-1 overflow-hidden rounded-[32px] bg-tinta shadow-[var(--sombra-flotante)]">

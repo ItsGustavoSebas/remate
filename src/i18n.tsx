@@ -188,6 +188,19 @@ const es = {
   sinUbicacion: 'sin ubicación',
   comoLlegar: 'Cómo llegar',
   mapaSinConexion: 'No se pudo cargar el mapa. La lista de puestos sigue abajo.',
+  resumen: 'Resumen',
+  tituloResumen: 'Tu semana.',
+  fraseResumen: 'Lo que recibiste del Abasto en los últimos 7 días.',
+  recibidos: 'kg recibidos',
+  lotesRecibidos: (n: number) => (n === 1 ? '1 lote' : `${n} lotes`),
+  aceptaste: (si: number, n: number) => `Aceptaste ${si} de ${n} lotes que te ofrecieron.`,
+  porDia: 'Kilos por día',
+  porProducto: 'Qué recibiste',
+  puestosFrecuentes: 'Los puestos que más te dan',
+  horaOfertas: (desde: number) => `La mayoría de las ofertas llega entre las ${desde}:00 y las ${desde + 1}:00. Ten el teléfono a mano a esa hora.`,
+  sinContestar: (n: number) => (n === 1 ? '1 lote pasó al siguiente porque no contestaste a tiempo.' : `${n} lotes pasaron al siguiente porque no contestaste a tiempo.`),
+  pagaste: 'Bs para las caseras',
+  sinResumen: 'Todavía no recibiste lotes. Cuando aceptes el primero, aquí verás tu semana.',
 };
 
 type Textos = typeof es;
@@ -371,6 +384,19 @@ const en: Textos = {
   sinUbicacion: 'no location',
   comoLlegar: 'Directions',
   mapaSinConexion: 'The map could not load. The stall list is below.',
+  resumen: 'Summary',
+  tituloResumen: 'Your week.',
+  fraseResumen: 'What you received from the market in the last 7 days.',
+  recibidos: 'kg received',
+  lotesRecibidos: (n) => (n === 1 ? '1 lot' : `${n} lots`),
+  aceptaste: (si, n) => `You accepted ${si} of ${n} lots offered to you.`,
+  porDia: 'Kilos per day',
+  porProducto: 'What you received',
+  puestosFrecuentes: 'Stalls that give you the most',
+  horaOfertas: (desde) => `Most offers arrive between ${desde}:00 and ${desde + 1}:00. Keep your phone at hand then.`,
+  sinContestar: (n) => (n === 1 ? '1 lot went to the next partner because you did not answer in time.' : `${n} lots went to the next partner because you did not answer in time.`),
+  pagaste: 'Bs for the sellers',
+  sinResumen: 'You have not received any lots yet. After the first one, your week shows up here.',
 };
 
 const TEXTOS: Record<Idioma, Textos> = { es, en };

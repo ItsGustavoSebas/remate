@@ -1,0 +1,15 @@
+{
+  "name": "rescate-abasto-videos",
+  "private": true,
+  "description": "El video de la demo (Remotion). Capturas: node pruebas/video/capturas.mjs (desde la raíz). Render: npm run render.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Demo out/demo.mp4 --concurrency=2 --codec=h264 --crf=20"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.543",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.543"
+  }
+}
