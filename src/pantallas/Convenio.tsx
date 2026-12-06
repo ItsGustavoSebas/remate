@@ -19,7 +19,7 @@ import { Hoja } from '@/componentes/Hoja';
 import { EntrarConvenio, UnirmeConvenio } from '@/componentes/EntrarConvenio';
 import { MapaRecojo, type Punto } from '@/componentes/MapaRecojo';
 import { ResumenConvenio } from '@/componentes/ResumenConvenio';
-import { Bloque, EstadoCaja, OPCION, PANEL_RECIBE } from '@/componentes/Ficha';
+import { Bloque, EstadoCaja, OPCION } from '@/componentes/Ficha';
 import { Subrayado } from '@/componentes/AMano';
 import { COLOR_ETAPA } from '@/componentes/FotoMarcada';
 import type { SeccionConvenio } from '@/componentes/MarcoConvenio';
@@ -320,26 +320,40 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
       </section>
     );
 
+  const confirmacion = hecho && (
+    <p role="status" className="flex items-start gap-3 rounded-2xl bg-ok-suave px-4 py-3 text-left text-[17px] text-ok ring-1 ring-ok/20">
+      <DoodleIcon name="check" size={22} className="mt-0.5 shrink-0" />
+      <span className="min-w-0 flex-1 font-semibold">
+        {hecho.acepta ? t.aceptasteLote(hecho.puesto) : t.rechazasteLote}
+        {hecho.acepta && (
+          <a href="#/recojo" className="mt-1 flex w-fit items-center gap-1 underline underline-offset-4">
+            {t.verRecojo}
+            <ChevronRight className="size-4" aria-hidden />
+          </a>
+        )}
+      </span>
+    </p>
+  );
+
+  // Sin ofertas: una sola columna centrada (el titular, la confirmación si recién respondió, el dibujo y qué va a
+  // pasar). Nada a la izquierda mezclado con algo centrado.
+  if (ofrecidos.length === 0)
+    return (
+      <section className="relative isolate mx-auto flex w-full max-w-[40rem] flex-col items-center px-4 pt-6 text-center sm:pt-10 lg:pt-14">
+        <Fondo />
+        <Titular partes={t.titularOfertas} bajada={t.fraseConvenio} centrado />
+        {(errorCuenta || confirmacion) && <div className="mt-6 w-full space-y-3">{errorCuenta}{confirmacion}</div>}
+        <Vacio />
+      </section>
+    );
+
   return (
     <section className="relative isolate mx-auto grid w-full max-w-[1240px] grid-cols-1 gap-6 px-4 pt-4 sm:px-6 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:pt-10">
       <Fondo />
       <div className="space-y-5">
         <Titular partes={t.titularOfertas} bajada={t.fraseConvenio} />
         {errorCuenta}
-        {hecho && (
-          <p role="status" className="flex items-start gap-3 rounded-2xl bg-ok-suave px-4 py-3 text-[17px] text-ok ring-1 ring-ok/20">
-            <DoodleIcon name="check" size={22} className="mt-0.5 shrink-0" />
-            <span className="min-w-0 flex-1 font-semibold">
-              {hecho.acepta ? t.aceptasteLote(hecho.puesto) : t.rechazasteLote}
-              {hecho.acepta && (
-                <a href="#/recojo" className="mt-1 flex w-fit items-center gap-1 underline underline-offset-4">
-                  {t.verRecojo}
-                  <ChevronRight className="size-4" aria-hidden />
-                </a>
-              )}
-            </span>
-          </p>
-        )}
+        {confirmacion}
         {ofrecidos.length > 0 && (
           <div>
             <p className="mb-2 text-[15px] text-tinta/70">{t.ofertasN(ofrecidos.length)}</p>
@@ -366,7 +380,7 @@ export function Convenio({ seccion }: { seccion: SeccionConvenio }) {
         )}
       </div>
 
-      {ofrecidos.length === 0 ? <Vacio /> : esPC && <div>{detalle(false)}</div>}
+      {esPC && <div>{detalle(false)}</div>}
       {motivos}
     </section>
   );
@@ -382,9 +396,9 @@ function Fondo() {
 }
 
 /** El titular de cada sección, con su palabra subrayada a mano, y una línea debajo. */
-function Titular({ partes, bajada }: { partes: readonly string[]; bajada: string }) {
+function Titular({ partes, bajada, centrado }: { partes: readonly string[]; bajada: string; centrado?: boolean }) {
   return (
-    <div>
+    <div className={cn(centrado && 'flex flex-col items-center text-center')}>
       <h1 className="titular text-[clamp(2.4rem,5vw,3.8rem)] leading-[1.04] font-semibold tracking-[-0.025em]">
         {partes[0]}
         <Subrayado>{partes[1]}</Subrayado>
@@ -395,17 +409,14 @@ function Titular({ partes, bajada }: { partes: readonly string[]; bajada: string
   );
 }
 
-/**
- * Sin ofertas: en el lugar donde iría la oferta, un panel (como «Para ti») con el dibujo de quien recibe y qué va a
- * pasar. El panel lo enmarca: sin él, el dibujo y el texto flotaban en la columna.
- */
+/** Sin ofertas: el dibujo de quien recibe y qué va a pasar, centrados debajo del titular. */
 function Vacio() {
   const { t } = useIdioma();
   return (
-    <div className={cn(PANEL_RECIBE, 'flex flex-col items-center px-6 py-10 text-center sm:py-14')} data-tour="ofertas">
-      <img src="/doodles/recibe-cajas.svg" alt="" width={240} height={240} className="w-[170px] sm:w-[220px]" />
-      <p className="mt-6 max-w-[30ch] text-[1.4rem] leading-snug font-semibold tracking-[-0.02em] text-balance">{t.sinOfertas}</p>
-      <p className="mt-2 max-w-[40ch] text-[17px] text-tinta/80 text-pretty">{t.sinOfertasFrase}</p>
+    <div className="mt-10 flex flex-col items-center text-center sm:mt-12" data-tour="ofertas">
+      <img src="/doodles/recibe-cajas.svg" alt="" width={260} height={260} className="w-[190px] sm:w-[250px]" />
+      <p className="mt-8 max-w-[30ch] text-[1.4rem] leading-snug font-semibold tracking-[-0.02em] text-balance">{t.sinOfertas}</p>
+      <p className="mt-2 max-w-[40ch] text-[17px] text-pretty text-tinta/80">{t.sinOfertasFrase}</p>
     </div>
   );
 }

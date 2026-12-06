@@ -592,7 +592,8 @@ la cuenta con «Salir» y la pantalla del escenario. El convenio elegido vive en
   en una barra con el estilo de la cápsula (la cápsula se esconde: modo tarea).
 - «No me sirve» abre la hoja de motivos. Al responder, arriba aparece la confirmación («Aceptaste el lote del
   puesto 214. Ya está en Recojo.» con «Ver Recojo») y la lista sigue con la próxima.
-- **Sin ofertas:** el dibujo de quien recibe y qué va a pasar. Sin cuenta regresiva: la hora límite, y en la demo
+- **Sin ofertas:** toda la vista en una sola columna centrada (sin tarjeta): el titular, el dibujo de quien recibe y
+  qué va a pasar. Nada a la izquierda mezclado con algo centrado. Sin cuenta regresiva: la hora límite, y en la demo
   dice que el plazo va acelerado.
 
 **Recojo:** en la PC, el mapa grande a la izquierda (esquinas de 28 px, sombra flotante) y a la derecha **«El viaje»**
