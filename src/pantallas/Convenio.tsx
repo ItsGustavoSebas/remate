@@ -507,10 +507,10 @@ function Detalle({
   );
   const acciones = (
     <>
-      <button className="boton-vivo boton-secundario min-w-0 flex-1 px-4 lg:flex-none lg:px-6" onClick={alRechazar}>
+      <button className="boton-vivo boton-secundario min-w-0 flex-1 px-4" onClick={alRechazar}>
         {t.rechazar}
       </button>
-      <button className="boton-vivo boton-principal min-w-0 flex-1 px-4 lg:min-w-[14rem] lg:flex-none" onClick={alAceptar}>
+      <button className="boton-vivo boton-principal min-w-0 flex-[1.4] px-4" onClick={alAceptar}>
         {t.aceptar}
       </button>
     </>
@@ -552,7 +552,7 @@ function Detalle({
           </p>
         )}
         {/* En la PC, decidir va arriba, junto a lo que se ve primero; los detalles siguen debajo para quien los busca. */}
-        {!enMovil && <div className="mt-5 flex flex-wrap items-center gap-3">{acciones}</div>}
+        {!enMovil && <div className="mt-5 flex max-w-md items-center gap-3">{acciones}</div>}
       </div>
       </div>
 

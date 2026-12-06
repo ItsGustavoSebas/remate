@@ -104,7 +104,11 @@ export function EntrarConvenio() {
   );
 }
 
-/** Con la cuenta ya creada: a qué convenio representa. Para la demo elige la persona; en el mercado, quien administra. */
+/**
+ * Con la cuenta ya creada: a qué convenio representa. Para la demo elige la persona; en el mercado, quien administra.
+ * Como las otras pantallas del convenio: el titular a la izquierda y, en la PC, la lista al lado (todo alineado a la
+ * izquierda, sin mezclar con lo centrado).
+ */
 export function UnirmeConvenio({ alTerminar }: { alTerminar?: () => void }) {
   const { t } = useIdioma();
   const [error, setError] = useState<string | null>(null);
@@ -114,28 +118,32 @@ export function UnirmeConvenio({ alTerminar }: { alTerminar?: () => void }) {
     else alTerminar?.();
   };
   return (
-    <section className="mx-auto w-full max-w-[40rem] px-4 pt-6 sm:pt-12">
-      <Titular partes={t.titularUnirme} />
-      <p className="mt-4 max-w-[46ch] text-lg text-tinta/80">{t.unirmeFrase}</p>
-      <div className="mt-8 grid gap-2">
-        {CONVENIOS.map((c) => (
-          <button key={c.id} className={cn(OPCION, 'justify-between')} onClick={() => void elegir(c.id)}>
-            <span>{c.nombre}</span>
-            <span className="text-[15px] font-normal text-tinta/70">{t.destinos[c.destino]}</span>
-          </button>
-        ))}
+    <section className="mx-auto grid w-full max-w-[1240px] grid-cols-1 gap-8 px-4 pt-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-16 lg:pt-10">
+      <div>
+        <Titular partes={t.titularUnirme} />
+        <p className="mt-4 max-w-[40ch] text-lg text-tinta/80">{t.unirmeFrase}</p>
       </div>
-      <p className="mt-3 text-[15px] text-tinta/70">({t.ejemplo})</p>
-      {error && (
-        <p role="alert" className="mt-3 text-[15px] font-semibold text-alerta">
-          {t.errorCuenta(error)}
-        </p>
-      )}
-      {alTerminar && (
-        <button className="boton-vivo boton-secundario mt-6" onClick={alTerminar}>
-          {t.volver}
-        </button>
-      )}
+      <div>
+        <div className="grid gap-2">
+          {CONVENIOS.map((c) => (
+            <button key={c.id} className={cn(OPCION, 'justify-between')} onClick={() => void elegir(c.id)}>
+              <span>{c.nombre}</span>
+              <span className="text-[15px] font-normal text-tinta/70">{t.destinos[c.destino]}</span>
+            </button>
+          ))}
+        </div>
+        <p className="mt-3 text-[15px] text-tinta/70">({t.ejemplo})</p>
+        {error && (
+          <p role="alert" className="mt-3 text-[15px] font-semibold text-alerta">
+            {t.errorCuenta(error)}
+          </p>
+        )}
+        {alTerminar && (
+          <button className="boton-vivo boton-secundario mt-6" onClick={alTerminar}>
+            {t.volver}
+          </button>
+        )}
+      </div>
     </section>
   );
 }
