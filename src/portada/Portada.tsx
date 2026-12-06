@@ -12,6 +12,8 @@ import { Cabecera, Logo } from './Cabecera';
 import { ScrollSuave } from './ScrollSuave';
 import { Trama } from './Trama';
 import { usePortada, type TextosPortada } from './textos';
+import { useIdioma } from '@/i18n';
+import { useAsistente, usePantalla } from '@/asistente/Asistente';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -894,6 +896,33 @@ function Pie() {
 
 /** La portada entera, con su cabecera y su scroll. Todo va dentro de `.margen`, que le da sus colores. */
 export function Portada() {
+  const { t } = useIdioma();
+  const { accion } = useAsistente();
+  usePantalla({
+    nombre: 'portada',
+    sugerencias: () => t.asistente.sugerencias.portada,
+    estado: () => ({
+      pantalla: 'Portada: qué es Rescate del Abasto, contado para la casera y para quien recibe',
+      secciones: ['video', 'como-funciona', 'historias', 'a-donde-va', 'preguntas', 'empezar'],
+      // El texto de la portada, para contestar preguntas sobre el proyecto sin inventar.
+      texto: (document.querySelector('.margen main') as HTMLElement | null)?.innerText.replace(/\s+\n/g, '\n').slice(0, 4000),
+    }),
+    acciones: () => ({
+      quiero_vender: { descripcion: 'La persona es casera y quiere mandar fruta que le sobró: abre la cámara.', hacer: () => accion('ir_a', { destino: 'casera' }) as Promise<string> },
+      quiero_recibir: {
+        descripcion: 'La persona quiere recibir fruta (comedor, criadero o compost): baja a «Empezar», donde se une como convenio.',
+        hacer: () => accion('ir_a', { destino: 'portada', seccion: 'empezar' }) as Promise<string>,
+      },
+      ver_momento: {
+        descripcion: 'En «Las dos historias», mostrar un momento. args: {"numero": 1 | 2 | 3}',
+        hacer: async (x) => {
+          if (!document.getElementById('historias')) return;
+          document.getElementById('historias')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          (document.getElementById(`momento-${Math.max(0, Math.round(Number(x.numero ?? 1)) - 1)}`) as HTMLButtonElement | null)?.click();
+        },
+      },
+    }),
+  });
   // La portada se carga aparte: si se llegó con una sección en la dirección (`#preguntas`), el
   // navegador la buscó antes de que existiera. Se baja a ella al montar.
   useEffect(() => {

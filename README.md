@@ -42,7 +42,7 @@ La cámara del teléfono solo abre con HTTPS o en `localhost`. En la red local, 
 - **Ordenador, aprendido** (`src/destino/ordenador.ts`): entre los convenios permitidos, puntaje = jerarquía (personas, animales, compost) × probabilidad de que acepte × cercanía. La probabilidad es una regresión logística por convenio que aprende de cada sí, no o silencio y explica su porqué. Si nadie acepta, la cascada termina en la planta municipal de compost.
 - **Convenios de ejemplo** (`src/destino/convenios.ts`): ninguno fue contactado. Capacidades, precios por kilo y distancias son [SUPUESTO].
 - **Kilos y vida útil:** `src/reglas.ts`, [SUPUESTO] hasta medirlos en el Abasto.
-- **Voz:** Web Speech API. Las órdenes se interpretan con reglas (`src/voz/ordenes.ts`), sin modelo de lenguaje.
+- **Voz:** Web Speech API. El asistente (`src/asistente/`) entiende sin internet las frases cortas con reglas (`src/voz/ordenes.ts` y las de cada pantalla). Lo demás lo entiende un modelo de lenguaje desde la función `supabase/functions/asistente`, que solo elige entre las acciones que la pantalla ofrece. Prueba de las navegaciones y acciones: `node pruebas/asistente.mjs`.
 
 ## Red propia (criterio B)
 
@@ -78,3 +78,12 @@ Con servidor, los convenios entran solo con Google (Supabase Auth, flujo PKCE): 
 - [Primera propuesta (PDF)](docs/propuesta-v1.pdf)
 - [Idea de respaldo: LoteScan](docs/ficha-lotescan.md)
 - [Investigación](docs/investigacion/)
+
+### El asistente de voz con IA (opcional)
+
+Sin esto, el asistente entiende las frases cortas igual. Para que entienda frases libres:
+
+1. Edge Functions → *Deploy a new function* → *Via Editor*, con el nombre `asistente`, y pegar `supabase/functions/asistente/index.ts`.
+2. En los ajustes de la función, apagar *Verify JWT*: la casera no tiene cuenta y la app manda la clave publicable, que no es un JWT.
+3. Edge Functions → *Secrets*: `OPENAI_API_KEY` con la clave de OpenAI y, si se quiere otro modelo, `OPENAI_MODEL` (por omisión, `gpt-4o-mini`).
+4. En OpenAI, ponerle un tope de gasto a la clave: la función tiene límites por tamaño y por IP, pero es pública.

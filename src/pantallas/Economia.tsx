@@ -3,6 +3,7 @@ import { ArrowLeft, RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { calcular, SUPUESTOS, type Supuestos } from '@/economia';
 import { localeDe, useIdioma, type Textos } from '@/i18n';
+import { usePantalla } from '@/asistente/Asistente';
 
 type Estado = 'verificada' | 'buscador' | 'supuesto';
 type Unidad = 'pct' | keyof Textos['economia']['unidades'];
@@ -100,6 +101,40 @@ export function Economia() {
       return n;
     });
   const cierra = r.margenDia >= 0;
+
+  const campos = GRUPOS.flatMap((g) => g.campos);
+  usePantalla({
+    nombre: 'economia',
+    sugerencias: () => textos.asistente.sugerencias.economia,
+    estado: () => ({
+      pantalla: 'Calculadora: ¿cierran las cuentas del acopio?',
+      supuestos: Object.fromEntries(
+        campos.map((c) => [c.k, { etiqueta: t.campos[c.k].etiqueta, valor: c.unidad === 'pct' ? `${Math.round(s[c.k] * 100)} %` : `${s[c.k]} ${t.unidades[c.unidad]}`, estado: c.estado }]),
+      ),
+      resultado: {
+        cierra,
+        margenDiaBs: Math.round(r.margenDia),
+        cierraDesdeToneladasDia: r.equilibrio,
+        ahorroAlcaldiaDiaBs: Math.round(r.ahorroAlcaldiaDia),
+        paraLasCaserasDiaBs: Math.round(r.caserasDia),
+        alCriadorLeConviene: r.criador.conviene,
+      },
+    }),
+    acciones: () => ({
+      poner_supuesto: {
+        descripcion: `Cambiar un supuesto. args: {"campo": ${campos.map((c) => `"${c.k}"`).join(' | ')}, "valor": número}. Los que están en % se dan en porcentaje (30 = 30 %).`,
+        hacer: (x) => {
+          const c = campos.find((k) => k.k === x.campo);
+          const n = Number(String(x.valor ?? '').replace(',', '.'));
+          if (!c || !Number.isFinite(n)) return textos.asistente.noEntendi;
+          const v = Math.min(c.max, Math.max(c.min, c.unidad === 'pct' ? n / 100 : n));
+          cambiar(c.k, v);
+          return `${t.campos[c.k].etiqueta}: ${c.unidad === 'pct' ? `${Math.round(v * 100)} %` : `${t1(v)} ${t.unidades[c.unidad]}`}.`;
+        },
+      },
+      valores_de_partida: { descripcion: 'Volver a los supuestos de partida.', hacer: () => (setS(SUPUESTOS), t.partida) },
+    }),
+  });
 
   return (
     <div className="min-h-dvh bg-papel p-4 lg:p-8">

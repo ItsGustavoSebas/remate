@@ -385,7 +385,14 @@ aunque se llegue a ellas desde una de sus puertas. Antes de diseñar una, seguir
 En `src/componentes/`:
 
 - **`Hoja`**: una hoja que sube desde abajo, al alcance del pulgar.
-- **`BotonVoz`**: el micrófono flotante. Muestra lo que entendió.
+- **`Asistente`** (`src/asistente/Asistente.tsx`): el asistente de voz de toda la app. Un micrófono redondo de 64 px
+  abajo a la derecha (sobre la barra de abajo en la app; escondido en la presentación y los laboratorios) abre una hoja
+  con lo que dijo, lo que oyó, hasta cuatro frases de ejemplo de esa pantalla y un campo para escribir. Cada pantalla se
+  registra con `usePantalla` (qué ve y qué puede hacer); las frases cortas se entienden sin internet y lo demás va a la
+  IA. La seguridad no pasa por ahí: la IA solo elige acciones, y la pantalla aplica sus reglas.
+- **`Tour`** (`src/asistente/Tour.tsx`): el recorrido guiado. Oscurece la pantalla, ilumina una parte
+  (`data-tour="…"`) con un borde de hoja y la explica en una tarjeta arriba o abajo, en voz alta. Se avanza con
+  botones, con las flechas o diciendo «siguiente». Para sumar un paso: el `data-tour` en la pieza y el texto en `tour`.
 - **`SelectorIdioma`**: la sigla del idioma actual («QU») abre una `Hoja` con los cinco idiomas (castellano,
   quechua, aymara, guaraní e inglés), cada uno nombrado en su propia lengua. Va en la cabecera de la app, en el
   escenario y en la portada. Abajo dice que las tres lenguas originarias están por revisar con hablantes.

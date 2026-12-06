@@ -58,11 +58,14 @@ export function App() {
       setHash(location.hash);
     };
     const on = () => setEnLinea(true), off = () => setEnLinea(false);
+    const alCambiarVoz = () => setVoz(vozActiva());
     window.addEventListener('hashchange', alCambiar);
+    window.addEventListener('remate:voz', alCambiarVoz);
     window.addEventListener('online', on);
     window.addEventListener('offline', off);
     return () => {
       window.removeEventListener('hashchange', alCambiar);
+      window.removeEventListener('remate:voz', alCambiarVoz);
       window.removeEventListener('online', on);
       window.removeEventListener('offline', off);
     };
@@ -149,6 +152,7 @@ export function App() {
             <a
               key={n.ruta}
               href={n.href}
+              data-tour={`nav-${n.ruta}`}
               aria-current={vista === n.ruta ? 'page' : undefined}
               className={cn(
                 'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold text-tinta/70',

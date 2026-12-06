@@ -11,6 +11,7 @@ import { situacion } from '@/destino/ordenador';
 import { pagoDe, TarjetaLote } from '@/componentes/TarjetaLote';
 import { MapaRecojo, type Punto } from '@/componentes/MapaRecojo';
 import { DESTINOS } from '@/tipos';
+import { usePantalla } from '@/asistente/Asistente';
 
 /** La pantalla grande del escenario: los lotes en vivo, el QR para responder como convenio y lo rescatado. */
 export function Escenario() {
@@ -41,6 +42,32 @@ export function Escenario() {
     .map(({ l, s }) => ({ lote: l, tipo: (s.estado === 'entregado' ? 'entregado' : s.estado === 'aceptado' ? 'recoger' : 'ofrecido') as Punto['tipo'] }));
   const clave = tipos.map((p) => `${p.lote.id}:${p.tipo}`).join(',');
   const puntos = useMemo(() => tipos, [clave]);
+
+  usePantalla({
+    nombre: 'escenario',
+    sugerencias: () => t.asistente.sugerencias.escenario,
+    estado: () => ({
+      pantalla: 'Pantalla del escenario: lo de hoy en vivo',
+      lotesHoy: hoy.length,
+      enCamino: vivos.map(({ l, s }) => ({ puesto: l.puesto, producto: l.producto, kilos: Math.round(l.kilos), estado: s.estado, convenio: convenio(s.convenio)?.nombre })),
+      rescatadosKg: Math.round(kilos),
+      paraLasCaserasBs: Math.round(plata),
+      porDestinoKg: Object.fromEntries(porDestino.map(({ d, kg }) => [d, Math.round(kg)])),
+      tiempos: demo ? 'de demo (minutos en lugar de horas)' : 'reales',
+      datosDeDemo: demoHoy,
+    }),
+    acciones: () => ({
+      modo_demo: {
+        descripcion: 'Usar tiempos cortos de demo o los tiempos reales. args: {"activo": true|false}',
+        hacer: (x) => {
+          const si = x.activo !== false;
+          cambiarModoDemo(si);
+          setDemo(si);
+          return si ? t.modoDemo : t.modoReal;
+        },
+      },
+    }),
+  });
 
   return (
     <div className="min-h-dvh bg-papel p-6 lg:p-10">

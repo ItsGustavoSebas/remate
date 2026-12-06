@@ -22,6 +22,9 @@ export const IDIOMAS: { id: Idioma; nombre: string; nota?: string; corto: string
 
 const TEXTOS: Record<Idioma, Textos> = { es, qu, ay, gn, en };
 
+/** Los textos de un idioma, aunque no sea el actual (el asistente confirma el cambio en la lengua nueva). */
+export const textosDe = (i: Idioma) => TEXTOS[i];
+
 /** Fechas y números: en inglés, los de Estados Unidos; en las lenguas de Bolivia, los de Bolivia. */
 export const localeDe = (i: Idioma) => (i === 'en' ? 'en-US' : 'es-BO');
 

@@ -16,6 +16,8 @@ export function cambiarVoz(si: boolean) {
   silencio = !si;
   localStorage.setItem('remate:voz', si ? 'si' : 'no');
   if (!si) speechSynthesis?.cancel();
+  // La cabecera muestra el ícono según esto: el asistente también puede cambiarlo.
+  dispatchEvent(new Event('remate:voz'));
 }
 
 function buscarVoz(pref: string[]): SpeechSynthesisVoice | undefined {
